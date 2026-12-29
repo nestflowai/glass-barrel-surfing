@@ -3,11 +3,18 @@
 const num=(...v)=>v.every(Number.isFinite);
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 export const safe=(o,names)=>{for(const n of names){const f=o[n].bind(o);o[n]=(...a)=>{try{return f(...a)}catch(e){if(!o.err){o.err=String(e&&e.message||e);console.warn('sound:',o.err)}}}}};
-export class Sound{constructor(){this.on=true;safe(this,['start','frame','ev'])}
- start(ctx){if(this.c){this.c.resume&&!ctx&&this.c.resume();return}const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=this.c=ctx||new C();c.onstatechange=()=>this.onstate&&this.onstate();const n=(s,brown)=>{const b=c.createBuffer(2,c.sampleRate*s,c.sampleRate);for(let h=0;h<2;h++){const d=b.getChannelData(h);let l=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;if(brown){l=(l+.02*w)/1.02;d[i]=l*3.4}else d[i]=w}const f=Math.floor(c.sampleRate*.25);for(let i=0;i<f;i++){const k=i/f;d[d.length-f+i]=d[d.length-f+i]*(1-k)+d[i]*k}}return b};
+export class Sound{constructor(){this.on=true;safe(this,['start','wake','watch','frame','ev'])}
+ start(ctx){if(this.c){if(!ctx)this.wake();return}try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){}
+  // (that line is for an iPhone with its ring switch on silent: a game is meant to be heard, like a video)
+  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=this.c=ctx||new C();c.onstatechange=()=>this.onstate&&this.onstate();const n=(s,brown)=>{const b=c.createBuffer(2,c.sampleRate*s,c.sampleRate);for(let h=0;h<2;h++){const d=b.getChannelData(h);let l=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;if(brown){l=(l+.02*w)/1.02;d[i]=l*3.4}else d[i]=w}const f=Math.floor(c.sampleRate*.25);for(let i=0;i<f;i++){const k=i/f;d[d.length-f+i]=d[d.length-f+i]*(1-k)+d[i]*k}}return b};
   this.white=n(5,false);this.brown=n(7,true);this.out=c.createGain();this.out.gain.value=.8;const cp=c.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=5;this.lid=c.createBiquadFilter();this.lid.type='lowpass';this.lid.frequency.value=20000;this.out.connect(this.lid);this.lid.connect(cp);cp.connect(c.destination);this.tap=cp;
   const loop=(b,type,f,q,g=0,off=0)=>{const s=c.createBufferSource();s.buffer=b;s.loop=true;const fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const a=c.createGain();a.gain.value=g;s.connect(fl);fl.connect(a);a.connect(this.out);s.start(0,off);return{f:fl.frequency,g:a.gain,q:fl.Q}};
   this.roar=loop(this.brown,'lowpass',420,.4,.0);this.crash=loop(this.white,'lowpass',900,.3,0,1);this.hiss=loop(this.white,'bandpass',4200,.5,0,2);this.tube=loop(this.brown,'bandpass',190,1.6,0,3);this.wind=loop(this.white,'bandpass',700,.9,0,.5);this.shore=loop(this.brown,'bandpass',620,.5,0,1.5)}
+ // Browsers keep a page silent until it is clicked, tapped or a key is pressed, and a controller does not count. So every one of those tries again until the sound is really running
+ wake(){const c=this.c;if(!c||!c.resume||c.state==='closed')return;const go=()=>Promise.resolve(c.resume()).catch(()=>{});if(c.state!=='running')go();else if(this.stuck&&c.suspend){this.stuck=0;c.suspend().then(go,go)}}
+ // on, but the clock stands still: the speaker or headset it was playing to is gone. The next click starts it again
+ watch(dt){const c=this.c;if(!c||c.state!=='running'||c.currentTime!==this.was){this.was=c?c.currentTime:0;this.still=0;return}if((this.still=(this.still||0)+dt)>2)this.stuck=1}
+ quiet(){return !!this.c&&(this.c.state!=='running'||!!this.stuck)}
  set(p,v,k=.12){if(this.c&&num(v,k))p.setTargetAtTime(v,this.c.currentTime,k)}
  frame(r,zc,on=1){if(!this.c)return;if(this.c.state==='closed'){this.c=null;return}const uw=r.state==='out'&&(r.o.dv>.42||r.o.pass==='hit'&&r.o.pt<.85);this.set(this.lid.frequency,uw?320:20000,.05);const m=this.on?on:0,a=r.a||0,tb=r.inTube,near=cl(1-Math.abs(a-1.8)/6),t=this.c.currentTime,sw=.8+.2*Math.sin(t*2.1)+.12*Math.sin(t*5.3);
   this.set(this.roar.g,m*(.34+.42*near)*sw);this.set(this.roar.f,320+520*near-160*tb);this.set(this.crash.g,m*(.035+.11*near*near+.10*r.danger)*sw);this.set(this.crash.f,700+1700*near-700*tb);
