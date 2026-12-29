@@ -23,9 +23,9 @@ These are real photos. The Mentawais one shows a wave in the same islands as Mac
 | Jeffreys Bay | South Africa | A long, fast right. Hold your line and it keeps going |
 | Snapper Rocks | Gold Coast, Australia | A quick right over sand |
 
-**Play Now** picks a beach, a swell and a sky for you. **Free Surf** lets you choose the spot, the size, the wind, the time of day, the weather, the surfer and the board. Offshore wind holds the wave up and opens the barrel. Onshore wind makes it crumble.
+**Play Now** picks a beach, a swell and a sky for you. **Free Surf** lets you pick the beach, then a ready-made day like Big barrels or Sunset, then the surfer and the board. Press Customize to set the size, the wind, the time of day and the weather yourself. Offshore wind holds the wave up and opens the barrel. Onshore wind makes it crumble.
 
-Want to compete? Turn on Contest in Free Surf. Three waves a heat, your best two count, and four heats wins the title.
+Want to compete? Turn on Contest under Customize in Free Surf. Three waves a heat, your best two count, and four heats wins the title.
 
 ## How to play
 
@@ -47,7 +47,7 @@ Want to compete? Turn on Contest in Free Surf. Three waves a heat, your best two
 | Look behind you | B | B, or press the right stick | Circle, or press the right stick |
 | Skip ahead | J | X | Square |
 
-V, Y or Triangle changes the camera. N and comma change the song, or right and left on the D-pad. Esc, Menu or Options pauses.
+V, Y or Triangle changes the camera. N and comma change the song, or right and left on the D-pad. Esc, Menu or Options pauses. G goes full screen.
 
 ### On a phone
 
@@ -88,11 +88,11 @@ Click the green **Code** button at the top, then **Download ZIP**. Unzip it, kee
 
 I'm not an engineer. Claude wrote the code.
 
-It started as one sentence, and what came back looked like a toy. So I played it, told Claude what was wrong, and played the next one. The first version I could play had no speed. Then the water looked fake, so we put our wave next to photos of the real Pipeline and fixed whatever looked the most fake. This is try 33.
+It started as one sentence, and what came back looked like a toy. So I played it, told Claude what was wrong, and played the next one. The first version I could play had no speed. Then the water looked fake, so we put our wave next to photos of the real Pipeline and fixed whatever looked the most fake. This is try 34.
 
 The code is Claude's. The surfers' faces were made with Higgsfield. For some beaches, AI set a real photo in motion. The rest of the photos and video are real, and the people who shot them are in the credits.
 
-**The prompt is in [PROMPT.md](PROMPT.md).** It won't give you this exact game, because this one took 33 tries. It's one prompt with what we learned along the way, so you can skip the bad versions. [Here's what it gave a brand new Claude](https://nestflowai.github.io/glass-barrel-surfing/example/) on the first try, with nothing changed.
+**The prompt is in [PROMPT.md](PROMPT.md).** It won't give you this exact game, because this one took 34 tries. It's one prompt with what we learned along the way, so you can skip the bad versions. [Here's what it gave a brand new Claude](https://nestflowai.github.io/glass-barrel-surfing/example/) on the first try, with nothing changed.
 
 ## Change it
 
