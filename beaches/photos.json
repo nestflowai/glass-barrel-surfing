@@ -1,0 +1,284 @@
+{
+ "pipeline": [
+  {
+   "file": "pipeline/video-ride-720.mp4",
+   "place": "Pipeline",
+   "by": "Jess Loiterton",
+   "source": "https://www.pexels.com/video/4328579/",
+   "license": "Pexels License",
+   "video": true,
+   "poster": "pipeline/video-ride-poster.jpg"
+  },
+  {
+   "file": "pipeline/video-drop-720.mp4",
+   "place": "Pipeline",
+   "by": "Jess Loiterton",
+   "source": "https://www.pexels.com/video/4328586/",
+   "license": "Pexels License",
+   "video": true,
+   "poster": "pipeline/video-drop-poster.jpg"
+  },
+  {
+   "file": "pipeline/video-sunset-720.mp4",
+   "place": "Pipeline",
+   "by": "Lukas Rodriguez",
+   "source": "https://www.pexels.com/video/17517258/",
+   "license": "Pexels License",
+   "video": true,
+   "poster": "pipeline/video-sunset-poster.jpg"
+  },
+  {
+   "file": "pipeline/barrel-surfer-1920.jpg",
+   "place": "Pipeline",
+   "by": "byronetmedia",
+   "source": "https://unsplash.com/photos/surfer-rides-a-massive-wave-under-cloudy-sky-ypL9hGLsUI4",
+   "license": "Unsplash License"
+  },
+  {
+   "file": "pipeline/barrel-empty-1920.jpg",
+   "place": "Pipeline",
+   "by": "Matt Paul Catalano",
+   "source": "https://unsplash.com/photos/white-and-blue-ocean-waves-0QEG_xOoY7Y",
+   "license": "Unsplash License"
+  },
+  {
+   "file": "pipeline/coast-from-above-1920.jpg",
+   "place": "Pipeline",
+   "by": "Colton Jones",
+   "source": "https://unsplash.com/photos/birds-eyeview-ofseashore-near-city-ReVw-ZsJWnU",
+   "license": "Unsplash License"
+  },
+  {
+   "file": "pipeline/blue-barrel-1920.jpg",
+   "place": "Pipeline",
+   "by": "Jess Loiterton",
+   "source": "https://www.pexels.com/photo/person-surfing-on-sea-waves-4321168/",
+   "license": "Pexels License"
+  },
+  {
+   "file": "pipeline/bottom-turn-1920.jpg",
+   "place": "Pipeline",
+   "by": "Jess Loiterton",
+   "source": "https://www.pexels.com/photo/person-surfing-on-sea-waves-4321405/",
+   "license": "Pexels License"
+  }
+ ],
+ "trestles": [
+  {
+   "file": "trestles/video-san-clemente-720.mp4",
+   "place": "San Clemente, just up the coast",
+   "by": "Soly Moses",
+   "source": "https://www.pexels.com/video/19054661/",
+   "license": "Pexels License",
+   "video": true,
+   "poster": "trestles/video-san-clemente-poster.jpg"
+  },
+  {
+   "file": "trestles/turn-close-1920.jpg",
+   "place": "Lower Trestles",
+   "by": "Reed Naliboff",
+   "source": "https://unsplash.com/photos/HN0EtoMEPRs",
+   "license": "Unsplash License"
+  },
+  {
+   "file": "trestles/lineup-close-1920.jpg",
+   "place": "Lower Trestles",
+   "by": "Reed Naliboff",
+   "source": "https://unsplash.com/photos/Kn4CB7EoQ0g",
+   "license": "Unsplash License"
+  },
+  {
+   "file": "trestles/san-clemente-1920.jpg",
+   "place": "San Clemente",
+   "by": "Jeremy Bishop",
+   "source": "https://unsplash.com/photos/person-surfing-on-sea-waves-during-daytime-lKNZB7APdJs",
+   "license": "Unsplash License"
+  }
+ ],
+ "jbay": [
+  {
+   "file": "jbay/video-town-720.mp4",
+   "place": "Jeffreys Bay",
+   "by": "Stephen (Why Steve) Jacobs",
+   "source": "https://www.pexels.com/video/17119355/",
+   "license": "Pexels License",
+   "video": true,
+   "poster": "jbay/video-town-poster.jpg"
+  },
+  {
+   "file": "jbay/green-wall-1920.jpg",
+   "place": "Jeffreys Bay",
+   "by": "William Veitch",
+   "source": "https://unsplash.com/photos/surfer-riding-large-turquoise-wave-cZAhLejLplY",
+   "license": "Unsplash License"
+  },
+  {
+   "file": "jbay/spray-1920.jpg",
+   "place": "Jeffreys Bay",
+   "by": "William Veitch",
+   "source": "https://unsplash.com/photos/surfer-riding-large-breaking-wave-gqBd9Pr1Wqk",
+   "license": "Unsplash License"
+  },
+  {
+   "file": "jbay/upside-down-1920.jpg",
+   "place": "Jeffreys Bay",
+   "by": "Wayne Barnes",
+   "source": "https://www.pexels.com/photo/surfer-riding-waves-at-jeffreys-bay-competition-28574346/",
+   "license": "Pexels License"
+  },
+  {
+   "file": "jbay/over-the-rocks-1920.jpg",
+   "place": "Jeffreys Bay",
+   "by": "Lara van der Walt",
+   "source": "https://www.pexels.com/photo/person-on-board-surfing-on-wave-in-ocean-16350346/",
+   "license": "Pexels License"
+  },
+  {
+   "file": "jbay/point-1920.jpg",
+   "place": "Jeffreys Bay",
+   "by": "Surfs Up Magazine",
+   "source": "https://www.pexels.com/photo/clouds-on-blue-sky-over-sea-shore-15572440/",
+   "license": "Pexels License"
+  },
+  {
+   "file": "jbay/main-beach-1920.jpg",
+   "place": "Jeffreys Bay",
+   "by": "janilson furtado",
+   "source": "https://unsplash.com/photos/people-on-beach-during-daytime-tISAllwFI-0",
+   "license": "Unsplash License"
+  },
+  {
+   "file": "jbay/reef-from-above-1920.jpg",
+   "place": "Jeffreys Bay",
+   "by": "Zahava Rostenne",
+   "source": "https://unsplash.com/photos/an-aerial-view-of-the-ocean-and-rocks-_4mVdfh8uzA",
+   "license": "Unsplash License"
+  }
+ ],
+ "macaronis": [
+  {
+   "file": "macaronis/video-point-720.mp4",
+   "place": "The Mentawais",
+   "by": "Luke Cromwell",
+   "source": "https://www.pexels.com/video/30056726/",
+   "license": "Pexels License",
+   "video": true,
+   "poster": "macaronis/video-point-poster.jpg"
+  },
+  {
+   "file": "macaronis/video-wave-720.mp4",
+   "place": "The Mentawais",
+   "by": "Luke Cromwell",
+   "source": "https://www.pexels.com/video/29968789/",
+   "license": "Pexels License",
+   "video": true,
+   "poster": "macaronis/video-wave-poster.jpg"
+  },
+  {
+   "file": "macaronis/video-reef-720.mp4",
+   "place": "The Mentawais",
+   "by": "Luke Cromwell",
+   "source": "https://www.pexels.com/video/29940242/",
+   "license": "Pexels License",
+   "video": true,
+   "poster": "macaronis/video-reef-poster.jpg"
+  },
+  {
+   "file": "macaronis/barrel-palms-1920.jpg",
+   "place": "The Mentawais",
+   "by": "James Donaldson",
+   "source": "https://unsplash.com/photos/person-surfboarding-on-huge-wave-during-daytime-OZ3o43kCFo0",
+   "license": "Unsplash License"
+  },
+  {
+   "file": "macaronis/palms-1920.jpg",
+   "place": "The Mentawais",
+   "by": "Keaton Dickinson",
+   "source": "https://unsplash.com/photos/a-man-riding-a-surfboard-on-top-of-a-body-of-water-t5qG7ciVidY",
+   "license": "Unsplash License"
+  },
+  {
+   "file": "macaronis/point-still-1920.jpg",
+   "place": "The Mentawais",
+   "by": "Luke Cromwell",
+   "source": "https://www.pexels.com/video/30056726/",
+   "license": "Pexels License"
+  },
+  {
+   "file": "macaronis/reef-still-1920.jpg",
+   "place": "The Mentawais",
+   "by": "Luke Cromwell",
+   "source": "https://www.pexels.com/video/29940242/",
+   "license": "Pexels License"
+  }
+ ],
+ "snapper": [
+  {
+   "file": "snapper/takeoff-1920.jpg",
+   "place": "Snapper Rocks",
+   "by": "Barbara Rezende",
+   "source": "https://unsplash.com/photos/man-surfing-on-sea-waves-during-daytime-BT7phdJAI48",
+   "license": "Unsplash License"
+  },
+  {
+   "file": "snapper/point-from-above-1920.jpg",
+   "place": "Snapper Rocks",
+   "by": "City of Gold Coast",
+   "source": "https://unsplash.com/photos/green-and-white-ocean-waves-V4FdUjbOFcw",
+   "license": "Unsplash License"
+  },
+  {
+   "file": "snapper/rocks-splash-1920.jpg",
+   "place": "Snapper Rocks",
+   "by": "Jordan Donaldson | @jordi.d",
+   "source": "https://unsplash.com/photos/splash-of-body-of-water-on-rock-V2I277IbS08",
+   "license": "Unsplash License"
+  },
+  {
+   "file": "snapper/lineup-from-above-1920.jpg",
+   "place": "Snapper Rocks",
+   "by": "Carles Rabada",
+   "source": "https://unsplash.com/photos/high-angle-photo-of-body-of-water-vTOXr7Y7EQE",
+   "license": "Unsplash License"
+  },
+  {
+   "file": "snapper/beach-from-above-1920.jpg",
+   "place": "Snapper Rocks",
+   "by": "Rachel Roy",
+   "source": "https://www.pexels.com/photo/aerial-view-of-beach-with-surfer-and-waves-37136866/",
+   "license": "Pexels License"
+  }
+ ],
+ "teahupoo": [
+  {
+   "file": "teahupoo/video-lagoon-720.mp4",
+   "place": "Tahiti",
+   "by": "Sean JOHNSTON",
+   "source": "https://www.pexels.com/video/3130967/",
+   "license": "Pexels License",
+   "video": true,
+   "poster": "teahupoo/video-lagoon-poster.jpg"
+  },
+  {
+   "file": "teahupoo/barrel-surfer-1920.jpg",
+   "place": "Teahupo'o",
+   "by": "Olivier Dugornay (Ifremer), CC BY 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Surf_sur_la_Vague_de_Teahupoo_(Tahiti)_(Ifremer_00783-89468_-_49345).jpg",
+   "license": "CC BY 4.0"
+  },
+  {
+   "file": "teahupoo/rainbow-1920.jpg",
+   "place": "Teahupo'o",
+   "by": "Lucie Dawson",
+   "source": "https://unsplash.com/photos/sea-wave-beside-rainbow-Z4arn7dEJCU",
+   "license": "Unsplash License"
+  },
+  {
+   "file": "teahupoo/tahiti-barrel-1920.jpg",
+   "place": "Tahiti",
+   "by": "byronetmedia",
+   "source": "https://unsplash.com/photos/a-man-riding-a-wave-on-top-of-a-surfboard-vUg96ujmmVc",
+   "license": "Unsplash License"
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+// One set of controls, whatever the player holds: an Xbox, PlayStation or any standard controller, a keyboard, or a finger on the glass.
+const KEYS={ArrowLeft:'L',KeyA:'L',ArrowRight:'R',KeyD:'R',ArrowUp:'U',KeyW:'U',ArrowDown:'D',KeyS:'D',KeyF:'pump',ShiftLeft:'pump',ShiftRight:'pump',KeyC:'stall',Space:'jump',KeyJ:'snap',KeyK:'grab',KeyQ:'spinL',KeyE:'spinR',Escape:'pause',KeyP:'pause',Enter:'ok',KeyH:'help',KeyO:'opt',KeyR:'again',KeyV:'cam',KeyB:'behind',KeyM:'mute',KeyN:'songK',Period:'songK',Comma:'songJ'};
+// the standard layout: 0 bottom, 1 right, 2 left, 3 top. Same places the classic surf games used: bottom crouches and jumps, left carves, right grabs
+const PAD=['jump','grab','snap','cam',0,0,0,0,'help','pause'];
+export const brandOf=id=>/054c|playstation|dualsense|dualshock|wireless controller/i.test(id||'')?'ps':'xbox';
+export class Input{constructor(el){this.k={};this.x=0;this.y=0;this.pump=0;this.stall=0;this.lx=0;this.ly=0;this.hit={};this.rel={};this.prev={};this.held={};this.kind='keys';this.pad=null;this.touch=null;this.name='';this.brand='xbox';this.shake=true;this.rs=0;this.rw=0;this.rt=0;this.menu=true; // in a menu the cross moves the choice. In the water, left and right on it change the song
+ addEventListener('keydown',e=>{const m=KEYS[e.code];if(!m||e.ctrlKey||e.metaKey||e.altKey)return;if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();if(!e.repeat)this.press(m);this.k[m]=1;this.kind='keys'});
+ addEventListener('keyup',e=>{const m=KEYS[e.code];if(m){if(this.k[m])this.rel[m]=1;this.k[m]=0}});addEventListener('blur',()=>{this.k={}});
+ addEventListener('gamepadconnected',e=>{this.name=e.gamepad.id;this.brand=brandOf(e.gamepad.id);this.kind='pad';this.onpad&&this.onpad(true,e.gamepad.id)});addEventListener('gamepaddisconnected',()=>{this.pad=null;this.kind='keys';this.held={};this.onpad&&this.onpad(false)});
+ // touch: drag to steer, tap to stand and to jump, a second finger slows you down
+ el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;this.kind='touch';if(this.touch){this.two=e.pointerId;return}this.touch={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0,t:performance.now()};try{el.setPointerCapture(e.pointerId)}catch(_){}});
+ el.addEventListener('pointermove',e=>{const t=this.touch;if(t&&t.id===e.pointerId){t.dx=e.clientX-t.x;t.dy=e.clientY-t.y;const l=Math.hypot(t.dx,t.dy);if(l>80){t.x+=t.dx*(1-80/l);t.y+=t.dy*(1-80/l);t.dx*=80/l;t.dy*=80/l}}});
+ const up=e=>{if(this.two===e.pointerId)this.two=null;const t=this.touch;if(t&&t.id===e.pointerId){if(performance.now()-t.t<230&&Math.hypot(t.dx,t.dy)<12){this.press('jump');this.rel.jump=1;this.press('tap')}this.touch=null}};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
+ press(n){this.hit[n]=1;if(n==='pump'||n==='U'||n==='tap')this.strokes=(this.strokes||0)+1}
+ take(n){const v=this.hit[n];this.hit[n]=0;return!!v}
+ clear(){this.hit={};this.rel={}}
+ get resting(){const t=this.touch;return!!t&&performance.now()-t.t>160&&Math.hypot(t.dx,t.dy)<26} // a finger held still
+ down(n){return!!(this.k[n]||this.held[n])}
+ read(dt){const k=this.k;let x=(k.R||0)-(k.L||0),y=(k.U||0)-(k.D||0),pump=k.pump||0,stall=k.stall||0,grab=k.grab||0,spin=(k.spinR||0)-(k.spinL||0);this.lx=0;this.ly=0;
+  if(this.touch){x=this.touch.dx/64;y=-this.touch.dy/64}if(this.two!=null&&this.two!==undefined)stall=1;
+  let pads=[];if(!this.noPads)try{pads=navigator.getGamepads?navigator.getGamepads():[]}catch(e){this.noPads=true}let p=null;for(const q of pads)if(q&&q.connected&&(q.mapping==='standard'||!p))p=q;this.pad=p;
+  if(p){// a round dead zone, then a soft curve: small pushes make small turns, the last bit of travel lays it right over
+   const dz=(a,b)=>{const l=Math.hypot(a,b);if(l<.13)return[0,0];const m=Math.min(1,(l-.13)/.82),c=(.55*m+.45*m*m)/l;return[a*c,b*c]},b=i=>p.buttons[i]?p.buttons[i].value||+p.buttons[i].pressed:0;const[ax,ay]=dz(p.axes[0]||0,p.axes[1]||0),[bx,by]=dz(p.axes[2]||0,p.axes[3]||0),dl=b(14)>.5,dr=b(15)>.5,px=ax+(this.menu?b(15)-b(14):0),py=-ay+(b(12)-b(13));
+   if(Math.abs(px)+Math.abs(py)>.05||p.buttons.some(q=>q.pressed)){this.kind='pad';if(p.id!==this.name){this.name=p.id;this.brand=brandOf(p.id)}}if(this.kind==='pad'){x+=px;y+=py;pump=Math.max(pump,b(7));stall=Math.max(stall,b(6));grab=Math.max(grab,b(1));spin+=b(5)-b(4);this.lx=bx;this.ly=-by}
+   const rt=b(7)>.35;if(rt&&!this.prev.rt)this.press('pump');this.prev.rt=rt;const du=b(12)>.5;if(du&&!this.prev.du)this.strokes=(this.strokes||0)+1;this.prev.du=du;if(dl&&!this.prev.dl)this.press('songP');if(dr&&!this.prev.dr)this.press('songN');this.prev.dl=dl;this.prev.dr=dr;
+   PAD.forEach((n,i)=>{const d=b(i)>.5;if(n){if(d&&!this.prev[i]){this.press(n);if(i===0)this.press('ok');if(i===1)this.press('back')}if(!d&&this.prev[i])this.rel[n]=1;this.held[n]=d}this.prev[i]=d})}else this.held={};
+  const c=v=>Math.max(-1,Math.min(1,v)),q=1-Math.exp(-dt*(this.kind==='keys'?10:26));this.x+=(c(x)-this.x)*q;this.y+=(c(y)-this.y)*q;this.pump=pump;this.stall=stall;this.grab=grab;this.spin=spin;this.feel(dt);return this}
+ // ---- vibration. A hit is one strong knock; the ride itself is a steady hum that follows the rail and the barrel
+ play(ms,s,w,lt=0,rt=0){const p=this.pad,a=p&&(p.vibrationActuator||(p.hapticActuators&&p.hapticActuators[0]));if(!a||!this.shake||this.kind!=='pad')return;s=Math.min(1,s);w=Math.min(1,w);try{if(a.playEffect){const o={duration:ms,strongMagnitude:s,weakMagnitude:w};if((lt||rt)&&a.effects&&a.effects.includes&&a.effects.includes('trigger-rumble'))a.playEffect('trigger-rumble',{...o,leftTrigger:Math.min(1,lt),rightTrigger:Math.min(1,rt)}).catch(()=>{});else a.playEffect('dual-rumble',o).catch(()=>{})}else if(a.pulse)a.pulse(Math.max(s,w),ms)}catch(e){}}
+ rumble(strong,weak,ms){this.busy=ms/1000;this.play(ms,strong,weak);if(this.kind==='touch'&&this.shake&&navigator.vibrate)navigator.vibrate(ms>60?25:10)}
+ hum(s,w,lt,rt){this.rs=s;this.rw=w;this.rlt=lt||0;this.rrt=rt||0}
+ feel(dt){this.busy=Math.max(0,(this.busy||0)-dt);this.rt-=dt;if(this.busy<=0&&this.rt<=0&&this.rs+this.rw>.03){this.play(120,this.rs,this.rw,this.rlt,this.rrt);this.rt=.08}this.rs=this.rw=0}
+}

@@ -1,0 +1,16 @@
+{
+  "name": "glass-barrel-surfing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A surfing game in your browser. Six famous waves.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^6.0.1",
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
+  }
+}

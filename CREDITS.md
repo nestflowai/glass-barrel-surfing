@@ -1,0 +1,107 @@
+# Credits
+
+**White water, foam and splashes.** The fine detail is made from these photographs, all under the [Unsplash License](https://unsplash.com/license) (free to use and change). They were cropped, made to tile, turned to gray and mixed with drawn detail.
+
+| Where it is used | Photographer | Photo |
+|---|---|---|
+| Foam on the water, large pattern | Miguel A Amutio | https://unsplash.com/photos/LaD4w_rh9kI |
+| Foam on the water, fine pattern | Rudi West | https://unsplash.com/photos/5H-gUqDJeOw |
+| White water, froth and splashes | Juliane Liebermann | https://unsplash.com/photos/MW-JGT19Krk |
+| Splashes | Ryunosuke Kikuno | https://unsplash.com/photos/5ES32lp1x14 |
+| Splashes | Ryunosuke Kikuno | https://unsplash.com/photos/pyfGYdIcP4o |
+| Splashes | Katie Moum | https://unsplash.com/photos/awCgDKKC_7c |
+
+**Skies.** [Poly Haven](https://polyhaven.com), CC0: kloofendal_48d_partly_cloudy, sunflowers, kloppenheim_06, belfast_sunset, overcast_soil.
+
+**Surfers.** Bodies from MakeHuman data in the npm package `ara3d-data`, CC0. The man and the woman are not real people: their heads were made with AI (photos with Seedream 5.5, 3D with Hunyuan3D 3.1, on Higgsfield), then rebuilt and fitted to the bodies by code. The board shorts were cut, sewn and draped by a cloth simulation written for this game.
+
+**Type.** Archivo, SIL Open Font License 1.1.
+
+**Code.** [three.js](https://threejs.org), MIT.
+
+## Music
+The songs keep their own licenses and are not covered by the license of the code. Three of them, trimmed into loops, are inside the game file. All ten are in the folder called `music`.
+
+- "Rock Theme" by Alexandr Zhelanov (https://soundcloud.com/alexandr-zhelanov). https://opengameart.org/content/rocktheme. License: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Volume and format changed.
+- "Welcome To Zombie Coast" by The Zombie Dandies. https://freemusicarchive.org/music/Zombie_Dandies/Dandys_Little_Monsters/The_Zombie_Dandies_-_Dandys_Little_Monsters_-_09_Welcome_To_Zombie_Coast. License: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Volume and format changed.
+- "Alt Rock Song" by Joe Reynolds - Professorlamp (jrtheories.webs.com). https://opengameart.org/content/alt-rock-song. License: CC BY 3.0, https://creativecommons.org/licenses/by/3.0/. Volume and format changed.
+- "No.02" by Room For A Ghost. https://freemusicarchive.org/music/Room_For_A_Ghost/3_Song_EP/room_for_a_ghost_-__No02. License: CC BY 3.0, https://creativecommons.org/licenses/by/3.0/. Volume and format changed.
+- "Surf Shimmy" by Kevin MacLeod (incompetech.com). https://incompetech.com. License: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Volume and format changed.
+- "Upbeat Forever" by Kevin MacLeod (incompetech.com). https://incompetech.com. License: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Volume and format changed.
+- "Rewind" by The New Valleys. https://freemusicarchive.org/music/The_New_Valleys/Middle_of_Nowhere/09_Rewind/. License: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Volume and format changed.
+- "More Than Life" by The New Valleys. https://freemusicarchive.org/music/The_New_Valleys/Middle_of_Nowhere/10_More_Than_Life/. License: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Volume and format changed.
+- "Piston" by Sygil. https://opengameart.org/content/piston. License: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Volume and format changed.
+- "Savior" by Alexandr Zhelanov (https://soundcloud.com/alexandr-zhelanov). https://opengameart.org/content/post-punk-style-more-music-inside. License: CC BY 3.0, https://creativecommons.org/licenses/by/3.0/. Volume and format changed.
+
+## Home screen video
+Home screen video: Luke Cromwell and Daniel Torobekov, via [Pexels](https://www.pexels.com/license/). Two clips: https://www.pexels.com/video/epic-wave-surfing-at-tropical-paradise-beach-30346347/ and https://www.pexels.com/video/exciting-surfing-experience-on-ocean-waves-39102633/. Trimmed, lightly colored and blended into a loop. Nothing is retouched or generated.
+
+## The beaches
+Teahupo'o photos: Olivier Dugornay (Ifremer), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), resized, one set in motion with AI.
+
+The maps contain modified Copernicus Sentinel data 2024-2026.
+
+These pictures and clips keep their own licenses and are not covered by the license of the code. Where it says so, the photo is real and AI made it move.
+
+| Beach | By | Source | License |
+|---|---|---|---|
+| Pipeline | Matt Paul Catalano, motion made with AI (Kling 4.5 Preview) | https://unsplash.com/photos/MUwfuO5RXEo | Unsplash License |
+| Pipeline | Katie Rodriguez | https://unsplash.com/photos/w9xQZULn6VM | Unsplash License |
+| Pipeline | Matt Paul Catalano | https://unsplash.com/photos/MUwfuO5RXEo | Unsplash License |
+| Pipeline | Matt Paul Catalano | https://unsplash.com/photos/Z7tT9PANnGE | Unsplash License |
+| Lower Trestles | Reed Naliboff, motion made with AI (Kling 4.5 Preview) | https://unsplash.com/photos/JUh0d3RzwlI | Unsplash License |
+| Lower Trestles | Reed Naliboff | https://unsplash.com/photos/HN0EtoMEPRs | Unsplash License |
+| Lower Trestles | Reed Naliboff | https://unsplash.com/photos/Kn4CB7EoQ0g | Unsplash License |
+| Lower Trestles | Reed Naliboff | https://unsplash.com/photos/JUh0d3RzwlI | Unsplash License |
+| Jeffreys Bay | William Veitch, motion made with AI (Kling 4.5 Preview) | https://unsplash.com/photos/KzPkZoY2rJU | Unsplash License |
+| Jeffreys Bay | William Veitch | https://unsplash.com/photos/KzPkZoY2rJU | Unsplash License |
+| The Mentawais | Luke Cromwell | https://www.pexels.com/video/30378949/ | Pexels License |
+| The Mentawais | Luke Cromwell | https://www.pexels.com/video/30379651/ | Pexels License |
+| Snapper Rocks | City of Gold Coast, motion made with AI (Kling 4.5 Preview) | https://unsplash.com/photos/v3v1pDT9KBc | Unsplash License |
+| Snapper Rocks | City of Gold Coast | https://unsplash.com/photos/v3v1pDT9KBc | Unsplash License |
+| Snapper Rocks | Lukas Spirig | https://unsplash.com/photos/FAzjm2GRN_Q | Unsplash License |
+| Teahupo'o | Olivier Dugornay (Ifremer), motion made with AI (Kling 4.5 Preview) | https://commons.wikimedia.org/wiki/File:Vague_de_Teahupoo_(Tahiti)_(Ifremer_00783-89469_-_49360).jpg | CC BY 4.0 |
+| Teahupo'o | Olivier Dugornay (Ifremer) | https://commons.wikimedia.org/wiki/File:Vague_de_Teahupoo_(Tahiti)_(Ifremer_00783-89469_-_49360).jpg | CC BY 4.0 |
+| Teahupo'o | Olivier Dugornay (Ifremer) | https://commons.wikimedia.org/wiki/File:Vague_de_Teahupoo_(Tahiti)_(Ifremer_00783-89469_-_49370).jpg | CC BY 4.0 |
+
+## More photos and videos
+In the folder called `beaches`. The game shows them on the beach pages, with the name of the person who shot them. They keep their own licenses and are not covered by the license of the code. All were resized and some were cropped. None of them were made or changed with AI. Not all of them show the exact wave, so the place in the picture is written next to each one.
+
+| Place in the picture | By | Source | License |
+|---|---|---|---|
+| Pipeline, video | Jess Loiterton | https://www.pexels.com/video/4328579/ | Pexels License |
+| Pipeline, video | Jess Loiterton | https://www.pexels.com/video/4328586/ | Pexels License |
+| Pipeline, video | Lukas Rodriguez | https://www.pexels.com/video/17517258/ | Pexels License |
+| Pipeline, photo | byronetmedia | https://unsplash.com/photos/surfer-rides-a-massive-wave-under-cloudy-sky-ypL9hGLsUI4 | Unsplash License |
+| Pipeline, photo | Matt Paul Catalano | https://unsplash.com/photos/white-and-blue-ocean-waves-0QEG_xOoY7Y | Unsplash License |
+| Pipeline, photo | Colton Jones | https://unsplash.com/photos/birds-eyeview-ofseashore-near-city-ReVw-ZsJWnU | Unsplash License |
+| Pipeline, photo | Jess Loiterton | https://www.pexels.com/photo/person-surfing-on-sea-waves-4321168/ | Pexels License |
+| Pipeline, photo | Jess Loiterton | https://www.pexels.com/photo/person-surfing-on-sea-waves-4321405/ | Pexels License |
+| San Clemente, just up the coast, video | Soly Moses | https://www.pexels.com/video/19054661/ | Pexels License |
+| Lower Trestles, photo | Reed Naliboff | https://unsplash.com/photos/HN0EtoMEPRs | Unsplash License |
+| Lower Trestles, photo | Reed Naliboff | https://unsplash.com/photos/Kn4CB7EoQ0g | Unsplash License |
+| San Clemente, photo | Jeremy Bishop | https://unsplash.com/photos/person-surfing-on-sea-waves-during-daytime-lKNZB7APdJs | Unsplash License |
+| Jeffreys Bay, video | Stephen (Why Steve) Jacobs | https://www.pexels.com/video/17119355/ | Pexels License |
+| Jeffreys Bay, photo | William Veitch | https://unsplash.com/photos/surfer-riding-large-turquoise-wave-cZAhLejLplY | Unsplash License |
+| Jeffreys Bay, photo | William Veitch | https://unsplash.com/photos/surfer-riding-large-breaking-wave-gqBd9Pr1Wqk | Unsplash License |
+| Jeffreys Bay, photo | Wayne Barnes | https://www.pexels.com/photo/surfer-riding-waves-at-jeffreys-bay-competition-28574346/ | Pexels License |
+| Jeffreys Bay, photo | Lara van der Walt | https://www.pexels.com/photo/person-on-board-surfing-on-wave-in-ocean-16350346/ | Pexels License |
+| Jeffreys Bay, photo | Surfs Up Magazine | https://www.pexels.com/photo/clouds-on-blue-sky-over-sea-shore-15572440/ | Pexels License |
+| Jeffreys Bay, photo | janilson furtado | https://unsplash.com/photos/people-on-beach-during-daytime-tISAllwFI-0 | Unsplash License |
+| Jeffreys Bay, photo | Zahava Rostenne | https://unsplash.com/photos/an-aerial-view-of-the-ocean-and-rocks-_4mVdfh8uzA | Unsplash License |
+| The Mentawais, video | Luke Cromwell | https://www.pexels.com/video/30056726/ | Pexels License |
+| The Mentawais, video | Luke Cromwell | https://www.pexels.com/video/29968789/ | Pexels License |
+| The Mentawais, video | Luke Cromwell | https://www.pexels.com/video/29940242/ | Pexels License |
+| The Mentawais, photo | James Donaldson | https://unsplash.com/photos/person-surfboarding-on-huge-wave-during-daytime-OZ3o43kCFo0 | Unsplash License |
+| The Mentawais, photo | Keaton Dickinson | https://unsplash.com/photos/a-man-riding-a-surfboard-on-top-of-a-body-of-water-t5qG7ciVidY | Unsplash License |
+| The Mentawais, photo | Luke Cromwell | https://www.pexels.com/video/30056726/ | Pexels License |
+| The Mentawais, photo | Luke Cromwell | https://www.pexels.com/video/29940242/ | Pexels License |
+| Snapper Rocks, photo | Barbara Rezende | https://unsplash.com/photos/man-surfing-on-sea-waves-during-daytime-BT7phdJAI48 | Unsplash License |
+| Snapper Rocks, photo | City of Gold Coast | https://unsplash.com/photos/green-and-white-ocean-waves-V4FdUjbOFcw | Unsplash License |
+| Snapper Rocks, photo | Jordan Donaldson , @jordi.d | https://unsplash.com/photos/splash-of-body-of-water-on-rock-V2I277IbS08 | Unsplash License |
+| Snapper Rocks, photo | Carles Rabada | https://unsplash.com/photos/high-angle-photo-of-body-of-water-vTOXr7Y7EQE | Unsplash License |
+| Snapper Rocks, photo | Rachel Roy | https://www.pexels.com/photo/aerial-view-of-beach-with-surfer-and-waves-37136866/ | Pexels License |
+| Tahiti, video | Sean JOHNSTON | https://www.pexels.com/video/3130967/ | Pexels License |
+| Teahupo'o, photo | Olivier Dugornay (Ifremer) | https://commons.wikimedia.org/wiki/File:Surf_sur_la_Vague_de_Teahupoo_(Tahiti)_(Ifremer_00783-89468_-_49345).jpg | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Teahupo'o, photo | Lucie Dawson | https://unsplash.com/photos/sea-wave-beside-rainbow-Z4arn7dEJCU | Unsplash License |
+| Tahiti, photo | byronetmedia | https://unsplash.com/photos/a-man-riding-a-wave-on-top-of-a-surfboard-vUg96ujmmVc | Unsplash License |

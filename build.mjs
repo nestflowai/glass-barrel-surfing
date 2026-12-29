@@ -1,0 +1,9 @@
+import {build} from 'esbuild';import fs from 'fs';import {NAME,LINE} from './src/name.js';
+// SONGS: put a folder called music next to this file, with songs.json in it, and the game plays those songs too. Each one: file, title, artist, credit, and use, "home" or "riding"
+const list=fs.existsSync('music/songs.json')?JSON.parse(fs.readFileSync('music/songs.json','utf8')).map(t=>({file:t.file,title:t.title,artist:t.artist,lic:(String(t.credit).match(/CC BY(?:-SA)? [0-9.]+|CC0/)||[''])[0].replace(/\.$/,''),use:t.use})):[];
+// MORE PICTURES: put a folder called beaches next to this file, with photos.json in it, and the beach pages show those photos and videos too. For each beach a list of: file, place, by, and for a video also video: true and poster
+const pics=fs.existsSync('beaches/photos.json')?JSON.parse(fs.readFileSync('beaches/photos.json','utf8')):{};for(const k in pics)pics[k]=pics[k].map(({file,poster,video,place,by})=>({file,poster,video,place,by}));
+const r=await build({define:{MUSIC_FOLDER:JSON.stringify(list),BEACH_FOLDER:JSON.stringify(pics)},entryPoints:['src/main.js'],bundle:true,minify:true,write:false,format:'iife',target:'es2022',loader:{'.gz':'binary','.webm':'dataurl','.webp':'dataurl','.mp4':'dataurl','.opus':'dataurl'}});
+const font=fs.readFileSync('node_modules/@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2').toString('base64');
+let h=fs.readFileSync('src/index.html','utf8');h=h.replace('/*FONT*/',()=>`@font-face{font-family:Archivo;src:url(data:font/woff2;base64,${font}) format("woff2");font-weight:100 900;font-stretch:62% 125%}`).replace('/*JS*/',()=>r.outputFiles[0].text.replace(/<\/script/g,'<\\/script'));
+h=h.replaceAll('__NAME__',NAME).replaceAll('__LINE__',LINE).replace('/*BUILD*/',process.env.BUILD||'29');fs.mkdirSync('dist',{recursive:true});const o=process.env.OUT||'index.html';fs.writeFileSync(o,h);console.log(o,(h.length/1e6).toFixed(2)+' MB');

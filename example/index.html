@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Down the Line</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#0b2a38;color:#fff;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.ui{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 18px rgba(0,20,30,.45)}
+#menu{display:flex;flex-direction:column;justify-content:center;padding:0 8vw;transition:opacity .5s;background:linear-gradient(90deg,rgba(2,22,32,.55),rgba(2,22,32,0) 62%)}
+#menu.off,#hud.off{opacity:0;visibility:hidden}
+#menu button{pointer-events:auto}
+#menu.off button{pointer-events:none}
+h1{font-weight:200;font-size:clamp(44px,7.4vw,104px);letter-spacing:-.035em;line-height:1;margin-bottom:5vh}
+.row{display:flex;align-items:baseline;gap:26px;margin:9px 0;font-size:17px}
+.row span{width:58px;opacity:.6;font-size:14px}
+.row.on span{opacity:1}
+button{background:none;border:0;color:#fff;font:inherit;cursor:pointer;opacity:.58;padding:5px 0;border-bottom:1px solid transparent;text-shadow:inherit}
+button:hover,button:focus-visible{opacity:1;outline:none}
+button.sel{opacity:1;border-bottom-color:#fff}
+#play{opacity:1;font-size:34px;font-weight:300;margin-top:5vh;align-self:flex-start}
+#play:hover,#play:focus-visible{border-bottom-color:#fff}
+#keys{margin-top:5vh;font-size:14px;line-height:1.8;opacity:.72;max-width:560px}
+#hud{transition:opacity .4s}
+#score{position:absolute;top:34px;right:44px;font-size:64px;font-weight:200;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#speed{position:absolute;bottom:34px;left:44px;font-size:30px;font-weight:300;font-variant-numeric:tabular-nums}
+#speed small{font-size:14px;opacity:.75;margin-left:6px}
+#hint{position:absolute;bottom:15vh;left:0;right:0;text-align:center;font-size:25px;font-weight:300;transition:opacity .25s;opacity:0}
+#pops{position:absolute;top:112px;right:46px;text-align:right;font-size:18px;font-weight:300}
+#pops div{animation:pop 2.4s forwards;margin-bottom:6px}
+@keyframes pop{0%{opacity:0;transform:translateY(12px)}12%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0}}
+#banner{position:absolute;top:24vh;left:0;right:0;text-align:center;font-weight:200;font-size:58px;opacity:0;transition:opacity .5s}
+#banner small{display:block;font-size:20px;font-weight:300;margin-top:10px}
+#err{position:fixed;left:8vw;bottom:5vh;font-size:15px;max-width:70vw}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="hud" class="ui off">
+  <div id="score">0.0</div><div id="pops"></div><div id="banner"></div>
+  <div id="hint"></div><div id="speed"><b style="font-weight:300">0</b><small>km/h</small></div>
+</div>
+<div id="menu" class="ui">
+  <h1 id="title">Down the Line</h1>
+  <div id="rows"></div>
+  <button id="play">Play</button>
+  <div id="keys">A D steer, W S climb and drop, F paddle and pump, Space stand, dive and jump, C slow down, K grab, Q E spin, V camera, Esc pause, R restart. Controllers work too.</div>
+</div>
+<div id="err"></div>
+<script type="module">
+import * as THREE from 'three';
+
+/* ------------------------------------------------------------------ helpers */
+const G=9.81, V3=THREE.Vector3;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const mix=(a,b,t)=>a+(b-a)*t;
+const s01=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
+const sstep=(a,b,v)=>s01((v-a)/(b-a));
+const rand=(a,b)=>a+Math.random()*(b-a);
+const ease=(dt,k)=>1-Math.exp(-dt*k);
+const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+const $=id=>document.getElementById(id);
+const UPY=new V3(0,1,0);
+let T=0;
+
+/* ------------------------------------------------------------------ settings */
+const BEACH=[
+  {name:'Reef left',D:1,hol:.95,vp:1.2,len:24,depth:2.1,reef:.75},
+  {name:'Soft point right',D:-1,hol:.22,vp:.97,len:36,depth:3.0,reef:.25},
+  {name:'Long fast right',D:-1,hol:.62,vp:1.32,len:42,depth:2.7,reef:.45}];
+const OPT=[
+  {key:'beach',label:'Beach',names:BEACH.map(b=>b.name)},
+  {key:'size',label:'Size',names:['Waist high','Overhead','Double overhead']},
+  {key:'wind',label:'Wind',names:['Offshore','Onshore']},
+  {key:'time',label:'Time',names:['Morning','Midday','Sunset']}];
+const SET={beach:0,size:1,wind:0,time:1};
+const TIMES=[
+  {el:.27,zen:[.15,.31,.58],hor:[.80,.71,.60],deep:[.006,.052,.072],shal:[.030,.22,.225],glow:[.11,.62,.44],sun:[2.6,2.0,1.35],amb:[.52,.58,.66],clear:.55},
+  {el:.92,zen:[.065,.21,.56],hor:[.52,.70,.83],deep:[.004,.058,.105],shal:[.028,.30,.335],glow:[.09,.74,.56],sun:[2.8,2.65,2.35],amb:[.55,.66,.76],clear:.95},
+  {el:.13,zen:[.10,.14,.35],hor:[.95,.46,.23],deep:[.010,.034,.062],shal:[.05,.16,.18],glow:[.30,.52,.26],sun:[2.9,1.35,.55],amb:[.46,.38,.42],clear:.3}];
+
+/* ------------------------------------------------------------------ wave outline
+   Units of H. Rows: 0-23 front flat, 24-83 face, 84-107 under the lip,
+   108-111 lip tip, 112-133 top of the lip, 134-159 back.
+   Hand check (hollow reef):
+   a=-3   h=.70, face slope about 20 degrees, no lip
+   a=0    h=1, face vertical at the top, lip length .05
+   a=.8   lip tip near z=.8, y=.81, face hollow behind the crest line
+   a=1.6  tip at z=1.6, y about -.02, on the trough; cavity about .65 high
+   a=4    cavity 83 percent collapsed into the pile, crest near .67            */
+const NR=160,NA=257,A0=-8,A1=16;
+const PD=new Float32Array(NR*NA*4);
+function buildProfile(hol,cr){
+  const UJ=(.86+.18*hol)*(1-.4*cr),zT=1.6,ZF=8,ZB=7,kb=.5+.4*hol,toe=1.95;
+  for(let i=0;i<NA;i++){
+    const a=A0+(A1-A0)*i/(NA-1),sT=clamp(a,.05,1.6);
+    const topY=s=>1+.16*s-.5*s*s;
+    const under=s=>{
+      const th=.2*Math.pow(Math.max(0,1-s/sT),.8)+.015,ty=.16-s,l=Math.hypot(UJ,ty);
+      return [UJ*s+ty/l*th,topY(s)-UJ/l*th];
+    };
+    const R=under(0),R1=under(.15*sT);
+    let dz=R1[0]-R[0],dy=R1[1]-R[1];const dl=Math.hypot(dz,dy)||1;dz/=dl;dy/=dl;
+    const kk=kb*(.65+.35*Math.max(0,dz));
+    const p1z=zT-1.05,p1y=-.07,p2z=R[0]-kk*dz,p2y=R[1]-kk*dy;
+    const tipU=under(sT),tipT=[UJ*sT,topY(sT)];
+    const k=s01((a+7)/7),h=.3+.7*Math.pow(k,1.1),sig=2.6-1.6*k,zTs=4.2-2.45*k;
+    const w1=a>=0?1:s01((a+2.4)/2.4),w2=s01((a-(2-.7*cr))/2.7);
+    const hp=.6*Math.exp(-Math.max(0,a-4.6)/10),broke=s01((a-1.35)/.5);
+    let L=0,lz=0,ly=0,L134=0;
+    for(let r=0;r<NR;r++){
+      let bz,by,sz,sy,pz,py,foam=0,d=0;
+      const zt=mix(mix(zTs,zT,w1),toe,w2);
+      if(r<24){
+        const f=Math.pow(1-r/24,1.7);
+        bz=sz=pz=zt+(ZF-zt)*f;
+        const e=(bz-zt)/1.5;
+        by=-.05*Math.exp(-e*e);sy=h*Math.exp(-(sz/sig)*(sz/sig));py=-.05*Math.exp(-e*e);
+      }else if(r<84){
+        const t=(r-24)/59,m=1-t,b0=m*m*m,b1=3*m*m*t,b2=3*m*t*t,b3=t*t*t;
+        bz=b0*zT+b1*p1z+b2*p2z+b3*R[0];by=-.05*b0+b1*p1y+b2*p2y+b3*R[1];
+        sz=mix(zTs,.3,t);sy=h*Math.exp(-(sz/sig)*(sz/sig));
+        pz=mix(toe,.4,t);py=-.05+hp*.35*t*t;
+        foam=Math.max(w2,broke*Math.pow(m,3)*.6);
+      }else if(r<112){
+        const q=Math.min(1,(r-83)/24);
+        if(r<108){const u=under(q*sT);bz=u[0];by=u[1];}
+        else{const f=(r-107)/5;bz=mix(tipU[0],tipT[0],f)+Math.sin(Math.PI*f)*.012;by=mix(tipU[1],tipT[1],f);}
+        const f2=(r-83)/29;
+        sz=mix(.3,.12,f2);sy=h*Math.exp(-(sz/sig)*(sz/sig));
+        pz=mix(.4,toe,q);py=-.05+hp*(.35+.15*Math.sin(Math.PI*q))*(1-q*q*q)+(r>=108?(r-107)*.01:0);
+        foam=Math.max(w2,s01((q-.78)/.22)*s01(a/.4)*.95);
+      }else if(r<134){
+        const q=1-(r-112)/22;
+        bz=UJ*q*sT;by=topY(q*sT);
+        sz=.12*q;sy=h*Math.exp(-(sz/sig)*(sz/sig));
+        pz=mix(-.25,toe,q);py=hp*Math.pow(Math.max(0,1-Math.pow(q,2.6)),.55);
+        foam=Math.max(w2,s01((q-.72)/.28)*s01(a/.4)*.95);
+      }else{
+        d=ZB*Math.pow((r-134)/25,1.7);
+        bz=sz=-d;by=Math.exp(-(.16*d+.11*d*d));sy=h*Math.exp(-(.16*k*d+.11*d*d));
+        pz=-.25-d*(ZB-.25)/ZB;py=hp*Math.exp(-(.08*d+.1*d*d));
+        foam=Math.max(w2*Math.exp(-d/(1.3+.28*Math.max(0,a))),s01(a/1.2)*.35*Math.exp(-d*1.2));
+      }
+      if(cr>0&&r>70&&r<146)foam=Math.max(foam,cr*1.15*s01((a+1.3)/1.4)*s01((r-70)/14)*(1-s01((r-134)/12)));
+      let z=mix(sz,bz,w1),y=mix(sy,by,w1);
+      z=mix(z,pz,w2);y=mix(y,py,w2);
+      if(r<34)foam=Math.max(foam,broke*Math.exp(-Math.pow(Math.max(0,z-1.5)/(.55+.16*Math.min(Math.max(a,0),8)),2)));
+      y-=.1*s01((z-7.35)/.6)+.1*s01((-z-6.3)/.6);
+      if(r===0)L=-z;else L+=Math.hypot(z-lz,y-ly);
+      if(r===134)L134=L;
+      const Lo=r>134?mix(L134,7,d/ZB):L;
+      lz=z;ly=y;
+      const o=(i*NR+r)*4;
+      PD[o]=z;PD[o+1]=y;PD[o+2]=clamp(foam,0,1);PD[o+3]=Lo;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ wave state and sampling */
+const W={D:1,H:2.4,hol:.9,cr:0,vp:1.2,peel:2.9,gs:4.85,c:6.5,len:24,ph:0,amp:1,z:0,xb:0,life:0,rate:0,sec:.2,kind:'menu',tA:0,fade:false};
+const SHEET=170;
+const secs=x=>W.sec*(Math.sin(x*.19+W.ph)+.6*Math.sin(x*.43+W.ph*2));
+const ageAt=x=>W.D*(W.xb-x)/W.peel+secs(x);
+const amb=(x,z)=>.07*Math.sin(.11*x+.16*z+.9*T)+.05*Math.sin(-.07*x+.23*z+1.1*T);
+const cenX=()=>W.xb-W.D*W.peel;
+const taper=x=>1-sstep(.72,.95,Math.abs(x-cenX())/SHEET);
+function pinAge(x,a){W.xb=x+W.D*(a-secs(x))*W.peel;}
+function samp(a,r,o){
+  const f=clamp((a-A0)/(A1-A0),0,1)*(NA-1),i=Math.min(NA-2,Math.floor(f)),u=f-i;
+  const rr=clamp(r,0,NR-1),j=Math.min(NR-2,Math.floor(rr)),v=rr-j;
+  const p=(i*NR+j)*4,q=p+NR*4;
+  const g=c=>mix(mix(PD[p+c],PD[p+4+c],v),mix(PD[q+c],PD[q+4+c],v),u);
+  o.z=g(0);o.y=g(1);o.L=g(3);return o;
+}
+const _s={z:0,y:0,L:0};
+function surf(x,r,out){
+  samp(ageAt(x),r,_s);const z=W.z+_s.z*W.H;
+  return out.set(x,_s.y*W.H*W.amp*taper(x)+amb(x,z),z);
+}
+/* Crossings of a vertical line with the outline: floor, ceiling, top. */
+const CI={n:0,f:0,c:0,t:0,r:0};
+function col(x,z){
+  const zl=(z-W.z)/W.H,am=amb(x,z);
+  CI.n=0;CI.r=0;CI.f=CI.c=CI.t=am;
+  if(zl>7.9||zl<-6.9)return CI;
+  const f=clamp((ageAt(x)-A0)/(A1-A0),0,1)*(NA-1),i=Math.min(NA-2,Math.floor(f)),u=f-i,m=W.H*W.amp*taper(x);
+  let pz=0,py=0,p=i*NR*4;
+  for(let r=0;r<NR;r++,p+=4){
+    const cz=mix(PD[p],PD[p+NR*4],u),cy=mix(PD[p+1],PD[p+1+NR*4],u);
+    if(r>0&&(pz-zl)*(cz-zl)<=0&&pz!==cz){
+      const q=(zl-pz)/(cz-pz),y=mix(py,cy,q)*m+am;
+      if(CI.n===0){CI.f=CI.t=y;CI.r=r-1+q;}else{if(CI.n===1)CI.c=y;CI.t=Math.max(CI.t,y);}
+      CI.n++;
+    }
+    pz=cz;py=cy;
+  }
+  return CI;
+}
+
+/* ------------------------------------------------------------------ renderer */
+let renderer;
+try{renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});}
+catch(e){$('err').textContent='This game needs WebGL2, and the browser could not start it.';throw e;}
+renderer.toneMapping=THREE.NoToneMapping;
+document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(60,1,.12,6000);
+
+/* ------------------------------------------------------------------ noise texture
+   R: soft fractal noise, G: cell borders (foam lace, caustics), BA: slope of R */
+function makeNoise(){
+  const N=256,h=new Float32Array(N*N),out=new Uint8Array(N*N*4);
+  let amp=1;
+  for(let o=0;o<6;o++){
+    const c=4<<o,g=new Float32Array(c*c);for(let i=0;i<g.length;i++)g[i]=Math.random();
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+      const fx=x*c/N,fy=y*c/N,ix=Math.floor(fx),iy=Math.floor(fy),u=s01(fx-ix),v=s01(fy-iy);
+      const x1=(ix+1)%c,y1=(iy+1)%c;
+      h[y*N+x]+=amp*mix(mix(g[iy*c+ix],g[iy*c+x1],u),mix(g[y1*c+ix],g[y1*c+x1],u),v);
+    }
+    amp*=.52;
+  }
+  let lo=1e9,hi=-1e9;for(const v of h){if(v<lo)lo=v;if(v>hi)hi=v;}
+  for(let i=0;i<h.length;i++)h[i]=(h[i]-lo)/(hi-lo);
+  const C=14,px=new Float32Array(C*C),py=new Float32Array(C*C);
+  for(let i=0;i<C*C;i++){px[i]=Math.random();py[i]=Math.random();}
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const w=h[((y+90)%N)*N+x]*.7,fx=x*C/N+w,fy=y*C/N+h[y*N+(x+40)%N]*.7,ix=Math.floor(fx),iy=Math.floor(fy);
+    let a=9,b=9;
+    for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
+      const cx=(ix+i+C)%C,cy=(iy+j+C)%C,k=cy*C+cx,dx=ix+i+px[k]-fx,dy=iy+j+py[k]-fy,d=Math.sqrt(dx*dx+dy*dy);
+      if(d<a){b=a;a=d;}else if(d<b)b=d;
+    }
+    const e=clamp(1-(b-a)*2.6,0,1),o=(y*N+x)*4;
+    const gx=h[y*N+(x+1)%N]-h[y*N+(x+N-1)%N],gy=h[((y+1)%N)*N+x]-h[((y+N-1)%N)*N+x];
+    out[o]=h[y*N+x]*255;out[o+1]=e*e*255;
+    out[o+2]=clamp(gx*6+.5,0,1)*255;out[o+3]=clamp(gy*6+.5,0,1)*255;
+  }
+  const t=new THREE.DataTexture(out,N,N,THREE.RGBAFormat,THREE.UnsignedByteType);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps=true;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());t.needsUpdate=true;
+  return t;
+}
+const profTex=new THREE.DataTexture(PD,NR,NA,THREE.RGBAFormat,THREE.FloatType);
+profTex.minFilter=profTex.magFilter=THREE.NearestFilter;
+const TW=512,TH=256,TMX=64,TMZ=32,trailData=new Uint8Array(TW*TH);
+const trailTex=new THREE.DataTexture(trailData,TW,TH,THREE.RedFormat,THREE.UnsignedByteType);
+trailTex.wrapS=trailTex.wrapT=THREE.RepeatWrapping;trailTex.minFilter=trailTex.magFilter=THREE.LinearFilter;trailTex.needsUpdate=true;
+
+/* ------------------------------------------------------------------ shaders */
+const u=v=>({value:v});
+const U={
+  uT:u(0),uNoise:u(makeNoise()),uProf:u(profTex),uTrail:u(trailTex),
+  uSun:u(new V3(0,1,0)),uSunCol:u(new V3(1,1,1)),uZen:u(new V3()),uHor:u(new V3()),uDeep:u(new V3()),uShal:u(new V3()),uGlow:u(new V3()),uAmb:u(new V3()),
+  uClear:u(1),uRip:u(1),uDepth:u(2.5),uReef:u(.5),uBeachZ:u(400),uHaze:u(.0016),
+  uD:u(1),uXb:u(0),uPeel:u(3),uSec:u(.2),uPh:u(0),uH:u(2.4),uAmp:u(1),uWz:u(0),uCx:u(0),uLen:u(SHEET),
+  uSurf:u(new V3()),uSurfW:u(new THREE.Vector2()),uPix:u(600)
+};
+const GL_WAVE=`
+uniform float uT,uD,uXb,uPeel,uSec,uPh,uH,uAmp,uWz,uCx,uLen;
+float ageAt(float x){return uD*(uXb-x)/uPeel+uSec*(sin(x*.19+uPh)+.6*sin(x*.43+uPh*2.));}
+float amb(float x,float z){return .07*sin(.11*x+.16*z+.9*uT)+.05*sin(-.07*x+.23*z+1.1*uT);}
+`;
+const GL_SKY=`
+uniform sampler2D uNoise;
+uniform vec3 uSun,uSunCol,uZen,uHor;
+uniform float uHaze;
+vec3 skyGrad(vec3 d){
+  float h=max(d.y,0.);
+  vec3 c=mix(uHor,uZen,1.-exp(-h*3.4));
+  float s=max(dot(d,uSun),0.);
+  return c+uSunCol*(pow(s,5.)*.07+pow(s,48.)*.16);
+}
+vec3 haze(vec3 c,vec3 toP,float dist){
+  float f=1.-exp(-pow(dist*uHaze,1.35));
+  return mix(c,skyGrad(normalize(vec3(toP.x,.02*dist,toP.z))),f);
+}
+`;
+const GL_WATER=`
+uniform sampler2D uTrail;
+uniform vec3 uDeep,uShal,uGlow,uAmb,uSurf;
+uniform vec2 uSurfW;
+uniform float uClear,uRip,uDepth,uReef,uBeachZ;
+float trail(vec2 w){
+  vec2 q=abs(w-uSurfW);
+  float m=(1.-smoothstep(22.,30.,q.x))*(1.-smoothstep(10.,15.,q.y));
+  return texture2D(uTrail,w/vec2(${TMX}.,${TMZ}.)).r*m;
+}
+float oldFoam(float x,float zl){
+  float b=max(-zl,0.);
+  float a2=ageAt(x)-b/(uH*1.35);
+  return step(zl,0.)*smoothstep(1.,3.5,a2)*exp(-b/(9.*uH))*.55*uAmp;
+}
+float drift(vec2 w){return .3*smoothstep(.55,.78,texture2D(uNoise,w*.007).r);}
+vec3 water(vec3 P,vec3 n,vec2 w,float foam,float thin,float hgt,float flt,float occ){
+  vec3 dv=P-cameraPosition;float dist=length(dv);vec3 V=-dv/dist;
+  float nv0=dot(n,V);
+  if(nv0<.02)n=normalize(n+V*(.02-nv0));
+  vec3 Tn=normalize(vec3(1.,0.,0.)-n*n.x+vec3(0.,0.,1e-4)),Bn=cross(Tn,n);
+  float nearF=1./(1.+dist*.022),fineF=1.-smoothstep(12.,55.,dist);
+  vec2 g=(texture2D(uNoise,w*.035+vec2(.012,.017)*uT).ba-.5)*.9
+        +(texture2D(uNoise,w*.11+vec2(-.021,.026)*uT).ba-.5)*.7
+        +(texture2D(uNoise,w*.37+vec2(.05,-.04)*uT).ba-.5)*.5*fineF;
+  g*=uRip*nearF;
+  vec3 N=normalize(n-Tn*g.x*.75-Bn*g.y*.75);
+  float nv=clamp(dot(N,V),0.,1.);
+  vec3 body=mix(uDeep,uShal,clamp(.10+.42*thin+.24*hgt+.10*n.y,0.,1.));
+  body*=mix(1.,.62,occ);
+  /* sea floor through clear water */
+  float see=flt*uClear*(1.-smoothstep(45.,110.,dist));
+  if(see>.01){
+    vec3 rf=refract(-V,normalize(mix(n,N,.55)),.75);
+    float dep=clamp((uBeachZ-P.z)*.03,.25,uDepth),len=dep/max(-rf.y,.3);
+    vec2 q=(P+rf*len).xz;
+    float rk=smoothstep(.62-uReef*.25,.74-uReef*.25,texture2D(uNoise,q*.017).r*.75+texture2D(uNoise,q*.09).r*.25);
+    vec3 bed=mix(vec3(.62,.54,.38),vec3(.075,.085,.06),rk)*(.7+.5*texture2D(uNoise,q*.21).r);
+    float ca=min(texture2D(uNoise,q*.055+vec2(.011,.007)*uT).g,texture2D(uNoise,q*.063+vec2(-.009,.012)*uT+.37).g);
+    bed*=uAmb*.55+uSunCol*(.14+.9*ca*max(uSun.y,.1));
+    vec3 ab=exp(-len*vec3(.46,.105,.08));
+    body=mix(body,bed*ab+uShal*(1.-ab)*.5,see);
+  }
+  /* light coming through thin water */
+  float fw=pow(max(dot(-V,uSun),0.),2.2),back=.45+.55*clamp(dot(-n,uSun)+.35,0.,1.);
+  float bands=.75+.5*texture2D(uNoise,vec2(w.x*.11,w.y*.045)).r;
+  body+=uGlow*thin*thin*(.24+.85*fw)*back*bands*dot(uSunCol,vec3(.33))*.5;
+  /* contact shadow of the surfer */
+  vec3 sd=P-uSurf;body*=1.-.45*exp(-dot(sd,sd)*1.7);
+  /* reflection */
+  vec3 R=reflect(-V,N);
+  float F=.02+.98*pow(1.-nv,5.);F*=mix(1.,.75,smoothstep(20.,300.,dist));
+  vec3 rs=skyGrad(normalize(vec3(R.x,max(R.y,0.)+.035,R.z)));
+  rs=mix(uShal*.55+uDeep,rs,smoothstep(-.28,.12,R.y))*mix(1.,.38,occ);
+  vec3 col=mix(body,rs,clamp(F,0.,1.));
+  vec3 Hv=normalize(uSun+V);
+  float sp=pow(max(dot(N,Hv),0.),mix(90.,340.,nearF))*mix(.6,3.2,nearF);
+  col+=uSunCol*sp*(1.-occ*.9);
+  /* foam */
+  float ft=foam;
+  float lace=texture2D(uNoise,w*.075+g*.05).g,soft=texture2D(uNoise,w*.085+.21).r,fine=texture2D(uNoise,w*.46).r;
+  float pat=lace*.45+soft*.5+fine*.35;
+  float th=1.02-ft*1.08;
+  float cov=smoothstep(th,th+.30,pat)*smoothstep(0.,.1,ft);
+  vec2 fg=(texture2D(uNoise,w*.16).ba-.5)*1.5+(texture2D(uNoise,w*.52).ba-.5)*1.3*fineF;
+  vec3 fn=normalize(n-Tn*fg.x-Bn*fg.y);
+  float dif=clamp(dot(fn,uSun)*.62+.38,0.,1.);
+  float cave=mix(.42,1.,smoothstep(.25,.85,soft*.55+fine*.45));
+  vec3 fc=(uAmb*(.42+.32*fn.y)+uSunCol*.235*dif)*cave*mix(1.,.55,occ);
+  fc+=uGlow*thin*.12*fw;
+  col=mix(col,fc,cov*mix(.72,.97,clamp(ft,0.,1.)));
+  return haze(col,dv,dist);
+}
+`;
+const sheetVS=GL_WAVE+`
+uniform sampler2D uProf;uniform sampler2D uNoise;
+varying vec3 vP,vN,vB;varying vec2 vW;varying vec4 vA;
+vec4 prof(float a,float r){
+  float f=clamp((a-(${A0}.))/${A1-A0}.,0.,1.)*${NA-1}.;
+  float i=min(floor(f),${NA-2}.);int q=int(clamp(r,0.,${NR-1}.)+.5),k=int(i);
+  return mix(texelFetch(uProf,ivec2(q,k),0),texelFetch(uProf,ivec2(q,k+1),0),f-i);
+}
+vec3 posAt(float x,float r,out vec4 p){
+  p=prof(ageAt(x),r);
+  float k=abs(x-uCx)/uLen,tp=1.-smoothstep(.72,.95,k),z=uWz+p.x*uH;
+  return vec3(x,p.y*uH*uAmp*tp+amb(x,z)-.2*smoothstep(.965,.99,k),z);
+}
+void main(){
+  float x=uCx+position.x,r=position.y,e=.12+abs(position.x)*.006;
+  vec4 p,q;
+  vec3 P=posAt(x,r,p);
+  vec3 tx=posAt(x+e,r,q)-posAt(x-e,r,q);
+  vec3 tr=posAt(x,min(r+1.,159.),q)-posAt(x,max(r-1.,0.),q);
+  vec3 n=normalize(cross(tx,tr)+vec3(0.,1e-6,0.));
+  float a=ageAt(x),fill=smoothstep(2.2,4.4,a);
+  float outer=smoothstep(102.,112.,r)*(1.-smoothstep(136.,152.,r));
+  float l1=textureLod(uNoise,vec2(x*.045,r*.010+uT*.045),0.).r,l2=textureLod(uNoise,vec2(x*.16+.4,r*.03-uT*.09),0.).r;
+  P+=n*((l1-.42)*.42+(l2-.5)*.2)*uH*uAmp*fill*outer*exp(-max(a-5.,0.)*.09);
+  float tip=exp(-pow((r-110.)/5.,2.))*smoothstep(.1,.7,a)*(1.-fill);
+  P.y+=(l2-.5)*.16*uH*tip;P.z+=(l1-.5)*.22*uH*tip;
+  float lipR=smoothstep(80.,88.,r)*(1.-smoothstep(133.,143.,r))*smoothstep(-.6,.3,a);
+  float thin=max(smoothstep(.45,.98,p.y)*smoothstep(-5.,-.8,a)*(1.-smoothstep(134.,144.,r)),lipR)*(1.-fill*.85);
+  float occ=smoothstep(.5,1.7,a)*smoothstep(26.,52.,r)*(1.-smoothstep(103.,109.,r));
+  float fl=max(1.-smoothstep(19.,34.,r),smoothstep(147.,158.,r));
+  vP=P;vN=n;vW=vec2(x,uWz-p.w*uH);
+  vA=vec4(a,r,p.z*min(1.,uAmp*1.3),thin*uAmp);vB=vec3(clamp(p.y,0.,1.),fl,occ);
+  gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);
+}`;
+const sheetFS=GL_WAVE+GL_SKY+GL_WATER+`
+varying vec3 vP,vN,vB;varying vec2 vW;varying vec4 vA;
+void main(){
+  float a=vA.x,r=vA.y;
+  float face=smoothstep(26.,46.,r)*(1.-smoothstep(126.,142.,r));
+  float st=texture2D(uNoise,vec2(vW.x*.24,vW.y*.028)).r*.6+texture2D(uNoise,vec2(vW.x*.7+.3,vW.y*.055)).r*.4;
+  float streak=smoothstep(.52,.72,st)*face*smoothstep(-2.6,.8,a);
+  float edge=(1.-face)*drift(vW);
+  float foam=max(vA.z+streak*.40,max(oldFoam(vP.x,vP.z-uWz)*(1.-face),edge));
+  float tr=trail(vW);
+  foam=max(foam,tr*(.45+.75*texture2D(uNoise,vW*.3).r));
+  gl_FragColor=vec4(water(vP,normalize(vN),vW,clamp(foam,0.,1.05),vA.w,vB.x,vB.y,vB.z),1.);
+}`;
+const seaVS=GL_WAVE+`
+varying vec3 vP;
+void main(){
+  vec3 P=(modelMatrix*vec4(position,1.)).xyz;
+  P.y=amb(P.x,P.z)*(1.-smoothstep(200.,900.,length(position.xz)));
+  vP=P;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);
+}`;
+const seaFS=GL_WAVE+GL_SKY+GL_WATER+`
+varying vec3 vP;
+void main(){
+  float zl=vP.z-uWz;
+  if(zl<7.5*uH&&zl>-6.5*uH&&abs(vP.x-uCx)<uLen*.97)discard;
+  float c1=cos(.11*vP.x+.16*vP.z+.9*uT),c2=cos(-.07*vP.x+.23*vP.z+1.1*uT);
+  vec3 n=normalize(vec3(-(.0077*c1-.0035*c2),1.,-(.0112*c1+.0115*c2)));
+  vec2 w=vP.xz;
+  float shore=smoothstep(26.,2.,uBeachZ-vP.z+5.*sin(uT*.4+vP.x*.02))*.8;
+  float foam=max(max(oldFoam(vP.x,zl)*(1.-smoothstep(.85,.97,abs(vP.x-uCx)/uLen)),drift(w)),shore);
+  foam=max(foam,trail(w)*(.45+.75*texture2D(uNoise,w*.3).r));
+  gl_FragColor=vec4(water(vP,n,w,foam,0.,0.,1.,0.),1.);
+}`;
+const skyVS=`varying vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww;}`;
+const skyFS=GL_SKY+`
+uniform float uT;varying vec3 vD;
+void main(){
+  vec3 d=normalize(vD),c=skyGrad(d);
+  float s=max(dot(d,uSun),0.);
+  if(d.y>.005){
+    vec2 p=d.xz/(d.y+.16)*.055+vec2(uT*.0005,0.);
+    float n=texture2D(uNoise,p).r*.62+texture2D(uNoise,p*2.9+.3).r*.27+texture2D(uNoise,p*8.).r*.11;
+    float m=texture2D(uNoise,p+uSun.xz*.012).r*.62+.19;
+    float cl=smoothstep(.52,.78,n)*smoothstep(.02,.22,d.y)*.8;
+    float lit=clamp(.62+(n-m)*2.2,0.,1.);
+    vec3 cc=mix(mix(uHor,uZen,.35)*.8,uHor*.55+uSunCol*.22,lit)+uSunCol*pow(s,14.)*.18;
+    c=mix(c,cc,cl);
+  }
+  c+=uSunCol*(smoothstep(.99965,.99985,s)*9.+pow(s,900.)*1.2);
+  gl_FragColor=vec4(c,1.);
+}`;
+const landVS=`attribute vec3 color;varying vec3 vP,vN,vC;void main(){vC=color;vN=normal;vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
+const landFS=GL_SKY+`
+uniform vec3 uAmb;varying vec3 vP,vN,vC;
+void main(){
+  vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;
+  float t=texture2D(uNoise,vP.xz*.03).r;
+  vec3 c=vC*(.75+.5*t)*(uAmb*(.55+.25*n.y)+uSunCol*.34*max(dot(n,uSun)*.8+.2,0.));
+  vec3 d=vP-cameraPosition;gl_FragColor=vec4(haze(c,d,length(d)),1.);
+}`;
+const sprayVS=`
+uniform float uT,uPix;attribute vec4 aV,aL;varying vec4 vK;
+void main(){
+  float t=uT-aL.x,q=t/max(aL.y,.01);
+  vK=vec4(q,aL.z,aL.w,0.);
+  if(t<0.||q>=1.){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;return;}
+  float k=mix(.3,1.7,aL.z),g=mix(9.8,2.6,aL.z);
+  vec3 p=position+aV.xyz*(1.-exp(-k*t))/k;p.y-=.5*g*t*t;
+  vec4 m=viewMatrix*vec4(p,1.);
+  float s=aV.w*mix(1.,1.+q*1.7,aL.z);
+  gl_PointSize=clamp(s*uPix/max(-m.z,.1),1.,260.);
+  vK.w=smoothstep(.35,1.6,-m.z);
+  gl_Position=projectionMatrix*m;
+}`;
+const sprayFS=`
+uniform sampler2D uNoise;uniform vec3 uAmb,uSunCol,uSun;varying vec4 vK;
+void main(){
+  vec2 p=gl_PointCoord-.5;float r=length(p)*2.;if(r>1.)discard;
+  float n=texture2D(uNoise,gl_PointCoord*mix(.12,.3,vK.y)+vK.zz*vec2(3.7,9.1)).r;
+  float mist=smoothstep(1.,.1,r)*smoothstep(.28,.72,n+(1.-r)*.28)*.42;
+  float al=mix(smoothstep(1.,.5,r)*.85,mist,vK.y)*(1.-vK.x)*smoothstep(0.,.06,vK.x)*vK.w;
+  vec3 c=uAmb*.66+uSunCol*(.17+.13*clamp(-p.y*1.6+.5,0.,1.))*mix(1.,.6+.6*n,vK.y);
+  gl_FragColor=vec4(c,al);
+}`;
+const mat=(vs,fs,o={})=>new THREE.ShaderMaterial(Object.assign({uniforms:U,vertexShader:vs,fragmentShader:fs},o));
+
+/* ------------------------------------------------------------------ water meshes */
+{
+  const NC=260,pos=new Float32Array(NC*NR*3),idx=new Uint32Array((NC-1)*(NR-1)*6);
+  let p=0,q=0;
+  for(let c=0;c<NC;c++){
+    const k=c/(NC-1)*2-1,d=SHEET*(.1*k+.9*k*k*k);
+    for(let r=0;r<NR;r++){pos[p++]=d;pos[p++]=r;pos[p++]=0;}
+  }
+  for(let c=0;c<NC-1;c++)for(let r=0;r<NR-1;r++){
+    const a=c*NR+r,b=a+NR;idx[q++]=a;idx[q++]=b;idx[q++]=a+1;idx[q++]=b;idx[q++]=b+1;idx[q++]=a+1;
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(new THREE.BufferAttribute(idx,1));
+  const m=new THREE.Mesh(g,mat(sheetVS,sheetFS,{side:THREE.DoubleSide}));m.frustumCulled=false;scene.add(m);
+}
+const sea=(()=>{
+  const R=84,S=110,pos=[0,0,0],idx=[];
+  for(let i=1;i<=R;i++){const r=1.2*(Math.exp(i/R*8.1)-1);for(let j=0;j<S;j++){const t=j/S*Math.PI*2;pos.push(Math.cos(t)*r,0,Math.sin(t)*r);}}
+  for(let j=0;j<S;j++)idx.push(0,1+(j+1)%S,1+j);
+  for(let i=0;i<R-1;i++)for(let j=0;j<S;j++){const a=1+i*S+j,b=1+i*S+(j+1)%S;idx.push(a,b,a+S,b,b+S,a+S);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);
+  const m=new THREE.Mesh(g,mat(seaVS,seaFS,{side:THREE.DoubleSide}));m.frustumCulled=false;scene.add(m);return m;
+})();
+{
+  const m=new THREE.Mesh(new THREE.SphereGeometry(1,48,32),mat(skyVS,skyFS,{side:THREE.BackSide,depthWrite:false,depthFunc:THREE.LessEqualDepth}));
+  m.frustumCulled=false;m.renderOrder=5;scene.add(m);
+}
+
+/* ------------------------------------------------------------------ beach, hills, palms */
+const land=(()=>{
+  const pos=[],colr=[],idx=[],NX=220,NZ=26;
+  const hgt=(x,z)=>{
+    if(z<34)return -2.5+(z+22)*.09;
+    const b=2.5+(z-34)*.03,m=sstep(60,260,z);
+    return b+m*(46+34*Math.sin(x*.0047+1)+22*Math.sin(x*.013)+9*Math.sin(x*.037+z*.02))*(1-.35*sstep(300,480,z));
+  };
+  for(let j=0;j<=NZ;j++)for(let i=0;i<=NX;i++){
+    const x=(i/NX-.5)*3600,z=-22+500*Math.pow(j/NZ,1.7),y=hgt(x,z);
+    pos.push(x,y,z);
+    const g=sstep(40,66,z+6*Math.sin(x*.05)),w=sstep(8,-4,z)*.4;
+    colr.push(mix(.66,.075,g)*(1-w),mix(.56,.135,g)*(1-w),mix(.40,.045,g)*(1-w));
+  }
+  for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const a=j*(NX+1)+i,b=a+NX+1;idx.push(a,b,a+1,b,b+1,a+1);}
+  const push=(p,c)=>{pos.push(p[0],p[1],p[2]);colr.push(c[0],c[1],c[2]);return pos.length/3-1;};
+  for(let n=0;n<130;n++){
+    const x=rand(-900,900),z=rand(36,64),y=hgt(x,z)-.3,h=rand(8,14),lx=rand(-2.6,2.6),lz=rand(-3,.5);
+    let prev=null;
+    for(let s=0;s<=5;s++){
+      const t=s/5,rr=.24*(1-t*.5),ring=[];
+      for(let k=0;k<5;k++){const q=k/5*Math.PI*2;ring.push(push([x+lx*t*t+Math.cos(q)*rr,y+h*t,z+lz*t*t+Math.sin(q)*rr],[.20,.15,.10]));}
+      if(prev)for(let k=0;k<5;k++){const k1=(k+1)%5;idx.push(prev[k],ring[k],prev[k1],prev[k1],ring[k],ring[k1]);}
+      prev=ring;
+    }
+    const cx=x+lx,cy=y+h,cz=z+lz,sh=rand(.8,1.2);
+    for(let f=0;f<10;f++){
+      const q=f/10*Math.PI*2+rand(-.2,.2),dx=Math.cos(q),dz=Math.sin(q),ln=rand(3,4.4),up=rand(.5,1.5);let pa=-1,pb=-1;
+      for(let s=0;s<=4;s++){
+        const t=s/4,wd=.5*Math.sin(Math.PI*Math.min(1,t*.85+.12)),yy=cy+up*t*1.6-3.4*t*t;
+        const a=push([cx+dx*ln*t-dz*wd,yy-.2,cz+dz*ln*t+dx*wd],[.05*sh,.12*sh,.035*sh]),b=push([cx+dx*ln*t+dz*wd,yy-.2,cz+dz*ln*t-dx*wd],[.06*sh,.14*sh,.04*sh]);
+        if(pa>=0)idx.push(pa,a,pb,pb,a,b);
+        pa=a;pb=b;
+      }
+    }
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(colr,3));g.setIndex(idx);g.computeVertexNormals();
+  const m=new THREE.Mesh(g,mat(landVS,landFS,{side:THREE.DoubleSide}));m.frustumCulled=false;scene.add(m);return m;
+})();
+
+/* ------------------------------------------------------------------ spray */
+const SP={N:4500,i:0,dirty:false};
+{
+  const g=new THREE.BufferGeometry();
+  SP.p=new THREE.BufferAttribute(new Float32Array(SP.N*3),3);SP.v=new THREE.BufferAttribute(new Float32Array(SP.N*4),4);SP.l=new THREE.BufferAttribute(new Float32Array(SP.N*4).fill(-99),4);
+  for(const a of [SP.p,SP.v,SP.l])a.setUsage(THREE.DynamicDrawUsage);
+  g.setAttribute('position',SP.p);g.setAttribute('aV',SP.v);g.setAttribute('aL',SP.l);
+  const m=new THREE.Points(g,mat(sprayVS,sprayFS,{transparent:true,depthWrite:false}));m.frustumCulled=false;m.renderOrder=10;scene.add(m);
+}
+function emit(x,y,z,vx,vy,vz,size,life,mist){
+  const i=SP.i;SP.i=(i+1)%SP.N;
+  SP.p.array.set([x,y,z],i*3);SP.v.array.set([vx,vy,vz,size],i*4);SP.l.array.set([T,life,mist,Math.random()],i*4);SP.dirty=true;
+}
+function burst(p,n,pow,dir){
+  for(let i=0;i<n;i++){
+    const m=Math.random()<.4?1:0;
+    emit(p.x+rand(-.4,.4),p.y+rand(0,.3),p.z+rand(-.3,.3),dir.x*pow*rand(.2,1)+rand(-1,1)*pow*.35,dir.y*pow*rand(.4,1.1),dir.z*pow*rand(.2,1)+rand(-1,1)*pow*.35+W.c*.8,m?rand(.35,.9):rand(.03,.09),m?rand(.6,1.2):rand(.5,1.1),m);
+  }
+}
+const _e=new V3();let emitAcc=0;
+function waveSpray(dt){
+  if(W.amp<.3)return;
+  emitAcc+=dt*60;const n=Math.floor(emitAcc);emitAcc-=n;
+  const H=W.H,gs=W.gs,xa=a=>W.xb-W.D*a*W.peel,vol=clamp(H/2.4,.5,1.5),hard=(.4+.6*W.hol)*(1-.4*W.cr);
+  for(let i=0;i<n;i++){
+    if(W.kind!=='white'){
+      for(let j=0;j<4;j++){ /* lip landing */
+        surf(xa(rand(1.4,2.6)),rand(108,113),_e);const m=Math.random()<.45?1:0;
+        emit(_e.x,Math.max(_e.y,.02),_e.z+rand(-.1,.25)*H,rand(-.25,.25)*gs,rand(.25,1.15)*gs*hard,W.c*.8+rand(-.1,.6)*gs,(m?rand(.4,1.1):rand(.04,.11))*vol,rand(.5,1.15),m);
+      }
+      surf(xa(rand(.15,1.6)),110,_e); /* torn edge */
+      emit(_e.x,_e.y,_e.z,rand(-.4,.4),rand(-.2,.9),W.c+rand(0,.5)*gs,rand(.03,.08)*vol,rand(.3,.7),0);
+      if(SET.wind===0){ /* mist off the back */
+        surf(xa(rand(-1.3,2)),rand(126,134),_e);
+        emit(_e.x,_e.y+.03,_e.z,rand(-.5,.5),rand(.6,2.2),W.c-rand(2.5,6),rand(.3,.8)*vol,rand(.7,1.5),1);
+      }
+    }
+    for(let j=0;j<2;j++){ /* white water */
+      surf(xa(rand(2.6,W.kind==='white'?11:8)),rand(114,132),_e);const m=Math.random()<.5?1:0;
+      emit(_e.x,_e.y,_e.z,rand(-.6,.6),rand(.1,.55)*gs,W.c+rand(-.2,.4)*gs,(m?rand(.35,.9):rand(.04,.1))*vol,rand(.4,.9),m);
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ foam trail, stored in water coordinates */
+let decayRow=0;
+function stampTrail(x,w,rad,val){
+  const cx=x/TMX*TW,cz=w/TMZ*TH,rx=rad/TMX*TW,rz=rad/TMZ*TH;
+  for(let j=Math.floor(cz-rz);j<=cz+rz;j++)for(let i=Math.floor(cx-rx);i<=cx+rx;i++){
+    const dx=(i-cx)/rx,dz=(j-cz)/rz,d=1-dx*dx-dz*dz;if(d<=0)continue;
+    const k=((j%TH+TH)%TH)*TW+((i%TW+TW)%TW),v=val*d*rand(.35,1);if(v>trailData[k])trailData[k]=Math.min(255,v);
+  }
+}
+function decayTrail(){
+  for(let j=decayRow;j<TH;j+=4){const o=j*TW;for(let i=0;i<TW;i++)if(trailData[o+i])trailData[o+i]=(trailData[o+i]*.957)|0;}
+  decayRow=(decayRow+1)%4;trailTex.needsUpdate=true;
+}
+
+/* ------------------------------------------------------------------ surfer */
+const sunL=new THREE.DirectionalLight(0xffffff,3),hemi=new THREE.HemisphereLight(0xffffff,0x1c5560,1.6);
+scene.add(sunL,sunL.target,hemi);
+const rider=new THREE.Group();scene.add(rider);
+const M=(c,r=.6)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:0});
+const mSkin=M(0xb9774f,.55),mSuit=M(0x14181d,.5),mShort=M(0xc4452f,.75),mHair=M(0x3a2414,.85),mDark=M(0x120c0a,.4),mTorso=M(0xb9774f,.55),mSleeve=M(0xb9774f,.55),mLeg=M(0xb9774f,.55);
+const board=(()=>{
+  const g=new THREE.Group(),NL=44,NS=20,pos=[],colr=[],idx=[];
+  for(let i=0;i<=NL;i++){
+    const t=-1+2*i/NL,at=Math.abs(t);
+    const w=t>0?.241*Math.pow(Math.max(0,1-Math.pow(t,2.1)),.82):.241*Math.pow(Math.max(0,1-Math.pow(at,3.4)*.93),.62);
+    const th=.031*(1-Math.pow(at,3)*.86),y=t>0?.15*Math.pow(t,2.8):.045*Math.pow(at,2.4);
+    for(let j=0;j<NS;j++){
+      const q=j/NS*Math.PI*2,c=Math.cos(q),s=Math.sin(q),x=w*Math.sign(c)*Math.pow(Math.abs(c),.75);
+      pos.push(x,y+th*Math.sign(s)*Math.pow(Math.abs(s),.8),t*.915);
+      const line=Math.abs(x)<.007&&s>0,band=t>.42&&t<.5||t>.53&&t<.55;
+      const k=line?[.12,.08,.05]:band?[.75,.16,.07]:[.86,.85,.79];colr.push(k[0],k[1],k[2]);
+    }
+  }
+  for(let i=0;i<NL;i++)for(let j=0;j<NS;j++){const a=i*NS+j,b=i*NS+(j+1)%NS;idx.push(a,b,a+NS,b,b+NS,a+NS);}
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(colr,3));geo.setIndex(idx);geo.computeVertexNormals();
+  g.add(new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.25,side:THREE.DoubleSide})));
+  const sh=new THREE.Shape();sh.moveTo(0,0);sh.quadraticCurveTo(-.05,-.08,-.115,-.115);sh.quadraticCurveTo(-.10,-.05,-.105,0);sh.lineTo(0,0);
+  const fg=new THREE.ExtrudeGeometry(sh,{depth:.007,bevelEnabled:false});
+  for(const [x,z,s] of [[0,-.70,.9],[.15,-.52,1],[-.15,-.52,1]]){
+    const f=new THREE.Mesh(fg,mSuit);f.rotation.y=-Math.PI/2;f.position.set(x,.005,z);f.scale.setScalar(s);g.add(f);
+  }
+  rider.add(g);return g;
+})();
+/* Rounded limb along +y, unit length, radii along the length. */
+function limb(radii,m,flatZ=1){
+  const n=radii.length-1,pts=[new THREE.Vector2(0,-radii[0]*.9)];
+  for(let i=1;i<5;i++){const q=i/5*Math.PI/2;pts.push(new THREE.Vector2(Math.sin(q)*radii[0],-Math.cos(q)*radii[0]*.9));}
+  for(let i=0;i<=24;i++){const f=i/24*n,k=Math.min(n-1,Math.floor(f));pts.push(new THREE.Vector2(mix(radii[k],radii[k+1],s01(f-k)),i/24));}
+  for(let i=1;i<=5;i++){const q=i/5*Math.PI/2;pts.push(new THREE.Vector2(Math.max(0,Math.cos(q)*radii[n]),1+Math.sin(q)*radii[n]*.9));}
+  /* The end caps are measured in metres, so shrink them to match the unit length later. */
+  const g=new THREE.LatheGeometry(pts,18);g.scale(1,1,flatZ);
+  const me=new THREE.Mesh(g,m);me.userData.y=g.attributes.position.array.slice();rider.add(me);return me;
+}
+function setLen(me,len){ /* bake the body length once: caps keep their shape */
+  const a=me.geometry.attributes.position,o=me.userData.y;
+  for(let i=0;i<a.count;i++){const y=o[i*3+1];a.array[i*3+1]=y<0?y:y>1?len+(y-1):y*len;}
+  a.needsUpdate=true;me.geometry.computeVertexNormals();me.userData.len=len;return me;
+}
+const ball=(r,m,sx=1,sy=1,sz=1)=>{const b=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),m);b.scale.set(sx,sy,sz);rider.add(b);return b;};
+const LEN={th:.43,sh:.42,ua:.29,fa:.26};
+const BD={
+  hips:ball(.135,mShort,1.12,.9,.86),
+  belly:setLen(limb([.125,.118,.135],mTorso,.72),.24),
+  chest:setLen(limb([.135,.163,.172,.125,.062],mTorso,.68),.27),
+  neck:setLen(limb([.056,.05],mSkin),.09),
+  head:new THREE.Group(),L:[]
+};
+for(let i=0;i<2;i++)BD.L.push({
+  th:setLen(limb([.088,.084,.066,.055],mLeg),LEN.th),cuff:setLen(limb([.103,.102,.092],mShort),.25),
+  sh:setLen(limb([.054,.062,.046,.036],mLeg),LEN.sh),foot:ball(.1,mSkin,.45,.34,1.2),
+  ua:setLen(limb([.058,.05,.041],mSleeve),LEN.ua),fa:setLen(limb([.041,.043,.028],mSleeve),LEN.fa),hand:ball(.05,mSkin,.62,.42,1.35)});
+{
+  const h=BD.head,add=(r,m,x,y,z,a,b,c)=>{const q=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),m);q.position.set(x,y,z);q.scale.set(a,b,c);h.add(q);};
+  add(.1,mSkin,0,0,0,.86,1.08,.98);add(.07,mSkin,0,-.055,.028,.85,.85,.95);add(.016,mSkin,0,-.012,.102,.9,1.5,1.1);
+  add(.105,mHair,0,.024,-.017,.92,1.04,1);add(.07,mHair,0,-.035,-.062,1.05,1.1,.7);add(.045,mHair,.035,.09,.052,1.3,.6,1);add(.045,mHair,-.035,.092,.048,1.3,.6,1);
+  for(const s of [-1,1]){add(.011,mDark,s*.034,.008,.088,1.1,.75,.6);add(.018,mSkin,s*.086,-.008,0,.5,1.2,.9);add(.012,mHair,s*.034,.028,.09,1.6,.4,.6);}
+  rider.add(h);
+}
+/* Poses: hip, neck, chest direction, front hand, back hand, front ankle, back ankle, look, front knee, back knee.
+   x is measured toward the side the surfer faces, z toward the nose. */
+const POSE={
+  trim:[-.10,.68,-.07, .06,1.14,.04, .85,-.14,.5, .30,.98,.66, .20,1.04,-.62, .02,.115,.34, 0,.115,-.42, .3,-.06,1, 1,.1,.3, .75,0,.8],
+  low:[-.17,.50,-.10, .15,.90,.06, .85,-.30,.5, .42,.72,.62, .22,.95,-.60, .02,.115,.36, 0,.115,-.44, .3,-.02,1, 1,.2,.3, .7,0,.9],
+  tube:[-.15,.38,-.17, .17,.75,.08, .8,-.3,.6, .28,.64,.66, .52,.72,-.36, .02,.115,.36, 0,.115,-.46, .1,.02,1, 1,.3,.4, .6,.1,1],
+  bottom:[-.18,.47,-.05, .20,.84,.10, .8,-.35,.6, .60,.62,.48, -.12,1.05,-.55, .02,.115,.36, 0,.115,-.44, .8,.35,.8, 1,.2,.3, .7,0,.9],
+  top:[-.06,.70,-.10, -.02,1.18,-.12, .9,-.05,-.1, .40,1.15,.42, -.15,1.12,-.62, .02,.115,.32, 0,.115,-.46, .5,-.35,.6, 1,.1,.4, .8,0,.7],
+  stall:[-.10,.60,-.27, .06,1.05,-.22, .9,-.1,.4, .28,1.00,.45, .55,.60,-.62, .02,.115,.32, 0,.115,-.50, .3,0,1, 1,.1,.4, .8,0,.7],
+  air:[-.13,.46,-.05, .13,.88,.03, .85,-.25,.45, .22,1.20,.62, .10,1.22,-.62, .02,.115,.34, 0,.115,-.42, .2,-.4,1, 1,.3,.3, .7,.2,.8],
+  grab:[-.15,.38,-.06, .20,.70,-.01, .85,-.4,.4, .10,1.10,.62, .27,.07,-.06, .02,.115,.34, 0,.115,-.42, .2,-.4,1, 1,.3,.3, .7,.2,.8],
+  prone:[0,.15,-.30, 0,.33,.17, 0,-1,.28, -.34,.10,.55, .34,.10,.1, -.10,.12,-1.11, .10,.12,-1.11, 0,.05,1, -.1,-1,0, .1,-1,0],
+  dive:[0,.16,-.34, 0,.25,.14, 0,-1,.10, -.21,.09,.50, .21,.09,.50, -.10,.16,-1.13, .10,.2,-1.10, 0,-.35,1, -.1,-1,0, .1,-1,0],
+  pop:[0,.50,-.34, 0,.55,.16, .05,-1,.25, -.22,.10,.22, .22,.10,.20, -.04,.15,-.18, .04,.13,-.70, .1,.05,1, .1,-1,.6, .1,-1,.5],
+  fall:[0,.55,-.05, .12,1.02,.1, .8,-.2,.5, .40,1.40,.60, -.3,1.35,-.55, .22,.20,.42, -.2,.25,-.55, .2,.2,1, 1,.2,.3, .8,0,.5]};
+const cur=POSE.prone.slice(),leanV=new V3(0,1,0),leanT=new V3(0,1,0),leanQ=new THREE.Quaternion(),_m=new THREE.Matrix4();
+function placeLimb(me,A,B){
+  const d=B.clone().sub(A),l=d.length()||1e-4;me.position.copy(A);
+  me.quaternion.setFromUnitVectors(UPY,d.divideScalar(l));me.scale.y=l/me.userData.len;
+}
+function orient(me,Y,Z){
+  const y=Y.clone().normalize(),x=new V3().crossVectors(y,Z);if(x.lengthSq()<1e-6)x.set(1,0,0);x.normalize();
+  const z=new V3().crossVectors(x,y);me.quaternion.setFromRotationMatrix(_m.makeBasis(x,y,z));
+}
+function joint(A,B,l1,l2,pole){ /* two-bone reach; B is pulled in if it is too far */
+  const d=B.clone().sub(A);let l=d.length()||1e-4;const mx=(l1+l2)*.997;d.divideScalar(l);
+  if(l>mx){l=mx;B.copy(A).addScaledVector(d,l);}
+  const al=clamp((l1*l1-l2*l2+l*l)/(2*l),-l1,l1),h=Math.sqrt(Math.max(0,l1*l1-al*al));
+  const p=pole.clone().addScaledVector(d,-pole.dot(d));if(p.lengthSq()<1e-6)p.set(0,0,1);p.normalize();
+  return A.clone().addScaledVector(d,al).addScaledVector(p,h);
+}
+function poseBody(dt,tgt,k,fs){
+  const e=ease(dt,k);for(let i=0;i<30;i++)cur[i]+=(tgt[i]-cur[i])*e;
+  leanV.lerp(leanT,ease(dt,8)).normalize();leanQ.setFromUnitVectors(UPY,leanV);
+  const g=(i,r)=>{const v=new V3(cur[i]*fs,cur[i+1],cur[i+2]);return r?v.applyQuaternion(leanQ):v;};
+  const hip=g(0,1),nk=g(3,1),fr=g(6,1).normalize(),hands=[g(9,1),g(12,1)],feet=[g(15),g(18)],look=g(21,1).normalize(),kn=[g(24,1),g(27,1)];
+  const sp=nk.clone().sub(hip).normalize();fr.addScaledVector(sp,-fr.dot(sp)).normalize();
+  const R=new V3().crossVectors(fr,sp).normalize();
+  const mid=hip.clone().lerp(nk,.47).addScaledVector(fr,-.025);
+  BD.hips.position.copy(hip);orient(BD.hips,sp,fr);
+  const tor=(me,A,B)=>{const d=B.clone().sub(A),l=d.length();me.position.copy(A);orient(me,d,fr);me.scale.y=l/me.userData.len;};
+  tor(BD.belly,hip,mid);tor(BD.chest,mid,nk);
+  const hd=nk.clone().addScaledVector(sp,.11).add(new V3(0,.07,0).applyQuaternion(leanQ)).addScaledVector(look,.025);
+  placeLimb(BD.neck,nk.clone().addScaledVector(sp,-.02),hd.clone().addScaledVector(look,-.02));
+  BD.head.position.copy(hd);
+  const hu=new V3().copy(UPY).addScaledVector(look,-look.y).normalize();orient(BD.head,hu,look);
+  const pr=clamp(-fr.y*1.3-.3,0,1);
+  for(let i=0;i<2;i++){
+    const s=(i===0?1:-1)*fs,b=BD.L[i],A=hip.clone().addScaledVector(R,s*.085).addScaledVector(sp,-.03);
+    const K=joint(A,feet[i],LEN.th,LEN.sh,kn[i]);
+    placeLimb(b.th,A,K);placeLimb(b.cuff,A,A.clone().lerp(K,.56));placeLimb(b.sh,K,feet[i]);
+    const fd=new V3(fr.x,0,fr.z*.3+Math.min(0,fr.y)).normalize();
+    b.foot.position.copy(feet[i]).addScaledVector(fd,.055);b.foot.position.y-=.042;orient(b.foot,UPY,fd);
+    const S=nk.clone().addScaledVector(sp,-.065).addScaledVector(R,s*.165);
+    const ep=new V3(0,-1,-.15).lerp(R.clone().multiplyScalar(s).add(new V3(0,.7,0)),pr);
+    const E=joint(S,hands[i],LEN.ua,LEN.fa,ep);
+    placeLimb(b.ua,S,E);placeLimb(b.fa,E,hands[i]);
+    const ad=hands[i].clone().sub(E).normalize();
+    b.hand.position.copy(hands[i]).addScaledVector(ad,.045);orient(b.hand,Math.abs(ad.y)>.95?new V3(0,0,1):UPY,ad);
+  }
+}
+
+/* ------------------------------------------------------------------ audio */
+const AU={ctx:null};
+const sp=(p,v,tc=.12)=>{if(p&&Number.isFinite(v))p.setTargetAtTime(v,AU.ctx.currentTime,tc);};
+function audioStart(){
+  if(AU.ctx){if(AU.ctx.state==='suspended')AU.ctx.resume();return;}
+  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+  const c=AU.ctx=new C(),sr=c.sampleRate,wb=c.createBuffer(1,sr*3,sr),bb=c.createBuffer(1,sr*3,sr),w=wb.getChannelData(0),b=bb.getChannelData(0);
+  let q=0;for(let i=0;i<w.length;i++){w[i]=Math.random()*2-1;q=(q+.02*w[i])/1.02;b[i]=q*3.2;}
+  AU.white=wb;
+  const loop=(buf,rate)=>{const s=c.createBufferSource();s.buffer=buf;s.loop=true;s.playbackRate.value=rate;s.start();return s;};
+  const fil=(t,f,Q)=>{const n=c.createBiquadFilter();n.type=t;n.frequency.value=f;n.Q.value=Q;return n;};
+  const gain=v=>{const n=c.createGain();n.gain.value=v;return n;};
+  AU.master=gain(.7);const comp=c.createDynamicsCompressor();AU.master.connect(comp);comp.connect(c.destination);
+  AU.lp=fil('lowpass',9000,.4);AU.lp.connect(AU.master);
+  const chain=(src,f,out)=>{const g=gain(0);src.connect(f);f.connect(g);g.connect(out);return g;};
+  AU.roar=chain(loop(bb,.8),fil('lowpass',320,.5),AU.lp);
+  AU.hiss=chain(loop(wb,.9),fil('bandpass',1700,.45),AU.lp);
+  AU.tube=chain(loop(bb,1),fil('bandpass',165,3.5),AU.master);
+  AU.windF=fil('bandpass',600,.9);AU.wind=chain(loop(wb,1.1),AU.windF,AU.master);
+}
+function splash(v){
+  if(!AU.ctx||!Number.isFinite(v))return;const c=AU.ctx,t=c.currentTime,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),d=.35+v*.7;
+  s.buffer=AU.white;f.type='lowpass';f.frequency.setValueAtTime(4200,t);f.frequency.exponentialRampToValueAtTime(350,t+d);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(clamp(v*.5,.01,.8),t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  s.connect(f);f.connect(g);g.connect(AU.master);s.start(t,Math.random()*1.5,d+.05);
+}
+function chime(n){
+  if(!AU.ctx)return;const c=AU.ctx,sc=[0,2,4,7,9,12,14,16];
+  for(let i=0;i<3;i++){
+    const t=c.currentTime+i*.075,o=c.createOscillator(),g=c.createGain();o.type='sine';
+    o.frequency.value=523.25*Math.pow(2,sc[Math.min(7,(n|0)%6+i)]/12);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.085,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.6);
+    o.connect(g);g.connect(AU.master);o.start(t);o.stop(t+.65);
+  }
+}
+function audioFrame(){
+  if(!AU.ctx)return;
+  const quiet=paused?0:1,d=Math.hypot(P.pos.x-W.xb,P.pos.z-W.z),near=state==='menu'?.45:Math.exp(-d/22)*W.amp,big=clamp(W.H/2.4,.5,1.5);
+  sp(AU.roar.gain,quiet*(.10+.75*near*big));sp(AU.hiss.gain,quiet*(.012+.11*near));
+  sp(AU.tube.gain,quiet*P.tube*1.2);sp(AU.lp.frequency,mix(9000,620,P.tube));
+  const v=state==='ride'||state==='air'?P.V:1;
+  sp(AU.wind.gain,quiet*clamp(.008+v*.0075,0,.12)*(1-P.tube*.6));sp(AU.windF.frequency,380+v*75);
+}
+
+/* ------------------------------------------------------------------ input */
+const keys=new Set(),edge=new Set();let device='key',padPrev=[],pad=null;
+const IN={steer:0,climb:0,go:false,goE:false,act:false,actE:false,slow:false,grab:false,spin:0};
+addEventListener('keydown',e=>{
+  audioStart();device='key';
+  if(state!=='menu'&&!paused&&/^(Space|Arrow|Tab)/.test(e.code))e.preventDefault();
+  if(e.repeat)return;
+  keys.add(e.code);edge.add(e.code);
+  if(e.code==='Escape')togglePause();
+  if(state!=='menu'&&!paused){if(e.code==='KeyV')nextCam();if(e.code==='KeyR')startGame();}
+});
+addEventListener('keyup',e=>keys.delete(e.code));
+addEventListener('blur',()=>keys.clear());
+addEventListener('pointerdown',audioStart);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state!=='menu'&&!paused)togglePause();});
+function readInput(){
+  const K=c=>keys.has(c),E=c=>edge.has(c);
+  IN.steer=(K('KeyD')||K('ArrowRight')?1:0)-(K('KeyA')||K('ArrowLeft')?1:0);
+  IN.climb=(K('KeyW')||K('ArrowUp')?1:0)-(K('KeyS')||K('ArrowDown')?1:0);
+  IN.go=K('KeyF');IN.goE=E('KeyF');IN.act=K('Space');IN.actE=E('Space');IN.slow=K('KeyC');IN.grab=K('KeyK');
+  IN.spin=(K('KeyE')?1:0)-(K('KeyQ')?1:0);
+  edge.clear();
+  pad=null;const list=navigator.getGamepads?navigator.getGamepads():[];
+  for(const g of list)if(g&&g.connected){pad=g;break;}
+  if(!pad){padPrev=[];return;}
+  const b=i=>!!pad.buttons[i]&&(pad.buttons[i].pressed||pad.buttons[i].value>.35),e=i=>b(i)&&!padPrev[i];
+  const dz=v=>Number.isFinite(v)&&Math.abs(v)>.16?(v-Math.sign(v)*.16)/.84:0;
+  const ax=dz(pad.axes[0]||0),ay=dz(pad.axes[1]||0);
+  if(Math.abs(ax)>.2||Math.abs(ay)>.2||pad.buttons.some(q=>q.pressed)){device=/054c|playstation|dualsense|dualshock|wireless controller/i.test(pad.id)?'ps':'xbox';audioStart();}
+  if(ax)IN.steer=ax;
+  if(b(12)||b(13))IN.climb=b(12)?1:-1;
+  IN.go=IN.go||b(7);IN.goE=IN.goE||e(7);IN.act=IN.act||b(0);IN.actE=IN.actE||e(0);IN.slow=IN.slow||b(6);IN.grab=IN.grab||b(1);
+  if(b(4)||b(5))IN.spin=b(5)?1:-1;
+  if(e(9))state==='menu'?startGame():togglePause();
+  else if(state==='menu'||paused){
+    if(e(12))menuRow=(menuRow+OPT.length-1)%OPT.length;if(e(13))menuRow=(menuRow+1)%OPT.length;
+    if((e(14)||e(15))&&!paused){const o=OPT[menuRow],n=o.names.length;choose(o.key,(SET[o.key]+(e(15)?1:n-1))%n);}
+    if(e(12)||e(13))drawMenu();
+    if(e(0)){paused?togglePause():startGame();IN.actE=false;}
+  }else if(e(3))nextCam();
+  padPrev=pad.buttons.map((q,i)=>b(i));
+}
+function rumble(ms,s,w){
+  const v=pad&&device!=='key'&&pad.vibrationActuator;
+  if(v&&v.playEffect){try{const p=v.playEffect('dual-rumble',{duration:ms,strongMagnitude:s,weakMagnitude:w});if(p&&p.catch)p.catch(()=>{});}catch(e){}}
+}
+const NAME={
+  key:{act:'Space',go:'F',slow:'C',grab:'K',up:'W',down:'S',left:'A',right:'D',spin:'E'},
+  xbox:{act:'A',go:'RT',slow:'LT',grab:'B',up:'D-pad up',down:'D-pad down',left:'the left stick',right:'the left stick',spin:'RB'},
+  ps:{act:'Cross',go:'R2',slow:'L2',grab:'Circle',up:'D-pad up',down:'D-pad down',left:'the left stick',right:'the left stick',spin:'R1'}};
+const nm=k=>NAME[device][k];
+
+/* ------------------------------------------------------------------ screens */
+let menuRow=0,paused=false,camMode=0,state='menu';
+function choose(key,v){SET[key]=v;drawMenu();applyLook();newWave('menu');}
+function drawMenu(){
+  const box=$('rows');box.textContent='';
+  OPT.forEach((o,i)=>{
+    const r=document.createElement('div');r.className='row'+(pad&&i===menuRow?' on':'');
+    const s=document.createElement('span');s.textContent=o.label;r.append(s);
+    o.names.forEach((n,j)=>{const b=document.createElement('button');b.textContent=n;if(SET[o.key]===j)b.className='sel';b.onclick=()=>{menuRow=i;if(!paused)choose(o.key,j);};r.append(b);});
+    box.append(r);
+  });
+}
+function togglePause(){
+  if(state==='menu')return;
+  paused=!paused;$('menu').classList.toggle('off',!paused);$('hud').classList.toggle('off',paused);
+  $('title').textContent=paused?'Paused':'Down the Line';$('rows').style.display=paused?'none':'';
+  $('play').textContent=paused?'Resume':'Play';$('play').blur();edge.clear();
+  let b=$('back');if(paused&&!b){b=document.createElement('button');b.id='back';b.textContent='Change beach or conditions';b.style.cssText='align-self:flex-start;margin-top:14px;font-size:18px';b.onclick=toMenu;$('play').after(b);}
+  if(!paused&&b)b.remove();
+}
+function toMenu(){if(paused)togglePause();state='menu';rider.visible=false;$('menu').classList.remove('off');$('hud').classList.add('off');P.tube=0;newWave('menu');}
+$('play').onclick=()=>{audioStart();paused?togglePause():startGame();};
+function nextCam(){camMode=(camMode+1)%3;}
+const hintN={};let hintId='',hintTxt='';
+function hint(id,txt){if((hintN[id]||0)<2){hintId=id;hintTxt=txt;}}
+function did(id){hintN[id]=(hintN[id]||0)+1;}
+let noteT=0,noteTxt='';
+function note(t,s=2.4){noteTxt=t;noteT=s;}
+function drawHint(dt){
+  noteT-=dt;const t=noteT>0?noteTxt:hintTxt,e=$('hint');
+  if(t&&e.textContent!==t)e.textContent=t;e.style.opacity=t?1:0;hintTxt='';hintId='';
+}
+let bannerT=0;
+function banner(sc,txt){const b=$('banner');b.textContent=sc;const s=document.createElement('small');s.textContent=txt;b.append(s);b.style.opacity=1;bannerT=4;}
+
+/* ------------------------------------------------------------------ scoring */
+const RD={pts:0,n:0,rep:{},best:0};
+const judge=p=>10*(1-Math.exp(-p/7));
+function award(name,pts){
+  const n=RD.rep[name]||0;RD.rep[name]=n+1;pts*=Math.pow(.62,n);
+  const a=judge(RD.pts);RD.pts+=pts;const d=judge(RD.pts)-a;
+  const e=document.createElement('div');e.textContent=name+'  +'+d.toFixed(1);$('pops').append(e);setTimeout(()=>e.remove(),2400);
+  chime(RD.n++);
+}
+function finalScore(why){
+  const kinds=Object.keys(RD.rep).length;RD.pts*=1+.05*Math.max(0,kinds-1);
+  const s=judge(RD.pts),w=s<2?'Poor':s<4?'Fair':s<6?'Good':s<8?'Very good':'Excellent';
+  $('score').textContent=s.toFixed(1);banner(s.toFixed(1),w+'. '+why);
+}
+
+/* ------------------------------------------------------------------ player */
+const P={x:0,z:0,r:30,a:0,V:0,psi:0,om:0,th:Math.PI,v:0,pos:new V3(),fwd:new V3(0,0,-1),up:new V3(0,1,0),fs:1,
+  dive:0,stroke:0,knock:0,hit:false,dives:0,need:2,t:0,wait:0,early:0,auto:null,chosen:false,snap:0,tube:0,inTube:false,tubeT:0,
+  low:false,cut:false,pumpT:9,pumpA:0,air:{x:0,y:0,z:0,vx:0,vy:0,vz:0,spin:0,grab:0,t:0},spinR:0,sprayA:0,jump:0};
+function newWave(kind){
+  const b=BEACH[SET.beach];
+  W.kind=kind;W.D=b.D;W.H=[1.25,2.4,4][SET.size]*(kind==='menu'?1:rand(.9,1.1))*(kind==='white'?.72:1);
+  W.cr=SET.wind===1?.55:(b.hol<.3?.15:0);
+  W.hol=clamp(b.hol+(kind==='menu'?0:rand(-.13,.13))+(SET.wind===0?.1:-.32),0,1);
+  W.vp=b.vp*(kind==='menu'?1:rand(.95,1.05));W.peel=W.vp*W.H;W.gs=Math.sqrt(G*W.H);W.c=(kind==='white'?.95:1.35)*W.gs;
+  W.len=b.len*rand(.85,1.25);W.ph=rand(0,6.28);W.sec=rand(.12,.24);W.amp=1;W.life=0;W.rate=0;W.fade=false;
+  buildProfile(W.hol,W.cr);profTex.needsUpdate=true;
+  P.hit=false;
+  if(kind==='menu'){W.z=0;W.xb=0;W.rate=1;U.uBeachZ.value=330;land.position.set(0,0,330);}
+  else{
+    W.z=P.z-(kind==='white'?34:Math.max(46,W.c*7));W.tA=kind==='white'?7:-2.6;pinAge(P.x,W.tA);
+    if(state!=='line'||Math.cos(P.th)<0){U.uBeachZ.value=P.z+400;land.position.set(P.x,0,P.z+400);}
+    if(state!=='ride')P.fs=W.D;
+  }
+}
+function startGame(){
+  if(paused)togglePause();
+  state='out';rider.visible=true;$('menu').classList.add('off');$('hud').classList.remove('off');$('play').blur();
+  Object.assign(P,{x:0,z:0,V:0,v:0,th:Math.PI,dives:0,need:2,dive:0,knock:0,early:0,auto:null,tube:0,inTube:false,t:0,wait:0});
+  RD.pts=0;RD.n=0;RD.rep={};$('score').textContent='0.0';$('banner').style.opacity=0;noteT=0;
+  trailData.fill(0);for(let i=0;i<30;i++)cur[i]=POSE.prone[i];
+  newWave('white');col(P.x,P.z);P.pos.set(P.x,CI.t,P.z);camReady=false;IN.actE=false;
+}
+function wipe(why){
+  if(state==='fall')return;
+  if(state==='ride'||state==='air')finalScore(why);else note(why,2.6);
+  state='fall';P.t=0;P.inTube=false;P.z=P.pos.z;P.x=P.pos.x;P.air.vy=1.5;rumble(600,1,.7);splash(1);
+  burst(P.pos,90,W.gs*.9,UPY);
+}
+function endRide(why){
+  finalScore(why);state='line';P.z=P.pos.z;P.x=P.pos.x;P.v=1.5;P.auto=Math.PI;P.wait=0;P.early=0;P.inTube=false;W.pass=true;splash(.4);
+}
+const camSign=()=>camMode===0?1:-1;
+const lateral=()=>{ /* key that turns the surfer the way the wave runs */
+  const left=(W.D===1)===(camMode===0);return left?'left':'right';
+};
+
+function stepPaddle(dt){
+  const H=W.H,zr=P.z-W.z;
+  if(P.knock>0){P.knock-=dt;P.z+=W.c*.9*dt*clamp(P.knock,0,1);P.v=0;}
+  else{
+    if(P.auto!==null){const d=wrap(P.auto-P.th);P.th+=d*ease(dt,2.4);if(Math.abs(d)<.12||Math.abs(IN.steer)>.2)P.auto=null;}
+    P.th-=IN.steer*camSign()*1.7*dt;
+    P.v+=((IN.go&&P.early<=0?2.0:0)-P.v)*ease(dt,IN.go?2.2:.9);
+    P.x+=Math.sin(P.th)*P.v*dt;P.z+=Math.cos(P.th)*P.v*dt;
+    P.stroke+=dt*(IN.go?5.6:1.0*P.v);
+  }
+  P.early-=dt;
+  const diving=state==='out'&&IN.act&&P.knock<=0;P.dive+=((diving?1:0)-P.dive)*ease(dt,diving?6:3.5);
+  if(state==='out'){
+    if(!P.hit){
+      if(zr<2.15*H&&zr>-.9*H&&P.dive<.5){
+        P.hit=true;P.knock=1.3;splash(.9);rumble(350,.7,.5);burst(P.pos,60,3,UPY);note('Hold '+nm('act')+' as the white water arrives');
+      }else if(zr<-.9*H){P.hit=true;P.dives++;did('dive');splash(.35);if(P.dives<P.need)note('Clean dive. One more.',1.6);}
+      else if(zr<(W.c+P.v)*1.05+2*H)hint('dive','Hold '+nm('act')+' now to duck dive');
+      else hint('out','Paddle out with '+nm('go'));
+      if(P.v>1.5&&!P.outDone){P.outDone=true;did('out');}
+    }else if(zr<-26||(P.dives>=P.need&&zr<-14)){
+      P.outDone=false;
+      if(P.dives>=P.need){state='line';P.wait=0;W.pass=false;newWave('ride');note('Open water. A set is coming.',2);}
+      else newWave('white');
+    }
+    return;
+  }
+  /* waiting for a wave */
+  const facing=Math.cos(P.th);
+  if(W.pass){
+    P.wait+=dt;if(P.wait>2.2)W.amp=Math.max(0,W.amp-dt*.3);
+    if(P.wait>5.4){W.pass=false;P.wait=0;newWave('ride');}
+    if(facing<-.5&&P.wait<5)hint('look','Next wave in a moment');
+    return;
+  }
+  pinAge(P.x,W.tA);
+  const eta=(zr-2*H)/Math.max(1,W.c-P.v*facing);
+  if(facing<.5){hint('turn','Turn to the beach with '+nm(camMode?'left':'right'));P.turned=false;}
+  else{
+    if(!P.turned){P.turned=true;did('turn');}
+    if(eta<4.2&&zr>0)hint('paddle','Paddle with '+nm('go'));
+  }
+  if(IN.actE&&facing>.3&&zr>2*H&&zr<30){P.early=1.6;P.v=0;note('Too early. Wait until it lifts you.');}
+  if(zr<2.05*H&&zr>.8*H&&facing>.5&&P.v>.95&&P.early<=0){
+    state='catch';P.t=0;col(P.x,P.z);P.r0=P.r=Math.max(CI.r,20);did('paddle');rumble(260,.45,.6);return;
+  }
+  if(zr<-2.5*H){W.pass=true;P.wait=0;if(P.early<=0&&noteT<=0)note(facing<.5?'It went under you. Face the beach next time.':'Missed it. Paddle harder before it arrives.');}
+}
+const S1={z:0,y:0,L:0},S2={z:0,y:0,L:0},S0={z:0,y:0,L:0};
+function stepCatch(dt){
+  P.t+=dt;const full=2.75;
+  W.tA=-2.6+2.6*P.t/full;pinAge(P.x,W.tA);
+  P.r=mix(P.r0,68,s01(P.t/full));P.stroke+=dt*6;
+  P.th+=wrap(0-P.th)*ease(dt,4);
+  samp(W.tA,P.r,S0);P.z=W.z+S0.z*W.H;
+  if(P.t>.75)hint('stand','Press '+nm('act')+' now to stand up');
+  if(IN.actE){
+    if(P.t<.6||S0.y<.17){state='line';P.early=1.4;P.v=0;W.pass=true;P.wait=0;note('Too early. Wait until it lifts you.');return;}
+    did('stand');state='ride';RD.pts=0;RD.n=0;RD.rep={};$('score').textContent='0.0';
+    Object.assign(P,{psi:-Math.PI/2,V:W.gs*1.2,om:0,t:0,chosen:false,snap:0,low:false,cut:false,tubeT:0,inTube:false,pumpT:9,jump:0});
+    W.rate=0;W.life=0;splash(.3);if(P.t>=0&&W.tA>-.9)award('Late drop',.5);
+    return;
+  }
+  if(P.t>full)wipe('Too late. Over the falls.');
+}
+function launch(sdot,jump){
+  const A=P.air,gs=W.gs;state='air';P.inTube=false;
+  A.x=P.x;A.y=P.pos.y+.05;A.z=P.pos.z-W.z;A.vx=W.D*Math.max(Math.cos(P.psi)*P.V,W.vp*gs*1.03);
+  A.vy=clamp(sdot*.72,.55*gs,1.12*gs)+(jump?.12*gs:0);A.vz=.42*gs;A.spin=0;A.grab=0;A.t=0;P.spinR=0;
+  P.airYaw=P.psi;burst(P.pos,45,gs*.8,UPY);splash(.6);
+}
+function stepRide(dt){
+  const H=W.H,D=W.D,gs=W.gs;P.t+=dt;W.life+=dt;
+  const a=P.a=ageAt(P.x);
+  samp(a,P.r,S0);samp(a,P.r+1,S1);samp(a,P.r-1,S2);
+  const tz=(S1.z-S2.z)*H,ty=(S1.y-S2.y)*H*W.amp,len=Math.hypot(tz,ty)||.01,rl=Math.max(len/2,.008*H),sy=ty/len;
+  const c0=1.35*gs,uw=.75*Math.sqrt(Math.max(.12*G*H,c0*c0-2*G*Math.max(0,S0.y)*H*W.amp));
+  /* steering */
+  let turn=clamp(-IN.steer*camSign()*D,-1,1);
+  if(IN.climb>0&&P.psi<1.25)turn=Math.max(turn,IN.climb);
+  if(IN.climb<0&&P.psi>-1.3)turn=Math.min(turn,IN.climb);
+  if(!P.chosen){
+    const k=lateral();
+    hint('side',(D===1?'Turn left with ':'Turn right with ')+nm(k));
+    if(P.psi>-1.05){P.chosen=true;did('side');}
+  }
+  const omM=Math.min(3.1,17/Math.max(P.V,2)+.65);
+  if(P.snap>0){P.snap-=dt;P.om+=(-5.2-P.om)*ease(dt,14);if(P.psi<-.75)P.snap=0;}
+  else P.om+=(turn*omM-P.om)*ease(dt,7);
+  P.psi=wrap(P.psi+P.om*dt);
+  if(Math.abs(turn)<.1&&P.snap<=0&&P.chosen&&Math.abs(P.psi)<1.5){
+    const want=-Math.asin(clamp(uw/Math.max(P.V,.1),0,.92))+clamp((54-P.r)*.012,-.35,.3);
+    P.psi+=(want-P.psi)*ease(dt,1.7);
+  }
+  /* height traded for speed, drag, pumping */
+  const kd=.105*(1+.15*W.cr);
+  P.V+=(-G*sy*Math.sin(P.psi)-kd/H*P.V*P.V*(1+(IN.slow?2.3:0))-Math.abs(P.om)*P.V*.045)*dt;
+  P.pumpT+=dt;P.pumpA=Math.max(0,P.pumpA-dt*2.6);
+  if(IN.goE){if(P.pumpT>.32&&P.pumpT<1.15)P.V+=.09*gs*clamp(1.5-P.V/(2.2*gs),0,1);P.pumpT=0;P.pumpA=1;did('pump');}
+  P.V=clamp(P.V,.3,3.2*gs);
+  const sd=uw+P.V*Math.sin(P.psi);
+  P.x+=D*Math.cos(P.psi)*P.V*dt;P.r+=sd/rl*dt;if(P.r<3)P.r=3;
+  P.jump=IN.actE?.35:P.jump-dt;
+  /* the lip */
+  if(P.r>79&&a>=-.75&&a<1.1){
+    if(sd>.62*gs&&P.snap<=0){
+      if(P.jump>0||(P.V>1.35*gs&&P.psi>.72)){surf(P.x,79,P.pos);launch(sd,P.jump>0);return;}
+      P.snap=.6;award('Off the lip',.7+.5*clamp(P.V/gs-.8,0,1)+.35*sstep(-.75,.4,a));
+      burst(P.pos,85,gs,new V3(-D*.3,1,-.3));splash(.8);rumble(160,.5,.8);did('lip');
+    }else if(P.snap<=0)P.snap=.35;
+    P.r=79;
+  }else if(P.r>75&&a>=1.1){
+    P.r=75;if(sd>1.25*gs)return wipe('You rode up into the ceiling.');P.psi=Math.min(P.psi,-.55);P.om=Math.min(P.om,0);
+  }else if(P.r>80&&a<-.75&&(P.jump>0&&sd>.5*gs)){launch(sd,true);return;}
+  if(P.r>128){surf(P.x,P.r,P.pos);return endRide('Out over the back.');}
+  if(P.jump>0&&P.r<79&&P.r>40&&a<1&&IN.actE&&P.psi>.2)note('Carry that speed up to the lip',1);
+  /* tube */
+  samp(a,110,S1);
+  const cover=a>.8&&S1.z>S0.z+.1&&P.r>28;
+  const deep=3.05+.5*W.hol-.8*W.cr;
+  if(cover){
+    if(!P.inTube&&a>1){P.inTube=true;P.tubeT=0;did('stall');}
+    if(P.inTube){P.tubeT+=dt;RD.pts+=dt*.9;if(Math.random()<dt*7)rumble(120,.25,.4);if(a>deep-.75)hint('deep','Too deep. Pump with '+nm('go'));if(a>1.9)P.V+=.55*dt;}
+  }else if(P.inTube&&a<.9){
+    P.inTube=false;if(P.tubeT>.35){award('Barrel '+P.tubeT.toFixed(1)+'s',1.1+1.35*P.tubeT);surf(P.x-D*2,60,_e);burst(_e,70,gs*1.2,new V3(D,.3,.4));splash(.7);}
+  }
+  if(a>deep)return wipe(P.inTube?'Too deep. The foam ball got you.':'The white water caught you.');
+  if(a>1.25&&S0.z>1.2&&S0.z<2.7)return wipe(P.chosen?'The lip landed on you.':'You have to pick a side.');
+  /* turns */
+  const crit=.7+.5*sstep(-3,0,a),sv=clamp(P.V/gs/1.7,.4,1.35);
+  if(P.chosen&&P.r<42&&P.psi<-.15)P.low=true;
+  if(P.low&&P.psi>.4){P.low=false;award('Bottom turn',.55*crit*sv);did('bottom');}
+  if(Math.cos(P.psi)<-.1&&a<-.3)P.cut=true;
+  if(P.cut&&Math.cos(P.psi)>.45){P.cut=false;award('Cutback',1.05*crit*sv);did('cut');}
+  if(P.chosen)RD.pts+=dt*.07*crit*sv;
+  /* hints */
+  if(P.chosen&&P.t>1.2&&!P.inTube){
+    if(P.r<36&&P.psi<0)hint('bottom','Turn up the face with '+nm('up'));
+    else if(a<-2.7)hint('cut','You are ahead of it. Turn back with '+nm(D===1===(camMode===0)?'right':'left'));
+    else if(a>-1.6&&a<.7&&W.hol>.4&&P.t>3)hint('stall','Hold '+nm('slow')+' to slow into the barrel');
+    else if(P.V<1.2*gs)hint('pump','Tap '+nm('go')+' in rhythm to pump');
+  }
+  /* rail spray and trail */
+  const hard=Math.abs(P.om)/3*clamp(P.V/gs-.5,0,1.5);
+  P.sprayA+=hard*dt*240;
+  surf(P.x,P.r,P.pos);
+  while(P.sprayA>1){
+    P.sprayA-=1;const s=Math.sign(P.om),m=Math.random()<.28?1:0;
+    const ex=-s*Math.sin(P.psi)*D*-1,es=-s*Math.cos(P.psi);
+    const nx=P.up;
+    emit(P.pos.x-P.fwd.x*.6,P.pos.y-P.fwd.y*.6+.05,P.pos.z-P.fwd.z*.6,
+      (ex*rand(.3,.75)*P.V*.6)+nx.x*2+rand(-.5,.5),(es*ty/len*rand(.3,.7)*P.V*.6)+nx.y*rand(1.4,3.4)+rand(0,1),W.c+(es*tz/len*rand(.3,.7)*P.V*.6)+nx.z*rand(1.2,3),
+      m?rand(.25,.6):rand(.025,.07),rand(.4,.85),m);
+  }
+  const wz=W.z-S0.L*H;stampTrail(P.x-P.fwd.x*.6,wz,.2+.3*hard,125+110*Math.min(1,hard));U.uSurfW.value.set(P.x,wz);
+  /* the wave runs out */
+  if(W.life>W.len){W.amp=Math.max(.3,1-(W.life-W.len)*.11);hint('kick','Ride out over the top with '+nm('up'));if(W.amp<.42)return endRide('You rode it to the end.');}
+}
+function stepAir(dt){
+  const A=P.air,gs=W.gs;W.life+=dt;A.t+=dt;P.a=ageAt(A.x);
+  A.vy-=G*dt;A.x+=A.vx*dt;A.y+=A.vy*dt;A.z+=A.vz*dt;P.x=A.x;
+  const spin=IN.spin*camSign();
+  P.spinR+=(-spin*7.6-P.spinR)*ease(dt,spin?9:5);A.spin+=P.spinR*dt;
+  if(!spin){const near=Math.round(A.spin/(2*Math.PI))*2*Math.PI;if(Math.abs(near-A.spin)<1.3)A.spin+=(near-A.spin)*ease(dt,4);}
+  if(IN.grab)A.grab+=dt;
+  hint('spin','Spin with '+nm('spin')+', grab with '+nm('grab'));
+  P.airYaw+=(-.85-P.airYaw)*ease(dt,3);
+  P.pos.set(A.x,A.y,W.z+A.z);
+  col(A.x,P.pos.z);
+  const lip=CI.n>=3,ground=lip&&A.y>(CI.c+CI.t)/2?CI.t:CI.f;
+  if(A.t>.12&&A.vy<0&&A.y<=ground+.04){
+    if(lip&&ground===CI.t)return wipe('You came down on the lip.');
+    const off=Math.abs(wrap(A.spin));did('spin');
+    if(off>.95)return wipe('Land with the nose down the wave.');
+    P.r=clamp(CI.r,6,76);P.psi=-.8;P.om=0;P.snap=0;P.V=clamp(Math.hypot(A.vx,A.vy*.6),1.1*gs,2.2*gs);state='ride';P.jump=0;P.low=true;
+    const turns=Math.round(Math.abs(A.spin)/(2*Math.PI))*360;
+    award((A.grab>.15?'Grab ':'')+(turns?'air '+turns:'air'),1.4+turns/360*1.5+(A.grab>.15?.6:0)+A.t*.4);
+    burst(P.pos,60,gs*.7,UPY);splash(.8);rumble(200,.7,.5);
+  }
+}
+function stepFall(dt){
+  P.t+=dt;P.air.vy-=G*dt*.7;col(P.x,P.z);
+  P.pos.y=Math.max(CI.t-.9-.3*Math.sin(P.t*5),P.pos.y+P.air.vy*dt);
+  P.z+=W.c*.45*Math.exp(-P.t*1.3)*dt;P.pos.x=P.x;P.pos.z=P.z;
+  if(P.t<.9&&Math.random()<dt*50)burst(P.pos,2,3,UPY);
+  if(P.t>2.4){state='out';P.th=Math.PI;P.dives=0;P.need=1;P.dive=.8;P.v=0;P.knock=0;P.outDone=false;W.pass=false;newWave('white');}
+}
+function stepWave(dt){
+  if(state==='ride'||state==='air'){
+    const tau=Math.sqrt(W.H/G)/.495;
+    W.rate=Math.min(1,W.rate<.3?.3*Math.min(1,tau):W.rate+dt*.26);
+  }else if(state!=='menu'&&!(state==='fall'||W.pass))W.rate=0;
+  W.z+=W.c*dt;W.xb+=W.D*W.vp*W.gs*W.rate*dt;
+}
+
+/* ------------------------------------------------------------------ rider placement and pose */
+const qT=new THREE.Quaternion(),qS=new THREE.Quaternion(),vA=new V3(),vB=new V3(),vC=new V3(),vD=new V3(),bodyUp=new V3(),rgt=new V3(),tmpPose=new Array(30);
+function setBasis(f,up){const x=vC.crossVectors(up,f).normalize(),y=vD.crossVectors(f,x).normalize();qT.setFromRotationMatrix(_m.makeBasis(x,y,f));}
+function blendPose(list){let s=0;for(const [,w] of list)s+=w;for(let i=0;i<30;i++){let v=0;for(const [p,w] of list)v+=p[i]*w;tmpPose[i]=v/(s||1);}return tmpPose;}
+function placeRider(dt){
+  let tgt=POSE.prone,k=8,follow=14;bodyUp.copy(UPY);board.position.lerp(vA.set(0,0,0),ease(dt,5));board.rotation.x*=1-ease(dt,5);
+  if(state==='ride'){
+    const D=W.D,c=Math.cos(P.psi),s=Math.sin(P.psi),a=P.a;
+    samp(a,P.r+1,S1);samp(a,P.r-1,S2);const rl=Math.max(.008*W.H,Math.hypot(S1.z-S2.z,S1.y-S2.y)*W.H/2);
+    surf(P.x+D*c*.7,P.r+s*.7/rl,vA);surf(P.x-D*c*.7,P.r-s*.7/rl,vB);
+    P.fwd.copy(vA).sub(vB).normalize();
+    const m=vA.clone().add(vB).multiplyScalar(.5);
+    surf(P.x,P.r,P.pos);P.pos.lerp(m,.55);
+    const tx=surf(P.x+.25,P.r,vA).clone().sub(surf(P.x-.25,P.r,vB)),tr=surf(P.x,P.r+1,vA).clone().sub(surf(P.x,P.r-1,vB));
+    const n=tx.cross(tr).normalize();
+    rgt.crossVectors(P.fwd,n).normalize();
+    const lat=-P.om*D*P.V/G;
+    P.up.copy(n).addScaledVector(rgt,clamp(lat*.34,-.7,.7)).normalize();
+    P.pos.addScaledVector(n,.035);
+    bodyUp.copy(n).multiplyScalar(.45).addScaledVector(UPY,.6).addScaledVector(rgt,clamp(lat*.42,-.85,.85)).normalize();
+    P.th=Math.atan2(P.fwd.x,P.fwd.z);
+    if(P.t<.24){tgt=POSE.pop;k=15;}
+    else{
+      const hard=clamp(Math.abs(P.om)/2.4,0,1),up=P.om>0?1:0,tb=P.inTube?1:0;
+      tgt=blendPose([[POSE.trim,(1-hard)*(1-tb)*(P.t<1.4?.35:1)+.001],[POSE.low,(P.t<1.4?1:.25)*(1-tb)+P.pumpA*.9*(1-tb)],[POSE.bottom,hard*up*1.6*(1-tb)],[POSE.top,hard*(1-up)*1.2*(1-tb)],[POSE.stall,(IN.slow?1.6:0)*(1-tb*.8)],[POSE.tube,tb*2.4]]);
+      k=P.t<.8?9:7;
+    }
+  }else if(state==='air'){
+    const A=P.air,D=W.D,y=P.airYaw+A.spin*D;
+    P.fwd.set(D*Math.cos(y),clamp(A.vy*.05,-.4,.35),-Math.sin(y)).normalize();
+    P.up.set(0,1,.25).normalize();bodyUp.copy(P.up);tgt=IN.grab?POSE.grab:POSE.air;P.th=Math.atan2(P.fwd.x,P.fwd.z);follow=20;
+  }else if(state==='fall'){
+    tgt=POSE.fall;k=6;follow=5;const t=P.t*4.2;
+    P.fwd.set(Math.sin(P.th+t*.6),Math.sin(t)*.8,Math.cos(P.th+t*.6)).normalize();P.up.set(Math.sin(t*.8),Math.cos(t),.4).normalize();bodyUp.copy(P.up);
+    board.position.lerp(vA.set(.9,.35,.7),ease(dt,3));board.rotation.x+=dt*2;
+  }else{
+    const f=vA.set(Math.sin(P.th),0,Math.cos(P.th)).clone();
+    if(state==='catch')surf(P.x,P.r,P.pos);
+    else{P.pos.set(P.x,col(P.x,P.z).t,P.z);}
+    const y1=col(P.x+f.x*.7,P.pos.z+f.z*.7).t,y0=col(P.x-f.x*.7,P.pos.z-f.z*.7).t;
+    f.y=clamp((y1-y0)/1.4,-1.2,1.2);
+    const base=Math.max(P.pos.y,(y0+y1)/2);P.pos.y=mix(base+.035,Math.min(base,.2)-1.15,P.dive);
+    f.y-=P.dive*.35*(IN.act?1:-1);
+    P.fwd.copy(f.normalize());P.up.copy(UPY).addScaledVector(P.fwd,-P.fwd.y).normalize();bodyUp.copy(P.up);
+    if(P.knock>0){P.up.x+=Math.sin(T*11)*.6;P.up.normalize();}
+    if(state==='line'&&P.early>.7){tgt=POSE.low;}
+    else if(P.dive>.3)tgt=POSE.dive;
+    else{
+      for(let i=0;i<30;i++)tmpPose[i]=POSE.prone[i];
+      const q=clamp(P.v/1.2+(state==='catch'?1:0),0,1);
+      for(let h=0;h<2;h++){const o=9+h*3,p=P.stroke+h*Math.PI;tmpPose[o]=(h?1:-1)*(.33+.06*Math.sin(p));tmpPose[o+1]=mix(.09,.04+.24*Math.sin(p),q);tmpPose[o+2]=mix(.42,.28+.46*Math.cos(p),q);}
+      tgt=tmpPose;k=11;
+    }
+    const wz=P.pos.z;
+    if(state!=='catch'){if(P.v>.6&&P.dive<.3)stampTrail(P.x-f.x*.8,wz-f.z*.8,.22,95);U.uSurfW.value.set(P.x,wz);}
+    else{samp(W.tA,P.r,S0);const w=W.z-S0.L*W.H;stampTrail(P.x,w,.25,120);U.uSurfW.value.set(P.x,w);}
+  }
+  setBasis(P.fwd,P.up);qS.slerp(qT,ease(dt,follow));
+  rider.quaternion.copy(qS);rider.position.copy(P.pos);
+  leanT.copy(bodyUp).applyQuaternion(qS.clone().invert());if(leanT.y<.25)leanT.y=.25;leanT.normalize();
+  poseBody(dt,tgt,k,P.fs);
+  U.uSurf.value.copy(P.pos);
+  P.tube+=((P.inTube?1:0)-P.tube)*ease(dt,P.inTube?3:2.2);
+}
+
+/* ------------------------------------------------------------------ camera */
+let camReady=false;const cRel=new V3(),lRel=new V3(),want=new V3(),aim=new V3(),look=new V3();let shake=0;
+function camFrame(dt){
+  const H=W.H,D=W.D;let fov=60,k=3;
+  if(state==='menu'){
+    const s=Math.sin(T*.11);
+    camera.position.set(W.xb+D*(4.2*H+1+s*1.4),.62*H+.35+.12*s,W.z+2.55*H+1.2);
+    look.set(W.xb-D*1.6*H,.52*H,W.z+.35*H);camReady=false;
+  }else{
+    const p=P.pos;
+    if(camMode===1){want.set(D*(6+.6*H),.5+.2*H,3.2+1.1*H);aim.set(-D*.6,.5+.1*H,0);fov=52;}
+    else if(camMode===2){want.set(-D*4,3.4+H*.6,30+3*H);aim.set(0,.5+.2*H,0);fov=24;}
+    else if(state==='out'||(state==='line'&&(Math.cos(P.th)<.35||(!W.pass&&P.z-W.z>34)))||state==='fall'){
+      const t=state==='fall'?Math.PI:P.th;
+      want.set(-Math.sin(t)*5.2,1.75+.12*H,-Math.cos(t)*5.2);aim.set(Math.sin(t)*6,.7,Math.cos(t)*6);k=2.2;
+      if(state==='fall'){want.set(-D*4.5,2.2+.5*H,4+1.6*H);aim.set(0,.5,-1);}
+    }else{
+      const tb=P.tube*(state==='ride'?1:0),lead=state==='ride'||state==='air'?1:.4;
+      want.set(-D*(3.9+.42*H),.65+.24*H,2.1+.78*H);aim.set(D*3.6*lead,.42+.15*H,-.32*H);
+      if(tb>.01){
+        const room=clamp((2.85-P.a)*W.peel,.9,2.4);
+        vA.set(-D*room,.78,.16*H);want.lerp(vA,tb);
+        vB.set(D*6,.55,.28*H);aim.lerp(vB,tb);fov=mix(60,74,tb);
+      }
+      if(state==='ride')fov+=clamp(P.V/W.gs-1.2,0,1)*7;
+      k=state==='ride'?3.4:2.4;
+    }
+    if(!camReady){cRel.copy(want);lRel.copy(aim);camReady=true;}
+    cRel.lerp(want,ease(dt,k));lRel.lerp(aim,ease(dt,k*1.2));
+    const by=state==='fall'||P.dive>.1?col(P.x,p.z).t:p.y;
+    camera.position.set(p.x+cRel.x,by+cRel.y,p.z+cRel.z);look.set(p.x+lRel.x,by+lRel.y,p.z+lRel.z);
+  }
+  const c=camera.position;let floor=-9;
+  for(const [ox,oz] of [[0,0],[.35,0],[-.35,0],[0,.35],[0,-.35]]){
+    col(c.x+ox,c.z+oz);
+    if(CI.n>=3&&c.y<(CI.c+CI.t)/2&&CI.c-CI.f>.75){floor=Math.max(floor,CI.f+.3);c.y=Math.min(c.y,Math.max(CI.f+.3,CI.c-.24));}
+    else floor=Math.max(floor,CI.t+(CI.n>=3?.3+.16*H:.34));
+  }
+  if(c.y<floor)c.y=floor;
+  shake=Math.max(0,shake-dt);
+  if(state!=='menu'&&(P.tube>.4||P.knock>0)){const q=P.knock>0?.05:.012;look.x+=Math.sin(T*31)*q;look.y+=Math.sin(T*27+1)*q;}
+  camera.lookAt(look);
+  if(Math.abs(camera.fov-fov)>.02){camera.fov+=(fov-camera.fov)*(state==='menu'?1:ease(dt,3));camera.updateProjectionMatrix();}
+}
+
+/* ------------------------------------------------------------------ look of the day */
+function applyLook(){
+  const t=TIMES[SET.time],b=BEACH[SET.beach],w=SET.wind===1,s=(k,v)=>U[k].value.set(v[0],v[1],v[2]);
+  U.uSun.value.set(b.D*.62*Math.cos(t.el),Math.sin(t.el),-.785*Math.cos(t.el)).normalize();
+  s('uSunCol',t.sun);s('uZen',t.zen);s('uHor',t.hor);s('uDeep',t.deep);s('uShal',t.shal);s('uGlow',t.glow);s('uAmb',t.amb);
+  U.uClear.value=t.clear*(w?.45:1);U.uRip.value=w?1.7:.85;U.uDepth.value=b.depth;U.uReef.value=b.reef;U.uHaze.value=w?.0022:.0016;
+  sunL.color.setRGB(t.sun[0]/2.9,t.sun[1]/2.9,t.sun[2]/2.9);
+  hemi.color.setRGB(t.amb[0]*1.2,t.amb[1]*1.2,t.amb[2]*1.2);
+  const suit=SET.time===0;
+  mTorso.color.set(suit?0x14181d:0xb9774f);mSleeve.color.copy(mTorso.color);mLeg.color.copy(mTorso.color);mShort.color.set(suit?0x171c22:SET.time===1?0xc4452f:0x23506b);
+}
+
+/* ------------------------------------------------------------------ bloom and tone mapping */
+const post=(()=>{
+  const sc=new THREE.Scene(),cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));
+  const me=new THREE.Mesh(g);me.frustumCulled=false;sc.add(me);
+  const vs='varying vec2 v;void main(){v=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}';
+  const mk=(fs,un)=>new THREE.ShaderMaterial({vertexShader:vs,fragmentShader:'varying vec2 v;'+fs,uniforms:un,depthTest:false,depthWrite:false});
+  const o={type:THREE.HalfFloatType,depthBuffer:false};
+  const main=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:4}),A=new THREE.WebGLRenderTarget(4,4,o),B=new THREE.WebGLRenderTarget(4,4,o);
+  const px=new THREE.Vector2();
+  const bright=mk(`uniform sampler2D t;uniform vec2 p;void main(){
+    vec3 c=min(texture2D(t,v+p*vec2(-1.,-1.)).rgb,8.)+min(texture2D(t,v+p*vec2(1.,-1.)).rgb,8.)+min(texture2D(t,v+p*vec2(-1.,1.)).rgb,8.)+min(texture2D(t,v+p).rgb,8.);
+    c*=.25;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(.85,1.7,l),1.);}`,{t:u(main.texture),p:u(px)});
+  const blur=mk(`uniform sampler2D t;uniform vec2 d;void main(){vec3 c=vec3(0.);float s=0.;
+    for(int i=-6;i<=6;i++){float f=float(i),w=exp(-f*f*.075);c+=texture2D(t,v+d*f).rgb*w;s+=w;}gl_FragColor=vec4(c/s,1.);}`,{t:u(null),d:u(new THREE.Vector2())});
+  const fin=mk(`uniform sampler2D t,b;void main(){
+    vec3 c=texture2D(t,v).rgb+texture2D(b,v).rgb*.42;vec2 q=v-.5;c*=1.-dot(q,q)*.38;c*=.92;
+    c=clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);
+    c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));
+    c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;
+    gl_FragColor=vec4(c,1.);}`,{t:u(main.texture),b:u(A.texture)});
+  const pass=(m,to)=>{me.material=m;renderer.setRenderTarget(to);renderer.render(sc,cam);};
+  return {
+    size(w,h){main.setSize(w,h);const a=Math.max(2,w>>2),b=Math.max(2,h>>2);A.setSize(a,b);B.setSize(a,b);px.set(1/w,1/h);},
+    draw(){
+      renderer.setRenderTarget(main);renderer.render(scene,camera);
+      pass(bright,A);
+      for(let i=0;i<2;i++){
+        const s=1+i*1.6;
+        blur.uniforms.t.value=A.texture;blur.uniforms.d.value.set(s/A.width,0);pass(blur,B);
+        blur.uniforms.t.value=B.texture;blur.uniforms.d.value.set(0,s/A.height);pass(blur,A);
+      }
+      pass(fin,null);
+    }};
+})();
+let ratio=Math.min(devicePixelRatio||1,1.5),pixH=600;
+function resize(){
+  const w=Math.max(2,innerWidth),h=Math.max(2,innerHeight);
+  renderer.setPixelRatio(ratio);renderer.setSize(w,h,false);
+  const W2=Math.max(2,Math.floor(w*ratio)),H2=Math.max(2,Math.floor(h*ratio));post.size(W2,H2);pixH=H2;
+  camera.aspect=w/h;camera.updateProjectionMatrix();
+}
+addEventListener('resize',resize);
+
+/* ------------------------------------------------------------------ main loop */
+function step(dt){
+  T+=dt;stepWave(dt);
+  if(state==='out'||state==='line')stepPaddle(dt);
+  else if(state==='catch')stepCatch(dt);
+  else if(state==='ride')stepRide(dt);
+  else if(state==='air')stepAir(dt);
+  else if(state==='fall')stepFall(dt);
+}
+function uniforms(){
+  U.uT.value=T;U.uD.value=W.D;U.uXb.value=W.xb;U.uPeel.value=W.peel;U.uSec.value=W.sec;U.uPh.value=W.ph;U.uH.value=W.H;U.uAmp.value=W.amp;U.uWz.value=W.z;U.uCx.value=cenX();
+  U.uPix.value=pixH/(2*Math.tan(camera.fov*Math.PI/360));
+  if(state==='menu'){U.uBeachZ.value=W.z+330;land.position.set(W.xb,0,W.z+330);U.uSurf.value.set(0,-99,0);}
+  else land.position.z=U.uBeachZ.value=Math.max(U.uBeachZ.value,W.z+110,P.pos.z+110);
+  sea.position.set(camera.position.x,0,camera.position.z);
+  sunL.target.position.copy(P.pos);sunL.position.copy(P.pos).addScaledVector(U.uSun.value,20);
+  sunL.intensity=mix(3.2,.9,P.tube);hemi.intensity=mix(1.9,1.1,P.tube);
+}
+let last=0,slow=0,fast=0,frames=0,avg=16;
+function frame(now){
+  requestAnimationFrame(frame);
+  const raw=now-last;last=now;const dt=clamp(raw/1000,.001,.034);
+  /* keep the frame rate up by trading resolution */
+  if(raw<200&&!document.hidden){
+    avg+=(raw-avg)*.05;frames++;
+    if(frames>90){
+      if(avg>18.6&&ratio>.6){ratio=Math.max(.6,ratio*.88);resize();frames=0;fast++;}
+      else if(avg<14&&fast<1&&ratio<Math.min(devicePixelRatio||1,1.5)){ratio=Math.min(ratio*1.1,1.5);resize();frames=0;}
+    }
+  }
+  readInput();
+  if(!paused){
+    step(dt/2);IN.actE=IN.goE=false;step(dt/2);
+    waveSpray(dt);decayTrail();
+    if(state!=='menu')placeRider(dt);
+    camFrame(dt);
+    if(state!=='menu'){
+      drawHint(dt);
+      if(state==='ride'||state==='air')$('score').textContent=judge(RD.pts).toFixed(1);
+      const v=state==='ride'||state==='air'?P.V:state==='catch'?W.c:P.v;$('speed').firstChild.textContent=Math.round(v*3.6);
+      if(bannerT>0){bannerT-=dt;if(bannerT<=0)$('banner').style.opacity=0;}
+    }
+  }
+  audioFrame();uniforms();
+  if(SP.dirty){SP.p.needsUpdate=SP.v.needsUpdate=SP.l.needsUpdate=true;SP.dirty=false;}
+  post.draw();
+}
+rider.visible=false;
+applyLook();drawMenu();newWave('menu');resize();
+requestAnimationFrame(t=>{last=t;frame(t);});
+</script>
+</body>
+</html>

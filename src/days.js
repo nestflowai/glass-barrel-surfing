@@ -1,0 +1,64 @@
+// Light, sky, water and weather. Each place knows which way its beach faces, so the sun comes up and goes down where it really does.
+import * as T from 'three';const mixn=(a,b,t)=>a+(b-a)*t,C=(r,g,b)=>new T.Color(r,g,b),D=Math.PI/180,V=(x,y,z)=>new T.Vector3(x,y,z);
+// ax: compass heading of the ride. right: a right-hand wave (the world is built as a left and shown mirrored).
+// sunAt: compass direction and height of the sun (the moon at night) there, in the months the wave is best.
+// h: wave height in meters, early and at its biggest. fat: 0 throws a barrel, 1 crumbles. sec: [seconds, + up to, speed, + up to] for the fast part and the open part.
+export const PLACES={
+ pipeline:{clear:0.85,reefy:0.75,region:'pacific',name:'Pipeline',place:'Oahu, Hawaii',ax:45,best:'big',h:[3.3,4.25],fat:0,sec:[[3,1.9,9.9,1],[3.9,1.8,5.5,.9]],par:17,note:'Heavy, hollow left over a shallow reef, very close to the sand.',
+  sunAt:{morning:[117,8],midday:[176,47],afternoon:[230,29],dusk:[246,3.2],night:[262,34]},
+  deep:C(.004,.036,.050),shallow:C(.13,.44,.43),absorb:V(1,.27,.24).multiplyScalar(1.35),sand:C(.62,.50,.34)},
+ trestles:{clear:0.12,reefy:0.7,region:'namerica',name:'Lower Trestles',place:'San Clemente, California',ax:107,right:1,suit:1,best:'medium',h:[1.6,2.4],fat:.72,break:{from:1.7,over:2.4,thick:.72,cast:.74,pace:.86,roll:[4,7.5,.35],run:{near:[21,34],far:[44,62],odds:.16}},sec:[[2.4,1.4,7.4,.8],[4.4,2.2,5.6,.9]],par:10,rep:.84,note:'A clean peak with a long, easy right and a quicker left. Built for turns, not barrels.',
+  sunAt:{morning:[91,9],midday:[192,60.4],afternoon:[254,30],dusk:[273,3],night:[236,34]},
+  deep:C(.010,.048,.048),shallow:C(.18,.40,.29),absorb:V(1,.32,.44).multiplyScalar(1.8),sand:C(.50,.43,.32)},
+ jbay:{clear:0.42,reefy:0.8,region:'africa',name:'Jeffreys Bay',place:'Supertubes, South Africa',ax:340,right:1,suit:1,best:'big',h:[2.2,3.2],fat:.10,break:{pace:1.12,cast:1.02,roll:[2.6,5,.3],run:{near:[42,70],far:[88,128],odds:.36}},sec:[[3.2,2.0,9.6,1],[4.4,1.8,6.4,.9]],par:22,note:'One of the longest, fastest rights on earth. Hold your line and it keeps going.',
+  sunAt:{morning:[54,9],midday:[353,32.6],afternoon:[322,22],dusk:[301,3],night:[263,34]},
+  deep:C(.006,.044,.042),shallow:C(.13,.36,.29),absorb:V(1,.30,.37).multiplyScalar(1.7),sand:C(.74,.66,.48)},
+ macaronis:{clear:1,reefy:0.62,region:'asia',name:'Macaronis',place:'The Mentawais, Indonesia',ax:10,best:'big',h:[1.8,2.6],fat:.06,break:{from:.8,over:.9,thick:.84,cast:1.10,pace:.95,roll:[1.8,3.6,.25],run:{near:[16,26],far:[30,42],odds:.14}},sec:[[3.6,1.8,9.0,.9],[4.0,1.8,5.9,.9]],par:16,note:'A perfect left: barrel off the takeoff, then a clean wall into a calm channel.',
+  sunAt:{morning:[66,9],midday:[348,63.4],afternoon:[299,30],dusk:[293,3],night:[244,34]},
+  deep:C(.004,.048,.062),shallow:C(.13,.47,.41),absorb:V(1,.25,.25).multiplyScalar(1.32),sand:C(.78,.70,.54)},
+ teahupoo:{clear:1,reefy:0.8,region:'pacific',name:'Teahupo\'o',place:'Tahiti, French Polynesia',ax:324,best:'huge',lag:230,h:[3.4,4.8],fat:0,break:{from:.7,over:.7,thick:1.35,cast:1.08,pace:1.04,roll:[1.2,2.4,.15],run:{near:[12,19],far:[22,30],odds:.14}},sec:[[3.0,1.4,9.8,1],[2.4,1.2,5.6,.9]],par:20,note:'The heaviest wave of the six. The reef jumps up out of deep water and the whole ocean folds over.',
+  sunAt:{morning:[62,9],midday:[352,48.6],afternoon:[311,30],dusk:[295,3],night:[254,34]},
+  deep:C(.004,.038,.066),shallow:C(.10,.46,.50),absorb:V(1,.24,.19).multiplyScalar(1.1),sand:C(.46,.42,.32)},
+ snapper:{clear:1,reefy:.12,region:'australia',name:'Snapper Rocks',place:'Gold Coast, Australia',ax:245,right:1,best:'medium',h:[2.5,3.1],fat:0,break:{from:.7,over:.8,thick:.92,cast:1.03,pace:1.04,roll:[2.6,5,.3],run:{near:[34,58],far:[78,120],odds:.32}},sec:[[2.8,1.6,9.2,.9],[4.6,2.0,5.8,.9]],par:17,note:'The start of the Superbank: a quick right over sand that can run toward Kirra.',
+  sunAt:{morning:[86,10],midday:[345,63],afternoon:[286,30],dusk:[269,3.2],night:[70,32]},
+  deep:C(.006,.062,.068),shallow:C(.19,.53,.45),absorb:V(1,.26,.27).multiplyScalar(1.38),sand:C(.80,.70,.50)},
+ unstad:{clear:0.5,reefy:0.6,region:'europe',name:'Unstad',place:'Lofoten, Norway',later:1,ax:225,right:1,suit:2,aurora:1,h:[2.7,3.5],fat:0,sec:[[2.5,1.5,9.4,.9],[4.6,1.8,5.6,.9]],par:17,note:'Inside the Arctic Circle. Water near 41°F, snow on the peaks, and northern lights after dark.',
+  sunAt:{morning:[106,4.5],midday:[184,19.6],afternoon:[232,12],dusk:[258,2.6],night:[120,24]},
+  deep:C(.008,.040,.046),shallow:C(.14,.38,.31),absorb:V(1,.36,.38).multiplyScalar(1.7),sand:C(.40,.37,.32)}};
+// Regions, in the order they are listed. One shows up as soon as a place in it is ready to surf.
+// To add a surf spot: one entry in PLACES with its region (the wave itself), one in SPOTS in spots.js (photo, clip, map, facts) and its land in beach.js
+export const REGIONS={pacific:'Pacific Islands',namerica:'North America',asia:'Asia',australia:'Australia',africa:'Africa',europe:'Europe'};
+export const TIMES={
+ morning:{name:'Early morning',sunC:C(5.6,3.7,2.1),zen:C(.075,.19,.47),hor:C(.80,.68,.64),warm:C(1.75,1.02,.55),clouds:.62,amb:C(.40,.40,.46),fog:C(.72,.62,.58),fogK:.00075,exp:1.22,glow:1.3},
+ midday:{name:'Midday',sunC:C(8.2,7.6,6.7),zen:C(.040,.20,.66),hor:C(.55,.85,1.10),warm:C(.80,.98,1.08),clouds:.64,amb:C(.27,.34,.42),fog:C(.62,.82,.96),fogK:.00036,exp:.94,glow:.5},
+ afternoon:{name:'Afternoon',sunC:C(7.6,6.5,5.0),zen:C(.045,.22,.70),hor:C(.56,.84,1.10),warm:C(1.15,1.02,.84),clouds:.70,amb:C(.26,.33,.41),fog:C(.66,.82,.94),fogK:.00042,exp:1,glow:1},
+ dusk:{name:'Dusk',sunC:C(4.3,1.75,.62),zen:C(.070,.105,.30),hor:C(.86,.46,.36),warm:C(2.5,.95,.32),clouds:.74,amb:C(.27,.21,.26),fog:C(.62,.36,.32),fogK:.00060,exp:1.14,glow:2.2},
+ night:{name:'Moonlight',sunC:C(.62,.74,.95),zen:C(.0085,.0155,.040),hor:C(.030,.048,.082),warm:C(.055,.066,.090),clouds:.58,amb:C(.018,.026,.044),fog:C(.022,.034,.058),fogK:.0006,exp:3.3,glow:.45,night:1}};
+export const WEATHER={
+ clear:{name:'Clear'},
+ cloudy:{name:'Cloudy',over:.80,sun:.34,fogK:1.7},
+ rain:{name:'Rain, calmer water',over:1,sun:.12,dark:.62,fogK:3.6,rain:1,chop:.85},
+ storm:{name:'Storm',over:1,sun:.10,dark:.46,fogK:3.2,rain:.7,chop:1.1,storm:1},
+ snow:{name:'Snow',over:1,sun:.2,dark:.92,fogK:4.5,snow:1,cool:1}};
+// Real skies, photographed (Poly Haven, public domain). el and u: where the sun stands in the picture. avg, hz: its average and horizon color.
+export const SKIES={
+ midday:{el:47.9,u:.5951,avg:[.1622,.1928,.2844],hz:[.1605,.1658,.2033],sat:1.55,tint:[.88,1.02,1.06]},
+ afternoon:{el:43.0,u:.6005,avg:[.165,.1811,.179],hz:[.1497,.1669,.1569],sat:1.5,tint:[.93,1.0,1.17]},
+ morning:{el:4.6,u:.6119,avg:[.1428,.169,.2102],hz:[.1533,.147,.1338],sat:1.3,tint:[1.05,1,.97]},
+ dusk:{el:2.1,u:.6049,avg:[.1932,.1806,.2281],hz:[.1018,.0917,.1065],sat:1.35,tint:[1.10,.98,.95]},
+ overcast:{el:34.7,u:.4667,avg:[.1499,.1479,.1476],hz:[.0851,.0805,.0768],sat:1,tint:[.96,1,1.05]}};
+// a peak can be ridden both ways. Going the other way you look the other way down the beach, so the sun stands on the other side
+export function makeDay(place,time,weather,right){const p=PLACES[place],t=TIMES[time],w=WEATHER[weather],[az,el]=p.sunAt[time],R=right===undefined?!!p.right:!!right,a=(az-p.ax-(R!==!!p.right?180:0))*(R?-1:1)*D,e=el*D;
+ const sun=V(Math.cos(a)*Math.cos(e),Math.sin(e),Math.sin(a)*Math.cos(e)),o=w.over||0,dk=w.dark||1;
+ const lum=c=>.25*c.r+.65*c.g+.10*c.b,grey=(c,k)=>{const l=lum(c)*dk;return c.clone().multiplyScalar(dk).lerp(C(l*.95,l*1.0,l*(w.cool?1.12:1.06)),k*.85)};
+ // cloud spreads the sun's light over the whole sky: less from the sun, more from everywhere
+ const hor=grey(t.hor.clone().lerp(t.warm,o*.12),o),zen=grey(t.zen.clone().lerp(t.hor,o*.62),o);
+ const out={reefy:p.reefy??.6,clear:(p.clear??.5)*(1-o)*(t.night?0:Math.min(1,Math.max(0,(sun.y-.06)/.40))),place:p,time:t,weather:w,sun,sunColor:t.sunC.clone().multiplyScalar(w.sun||1).lerp(C(1,1,1).multiplyScalar(lum(t.sunC)*(w.sun||1)),o*.5),zenith:zen,horizon:hor,warm:grey(t.warm,o),clouds:t.clouds,over:o,glow:t.glow*(1-o*.8),night:t.night||0,
+  amb:grey(t.amb.clone().multiplyScalar(1+o*.7),o),fog:grey(t.fog,o),fogK:t.fogK*(w.fogK||1),photo:null,exp:t.exp*(1+o*.16),aurora:(p.aurora||0)*(t.night||0)*(1-o*.75),rain:w.rain||0,snow:w.snow||0,chop:w.chop||1,storm:w.storm||0,deep:grey(p.deep.clone(),o*.50).multiplyScalar(dk**-.35),shallow:grey(p.shallow.clone(),o*.58).multiplyScalar((1-o*.10)*dk**-.35),absorb:p.absorb.clone().lerp(V(.62,.40,.44).multiplyScalar(p.absorb.x),o*.34),sand:p.sand.clone()};
+ if(!t.night){const k=o>.5?'overcast':time,s=SKIES[k],L=a=>.25*a[0]+.65*a[1]+.10*a[2],G=(lum(hor)*.5+lum(zen)*.5)*(o>.5?1.05:time==='dusk'?.46:1)/L(s.avg),tc=o>.5?[hor.r,hor.g,hor.b].map(x=>mixn(1,x/lum(hor),.55)):[1,1,1];
+  const g=s.tint.map((x,i)=>x*G*tc[i]),grade=a=>{const c=a.map((x,i)=>x*g[i]),l=L(c);return C(...c.map(x=>Math.max(0,l+(x-l)*s.sat)))};
+  out.photo={k,el:s.el,u:s.u,sat:s.sat,gain:V(...g),h:el,a};const hz=grade(s.hz);out.fog.lerp(hz,.8);out.horizon.lerp(hz,.6)}
+ return out}
+// one live set of values that every shader points at
+export function liveDay(d){return Object.assign({},d)}
+export function setDay(live,d){for(const k in d){const v=d[k];if(live[k]&&live[k].copy&&v.copy)live[k].copy(v);else live[k]=v}}
