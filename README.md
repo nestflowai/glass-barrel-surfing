@@ -1,6 +1,6 @@
 # Glass Barrel
 
-**A surfing game that runs in your browser.** Six famous waves, a keyboard or a controller, and nothing to install.
+**A surfing game that runs in your browser.** Six famous waves on a computer or a phone, and nothing to install.
 
 ### [Play it here](https://nestflowai.github.io/glass-barrel-surfing/)
 
@@ -49,9 +49,24 @@ Want to compete? Turn on Contest in Free Surf. Three waves a heat, your best two
 
 V, Y or Triangle changes the camera. N and comma change the song, or right and left on the D-pad. Esc, Menu or Options pauses.
 
+### On a phone
+
+Hold it sideways. Your left thumb steers: put it anywhere on the left side and drag. The buttons are under your right thumb, and they change with what you're doing.
+
+| When | Buttons |
+| --- | --- |
+| Facing out to sea | Duck dive (hold it), Paddle, Look back, Skip |
+| Facing the beach | Stand up, Paddle, Look back |
+| On the wave | Jump, Speed, Hold rail, Slow |
+| In the air | Grab, Spin left, Spin right |
+
+Hold Paddle to go easy and tap it fast to go hard. One tap on Jump drives you up the wave and off the lip. Pause is at the top right, and you can change the song from there.
+
+### Tricks and tips
+
 **Hit the lip** by riding up hard to the top of the wave. Go fast enough and you fly off it.
 
-**Grabs.** In the air, hold the grab button and pick a direction. No direction is an Indy, up is a nose grab, down is a tail grab, left is a Stalefish, and right is a Slob, or a Mute on your back side.
+**Grabs.** In the air, hold the grab button and pick a direction. On a phone, hold Grab and drag your left thumb. No direction is an Indy, up is a nose grab, down is a tail grab, left is a Stalefish, and right is a Slob, or a Mute on your back side.
 
 **Three tips for your first wave**
 
@@ -59,7 +74,7 @@ V, Y or Triangle changes the camera. N and comma change the song, or right and l
 2. Drop down the face first. That's where your speed comes from.
 3. In the barrel, slow down to stay deep. If the foam starts catching you, pump to get out.
 
-Play it on a laptop or a desktop. It's been tested in Chrome on Windows with a keyboard and a controller. Phones, Macs, Safari and Firefox haven't been tested yet, so if you try one, tell me how it went.
+On a computer, it's been tested in Chrome on Windows with a keyboard and a controller. Macs and Firefox haven't been tested yet. Phone buttons are the newest part, so if something feels off, tell me which phone you're on.
 
 ## Music
 
@@ -73,11 +88,11 @@ Click the green **Code** button at the top, then **Download ZIP**. Unzip it and 
 
 I'm not an engineer. Claude wrote the code.
 
-It started as one sentence, and what came back looked like a toy. So I played it, told Claude what was wrong, and played the next one. The first version I could play had no speed. Then the water looked fake, so we put our wave next to photos of the real Pipeline and fixed whatever looked the most fake. This is try 29.
+It started as one sentence, and what came back looked like a toy. So I played it, told Claude what was wrong, and played the next one. The first version I could play had no speed. Then the water looked fake, so we put our wave next to photos of the real Pipeline and fixed whatever looked the most fake. This is try 30.
 
 The code is Claude's. The surfers' faces were made with Higgsfield. For some beaches, AI set a real photo in motion. The rest of the photos and video are real, and the people who shot them are in the credits.
 
-**The prompt is in [PROMPT.md](PROMPT.md).** It won't give you this exact game, because this one took 29 tries. It's one prompt with what we learned along the way, so you can skip the bad versions. [Here's what it gave a brand new Claude](https://nestflowai.github.io/glass-barrel-surfing/example/) on the first try, with nothing changed.
+**The prompt is in [PROMPT.md](PROMPT.md).** It won't give you this exact game, because this one took 30 tries. It's one prompt with what we learned along the way, so you can skip the bad versions. [Here's what it gave a brand new Claude](https://nestflowai.github.io/glass-barrel-surfing/example/) on the first try, with nothing changed.
 
 ## Change it
 
