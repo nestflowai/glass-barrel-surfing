@@ -5,20 +5,20 @@ let deck=x=>shape('step').deck(x);
 // p pelvis, py/pp/pr its yaw (toward the nose), lean, tilt; cy/cp/cr the chest on top of that; hf/hb front and back hand; ff/fb feet x; look: yaw, pitch
 const F_={ff:.21,fb:-.47,tf:.70,tb:.30,prone:0}; // the feet stay where they are planted: only the pop-up moves them
 export const POSES={
- trim:{p:[-.15,.55,.13],py:.80,pp:.62,pr:-.03,cy:.26,cp:.40,cr:-.03,hf:[.50,.56,-.26],hb:[-.12,.56,-.30],look:[1.46,-.02],...F_},
+ trim:{p:[-.15,.55,.13],py:.80,pp:.62,pr:-.03,cy:.26,cp:.40,cr:-.03,hf:[.50,.56,-.26],hb:[-.34,.62,-.42],look:[1.46,-.02],...F_},
  // between turns: up a little, the arms hanging loose, the back hand by the hip
- easy:{p:[-.13,.66,.10],py:.74,pp:.40,pr:-.02,cy:.20,cp:.30,cr:0,hf:[.44,.74,-.20],hb:[-.30,.70,-.10],look:[1.42,.02],...F_},
+ easy:{p:[-.13,.66,.10],py:.74,pp:.40,pr:-.02,cy:.20,cp:.30,cr:0,hf:[.44,.74,-.20],hb:[-.44,.80,-.28],look:[1.42,.02],...F_},
  // going down: weight over the front knee, front arm pointing the way
- speed:{p:[-.08,.47,.11],py:.78,pp:.66,pr:-.06,cy:.26,cp:.42,cr:-.04,hf:[.60,.50,-.24],hb:[-.20,.60,-.24],look:[1.50,-.06],...F_},
+ speed:{p:[-.08,.47,.11],py:.78,pp:.66,pr:-.06,cy:.26,cp:.42,cr:-.04,hf:[.60,.50,-.24],hb:[-.42,.64,-.42],look:[1.50,-.06],...F_},
  tube:{p:[-.15,.39,.10],py:.66,pp:.66,pr:0,cy:.42,cp:.44,cr:.02,hf:[.54,.42,-.32],hb:[-.30,.54,-.50],look:[1.50,.12],...F_},
  // toe side, out of the bottom: folded deep at the knees, chest open up the wave, front arm low, back hand reaching for the water
  bottom:{p:[-.09,.56,-.07],py:.48,pp:.44,pr:-.04,cy:.48,cp:.20,cr:-.16,hf:[.48,.58,-.50],hb:[-.40,.28,-.64],look:[.80,.42],...F_},
  // up the face: standing out of the turn, chest wound back toward the foam, back arm behind
- rise:{p:[-.05,.57,.04],py:.42,pp:.48,pr:.02,cy:.08,cp:.34,cr:.02,hf:[.64,.76,-.40],hb:[-.42,.74,-.22],look:[1.55,.18],...F_},
+ rise:{p:[-.05,.57,.04],py:.42,pp:.48,pr:.02,cy:.08,cp:.34,cr:.02,hf:[.64,.76,-.40],hb:[-.52,.84,-.34],look:[1.55,.18],...F_},
  // heel side, off the top: everything unwinds together, head and front arm first
  heel:{p:[-.10,.49,.20],py:.66,pp:.34,pr:.02,cy:.60,cp:.16,cr:.12,hf:[.54,.60,.36],hb:[-.50,1.14,-.24],look:[1.9,-.04],...F_},
  snap:{p:[-.16,.46,.15],py:.76,pp:.38,pr:.08,cy:.84,cp:.18,cr:.14,hf:[.34,.50,.62],hb:[-.40,1.40,-.16],look:[2.2,-.10],...F_},
- crouch:{p:[-.09,.44,.05],py:.50,pp:.66,pr:0,cy:.32,cp:.24,cr:0,hf:[.54,.44,-.26],hb:[-.24,.46,-.36],look:[1.45,.10],...F_},
+ crouch:{p:[-.09,.44,.05],py:.50,pp:.66,pr:0,cy:.32,cp:.24,cr:0,hf:[.54,.44,-.26],hb:[-.44,.52,-.46],look:[1.45,.10],...F_},
  spring:{p:[.01,.82,.04],py:.48,pp:.12,pr:0,cy:.28,cp:.06,cr:0,hf:[.44,1.44,-.28],hb:[-.44,1.40,-.04],look:[1.40,.12],...F_},
  air:{p:[-.06,.40,.10],py:.40,pp:.78,pr:0,cy:.25,cp:.45,cr:0,hf:[.62,1.08,-.10],hb:[-.06,.09,-.27],look:[1.25,-.35],...F_},
  // the other grabs. Slob: front hand on the near rail, back arm high. Stalefish: back hand behind the back leg to the heel rail. Tail and nose: a hand on each end
@@ -27,8 +27,8 @@ export const POSES={
  tailg:{p:[-.36,.30,.04],py:.60,pp:.4,pr:-.5,cy:.58,cp:.3,cr:-.4,hf:[.50,1.16,-.30],hb:[-.80,.12,-.06],look:[1.40,-.25],...F_},
  noseg:{p:[.12,.38,.08],py:.62,pp:.98,pr:0,cy:.34,cp:.62,cr:0,hf:[.80,.16,-.04],hb:[-.50,1.20,.08],look:[1.42,-.40],...F_},
  fly:{p:[-.06,.46,.10],py:.50,pp:.56,pr:0,cy:.32,cp:.30,cr:0,hf:[.58,1.02,-.42],hb:[-.56,1.10,-.12],look:[1.40,-.30],...F_},
- land:{p:[-.06,.34,.06],py:.50,pp:.80,pr:0,cy:.30,cp:.30,cr:0,hf:[.60,.66,-.34],hb:[-.40,.66,-.24],look:[1.45,-.05],...F_},
- pump:{p:[-.04,.62,.08],py:.52,pp:.42,pr:-.02,cy:.34,cp:.32,cr:0,hf:[.50,.98,-.32],hb:[-.42,.98,-.14],look:[1.42,.05],...F_},
+ land:{p:[-.06,.34,.06],py:.50,pp:.80,pr:0,cy:.30,cp:.30,cr:0,hf:[.60,.66,-.34],hb:[-.54,.74,-.34],look:[1.45,-.05],...F_},
+ pump:{p:[-.04,.62,.08],py:.52,pp:.42,pr:-.02,cy:.34,cp:.32,cr:0,hf:[.50,.98,-.32],hb:[-.52,.98,-.28],look:[1.42,.05],...F_},
  prone:{p:[-.24,.10,0],py:1.571,pp:1.50,pr:0,cy:0,cp:-.30,cr:0,hf:[.55,.12,.36],hb:[.10,-.12,-.36],ff:-1.20,fb:-1.20,look:[1.571,.10],tf:1.571,tb:1.571,prone:1},
  // both hands flat by the ribs, hips up, feet swinging through
  push:{p:[-.32,.50,.02],py:1.25,pp:1.22,pr:0,cy:.05,cp:-.10,cr:0,hf:[.20,.10,.21],hb:[.20,.10,-.21],ff:.02,fb:-.72,look:[1.5,.15],tf:1.0,tb:.7,prone:.22},
@@ -66,10 +66,10 @@ const faceSkin=(map,W,K0,U,Y=0)=>{const f=(v,k=1)=>(v+Y*k).toFixed(4),z=Y?-.014:
    roughnessFactor=mix(roughnessFactor,.46,hr_);`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
    {float b=mix(bd_(rp_*190.)*.00035+bd_(rp_*520.)*.00010,lm_*.028,hr_);vec3 gx=vec3(dFdx(b),dFdy(b),0.),px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);vec3 r1=cross(py,normal),r2=cross(normal,px);float dt=dot(px,r1);normal=normalize(abs(dt)*normal-sign(dt)*(gx.x*r1+gx.y*r2));}`).replace('#include <clearcoat_normal_fragment_maps>','clearcoatNormal=normal;').replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
    {float wt=bd_(rp_*9.+3.)*.6+bd_(rp_*vec3(38.,11.,38.))*.4;material.clearcoat*=mix(smoothstep(.36,.66,wt),.7,hr_);vec3 dn=fwidth(normal);float vn=min(dot(dn,dn)*.5,.35)*hr_;material.roughness=min(1.,sqrt(material.roughness*material.roughness+vn));material.clearcoatRoughness=min(1.,sqrt(material.clearcoatRoughness*material.clearcoatRoughness+vn));}`).replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
-   {float g_=dot(reflectedLight.indirectDiffuse,vec3(.3,.5,.2));vec3 al=max(diffuseColor.rgb,vec3(.001));float la=dot(al,vec3(.3,.5,.2));vec3 warm=g_*pow(al/la,vec3(.88))*vec3(1.05,.99,.96);reflectedLight.indirectDiffuse=mix(mix(reflectedLight.indirectDiffuse,warm,.80)*1.24,reflectedLight.indirectDiffuse,hr_);}`+FLESH('hr_'))};m.customProgramCacheKey=()=>'facekit6'+Y;return m};
+   {float g_=dot(reflectedLight.indirectDiffuse,vec3(.3,.5,.2));vec3 al=max(diffuseColor.rgb,vec3(.001));float la=dot(al,vec3(.3,.5,.2));vec3 warm=g_*pow(al/la,vec3(.88))*vec3(1.05,.99,.96);reflectedLight.indirectDiffuse=mix(mix(reflectedLight.indirectDiffuse,warm,.80)*1.24,reflectedLight.indirectDiffuse,hr_);}`+FLESH('hr_'))};m.customProgramCacheKey=()=>'facekit7'+Y;return m};
 // Light goes a little way into skin and comes out red, so the edge of a shadow on a person is soft and warm; and wet skin picks up the sky at its rim
 const SKL=sk=>{const c=T.ShaderChunk.lights_physical_pars_fragment,a='reflectedLight.directDiffuse += irradiance * diffuseBRDF * ( 1.0 - F );';return c.replace(a,`{vec3 w_=vec3(.28,.13,.08),l_=clamp((dot(geometryNormal,directLight.direction)+w_)/(1.+w_),0.,1.);l_*=mix(vec3(1.),l_,.35);reflectedLight.directDiffuse+=mix(l_*directLight.color,irradiance,${sk})*diffuseBRDF*(1.-F);}`)};
-const FLESH=(h)=>`{float rm=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.5);reflectedLight.indirectDiffuse+=rm*reflectedLight.indirectDiffuse*.9*(1.-${h});}`;
+const FLESH=(h)=>`{float rm=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.5);reflectedLight.indirectDiffuse+=rm*reflectedLight.indirectDiffuse*.9*(1.-${h});vec3 cd_=clearcoatSpecularDirect;clearcoatSpecularDirect*=1.-.88*smoothstep(.0,.35,(cd_.b-cd_.r)/(cd_.b+1e-4));vec3 rd_2=reflectedLight.directSpecular;reflectedLight.directSpecular*=1.-.8*smoothstep(.0,.35,(rd_2.b-rd_2.r)/(rd_2.b+1e-4));}`; // the sky's fill light never sparkles blue on wet skin
 // The shape under the skin, brought out: every normal is pushed away from the average of the skin around it, and the hollows between muscles are a little darker
 const sculpt=(g,k,ao,ok)=>{const p=g.attributes.position,m=g.attributes.normal,c=g.attributes.color,N=p.count,id=new Int32Array(N),mp=new Map(),ix=g.index.array;let M=0;for(let i=0;i<N;i++){const q=Math.round(p.getX(i)*2e4)+'_'+Math.round(p.getY(i)*2e4)+'_'+Math.round(p.getZ(i)*2e4);let a=mp.get(q);if(a===undefined)mp.set(q,a=M++);id[i]=a}
  const n0=new Float32Array(M*3),q0=new Float32Array(M*3);for(let i=0;i<N;i++){const a=id[i]*3;n0[a]+=m.getX(i);n0[a+1]+=m.getY(i);n0[a+2]+=m.getZ(i);q0[a]=p.getX(i);q0[a+1]=p.getY(i);q0[a+2]=p.getZ(i)}
@@ -77,6 +77,7 @@ const sculpt=(g,k,ao,ok)=>{const p=g.attributes.position,m=g.attributes.normal,c
  for(let i=0;i<M;i++){const l=Math.hypot(n0[i*3],n0[i*3+1],n0[i*3+2])||1;for(let h=0;h<3;h++)n0[i*3+h]/=l}
  const nb=blur(n0,14),qb=blur(q0,8);for(let i=0;i<N;i++){const a=id[i]*3,f=ok?ok(p.getX(i),p.getY(i),p.getZ(i)):1;if(f<=0)continue;let x=m.getX(i)+(n0[a]-nb[a])*k*f,y=m.getY(i)+(n0[a+1]-nb[a+1])*k*f,z=m.getZ(i)+(n0[a+2]-nb[a+2])*k*f;const l=Math.hypot(x,y,z)||1;m.setXYZ(i,x/l,y/l,z/l);
   const h=(qb[a]-q0[a])*n0[a]+(qb[a+1]-q0[a+1])*n0[a+1]+(qb[a+2]-q0[a+2])*n0[a+2],d=Math.max(.45,Math.min(1.10,1-h*ao*f));if(c){const e=d<1?d:1,u=Math.min(1,c.getX(i)*d);c.setXYZ(i,u,Math.min(1,c.getY(i)*d*Math.pow(e,.25)),Math.min(1,c.getZ(i)*d*Math.pow(e,.35)))}}m.needsUpdate=true;if(c)c.needsUpdate=true};
+const TUCK=.045,DRAPE=.10; // how far the body is drawn in under the shorts, and how much of each settled drape moves the front of the cloth (all of it at the sides and back), so the front stays on top of a bent thigh
 async function person(file,occ,cut){
  const cib=window.createImageBitmap;window.createImageBitmap=undefined; // read the skin pictures as plain images: locked-down pages refuse the faster way and the surfer turns white
  const raw=await new Response(new Blob([file]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),g=await new Promise((ok,no)=>new GLTFLoader().parse(raw,'',ok,no));window.createImageBitmap=cib;
@@ -103,7 +104,7 @@ roughnessFactor=mix(roughnessFactor,thin_>.5?.78:.62,sk_);`).replace('#include <
 { // the film of water breaks into beads and runs, so its shine does too
     float b0=bd_(rp_*vec3(150.,70.,150.)),b1=bd_(rp_*330.+9.);float b=b0*b0*.0007+smoothstep(.60,.95,b1)*.00012;vec3 gx=vec3(dFdx(b),dFdy(b),0.),px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);vec3 r1=cross(py,normal),r2=cross(normal,px);float dt=dot(px,r1);clearcoatNormal=normalize(abs(dt)*normal-(1.-sk_)*sign(dt)*(gx.x*r1+gx.y*r2));}`).replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
    {float wt=bd_(rp_*9.+3.)*.6+bd_(rp_*vec3(38.,11.,38.))*.4;material.clearcoat*=mix(smoothstep(.36,.66,wt),thin_>.5?.05:.14,sk_);}`).replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
-   {float g_=dot(reflectedLight.indirectDiffuse,vec3(.3,.5,.2));vec3 al=max(diffuseColor.rgb,vec3(.001));float la=dot(al,vec3(.3,.5,.2));vec3 warm=g_*pow(al/la,vec3(.88))*vec3(1.05,.99,.96);reflectedLight.indirectDiffuse=mix(mix(reflectedLight.indirectDiffuse,warm,.80)*1.24,reflectedLight.indirectDiffuse,sk_);clearcoatSpecularIndirect*=mix(.26,1.,sk_);reflectedLight.indirectSpecular*=mix(.6,1.,sk_);}`+FLESH('sk_'))};skin.customProgramCacheKey=()=>'skinkit4';
+   {float g_=dot(reflectedLight.indirectDiffuse,vec3(.3,.5,.2));vec3 al=max(diffuseColor.rgb,vec3(.001));float la=dot(al,vec3(.3,.5,.2));vec3 warm=g_*pow(al/la,vec3(.88))*vec3(1.05,.99,.96);reflectedLight.indirectDiffuse=mix(mix(reflectedLight.indirectDiffuse,warm,.80)*1.24,reflectedLight.indirectDiffuse,sk_);{float cl=dot(clearcoatSpecularIndirect,vec3(.3,.5,.2));clearcoatSpecularIndirect=mix(min(mix(vec3(cl),clearcoatSpecularIndirect,.35)*.26,vec3(.045)),clearcoatSpecularIndirect,sk_);}reflectedLight.indirectSpecular*=mix(.6,1.,sk_);}`+FLESH('sk_'))};skin.customProgramCacheKey=()=>'skinkit6';
  const hair=mats.hair;up('lash',{color:new T.Color(.6,.45,.38),roughness:.8,transparent:true,opacity:.62,alphaTest:.06,depthWrite:false,side:T.DoubleSide});const bm_=up('brow',{color:new T.Color(1.9,1.35,1.0),roughness:.9,transparent:true,opacity:.66,alphaTest:.05,depthWrite:false,side:T.DoubleSide});up('eye',{roughness:.12,color:new T.Color(.74,.70,.66),envMapIntensity:.6});
  body.traverse(q=>{if(q.isMesh&&q.material===bm_){const p=q.geometry.attributes.position;let a=9,b=0;for(let i=0;i<p.count;i++){const x=Math.abs(p.getX(i));a=Math.min(a,x);b=Math.max(b,x)}for(let i=0;i<p.count;i++){const k=(Math.abs(p.getX(i))-a)/(b-a);p.setY(i,p.getY(i)+.0030*(1-k)-.0034*Math.sin(Math.min(1,k*1.25)*3.1416)*k)}p.needsUpdate=true}}); // a calm brow, not an angry one
  body.traverse(q=>{if(q.isMesh&&q.material===skin)sculpt(q.geometry,cut==='tie'?.7:1.5,cut==='tie'?18:34,(x,y,z)=>z<0?.25+.75*Math.min(1,Math.abs(x)/.05):1)});
@@ -122,7 +123,7 @@ roughnessFactor=mix(roughnessFactor,thin_>.5?.78:.62,sk_);`).replace('#include <
  // Boardshorts, cut and sewn in a cloth simulation on this person's own body. Three drapes were settled by gravity: standing, knees bent and folded low.
  // Each leg moves between them with its own hip, and the folds of each drape come back as a picture of which way the cloth faces
  const so=mats.shorts,TX=[so.map,so.normalMap,so.metalnessMap||so.roughnessMap,so.emissiveMap,so.aoMap];TX.forEach(t=>{t.colorSpace=T.NoColorSpace;t.anisotropy=8;t.needsUpdate=true});const DR={value:new T.Vector2()};
- const vh=`attribute vec4 _db,_dt;uniform vec2 dr_;vec3 dw_(vec3 p){float k=mix(dr_.y,dr_.x,smoothstep(-.035,.035,p.x)),t=max(k-1.,0.),b=k-2.*t;return vec3(1.-b-t,b,t);}`,mv='vec3 w_=dw_(position);vec3 transformed=position+(_db.xyz*w_.y+_dt.xyz*w_.z)*.5;';
+ const vh=`attribute vec4 _db,_dt;uniform vec2 dr_;vec3 dw_(vec3 p){float k=mix(dr_.y,dr_.x,smoothstep(-.035,.035,p.x)),t=max(k-1.,0.),b=k-2.*t;return vec3(1.-b-t,b,t);}`,mv='vec3 w_=dw_(position);vec3 transformed=position+(_db.xyz*w_.y+_dt.xyz*w_.z)*mix(.5,'+DRAPE.toFixed(3)+',smoothstep(.02,.09,position.z));';
  const sm=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.62,side:T.DoubleSide,specularIntensity:.42,clearcoat:.16,clearcoatRoughness:.42,sheen:.16,sheenRoughness:.6,sheenColor:new T.Color(.2,.2,.2),envMapIntensity:.7});
  sm.defines={...sm.defines,USE_UV:''};sm.onBeforeCompile=s=>{Object.assign(s.uniforms,{c0_:INK[0],c1_:INK[1],c2_:INK[2],dr_:DR,t0_:{value:TX[0]},t1_:{value:TX[1]},t2_:{value:TX[2]},t3_:{value:TX[3]},t4_:{value:TX[4]}});
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 rp_,wv_;varying mat3 nm_;'+vh).replace('#include <begin_vertex>',mv+'rp_=position;wv_=w_;').replace('#include <skinnormal_vertex>',`#include <skinnormal_vertex>
@@ -136,13 +137,22 @@ roughnessFactor=mix(roughnessFactor,thin_>.5?.78:.62,sk_);`).replace('#include <
    {vec3 dn=fwidth(normal);float vn=min(dot(dn,dn)*.6,.5);material.roughness=min(1.,sqrt(material.roughness*material.roughness+vn));material.clearcoat*=wt_*(1.-smoothstep(.02,.25,vn));}`).replace('#include <aomap_fragment>',`#include <aomap_fragment>
    {float ca=mix(1.,.45,smoothstep(.45,.95,cv_));reflectedLight.indirectDiffuse*=ca;reflectedLight.indirectSpecular*=ca;
    // wet cloth shines softly, it never glitters
-   reflectedLight.directSpecular=min(reflectedLight.directSpecular,vec3(.05));reflectedLight.indirectSpecular=min(reflectedLight.indirectSpecular,vec3(.022));clearcoatSpecularDirect=min(clearcoatSpecularDirect,vec3(.05));clearcoatSpecularIndirect=min(clearcoatSpecularIndirect,vec3(.045));sheenSpecularDirect=min(sheenSpecularDirect,vec3(.02));sheenSpecularIndirect=min(sheenSpecularIndirect,vec3(.02));}`)};sm.customProgramCacheKey=()=>'sewn1';
- const dm=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});dm.onBeforeCompile=s=>{s.uniforms.dr_=DR;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+vh).replace('#include <begin_vertex>',mv)};dm.customProgramCacheKey=()=>'sewnd';
+   reflectedLight.directSpecular=min(reflectedLight.directSpecular,vec3(.05));reflectedLight.indirectSpecular=min(reflectedLight.indirectSpecular,vec3(.022));clearcoatSpecularDirect=min(clearcoatSpecularDirect,vec3(.05));clearcoatSpecularIndirect=min(clearcoatSpecularIndirect,vec3(.045));sheenSpecularDirect=min(sheenSpecularDirect,vec3(.02));sheenSpecularIndirect=min(sheenSpecularIndirect,vec3(.02));}`)};sm.customProgramCacheKey=()=>'sewn2';
+ const dm=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});dm.onBeforeCompile=s=>{s.uniforms.dr_=DR;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+vh).replace('#include <begin_vertex>',mv)};dm.customProgramCacheKey=()=>'sewnd2';
  let shorts;body.traverse(q=>{if(q.isMesh&&q.material===so){q.material=sm;q.customDepthMaterial=dm;shorts=q}});occ(skin);occ(sm);
+ // Under the shorts the body is drawn in a little, so a bent thigh never comes through the cloth. Measured from the hems and the waistband inward
+ const tucks=[];{const g=shorts.geometry,p=g.attributes.position,ix=g.index.array,id=[],mp=new Map(),P=[];for(let i=0;i<p.count;i++){const k=[p.getX(i),p.getY(i),p.getZ(i)].map(v=>Math.round(v*1e4)).join();if(!mp.has(k)){mp.set(k,P.length);P.push(V(p.getX(i),p.getY(i),p.getZ(i)))}id.push(mp.get(k))}
+  const E=new Map();for(let i=0;i<ix.length;i+=3)for(let e=0;e<3;e++){const a=id[ix[i+e]],b=id[ix[i+(e+1)%3]];if(a===b)continue;const k=a<b?a+'_'+b:b+'_'+a;E.set(k,(E.get(k)||0)+1)}
+  const rim=new Set();for(const[k,n]of E)if(n===1)k.split('_').forEach(v=>rim.add(+v));let lo=9,hi=-9;for(const q of P){lo=Math.min(lo,q.y);hi=Math.max(hi,q.y)}const md=(lo+hi)/2,hem=[],top=[];for(const i of rim)(P[i].y<md?hem:top).push(P[i]);
+  const near=(L,q)=>{let d=9,b=null;for(const r of L){if(L===hem&&r.x*q.x<0)continue;const t=Math.hypot(r.x-q.x,r.z-q.z);if(t<d){d=t;b=r}}return b},ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
+  body.traverse(m=>{if(!m.isMesh||m.material!==skin)return;const a=m.geometry.attributes.position,n=m.geometry.attributes.normal,c=a.clone();let k=0;for(let i=0;i<a.count;i++){const q=V(a.getX(i),a.getY(i),a.getZ(i));if(q.y<lo||q.y>hi||Math.abs(q.x)>.3)continue;const h=near(hem,q),w=near(top,q);if(!h||!w)continue;
+   const t=TUCK*ss(.012,.045,q.y-h.y)*ss(.03,.08,w.y-q.y);if(t>0){c.setXYZ(i,q.x-n.getX(i)*t,q.y-n.getY(i)*t,q.z-n.getZ(i)*t);k++}}
+   tucks.push(on=>m.geometry.setAttribute('position',on?c:a));if(window.TK)console.log('tuck',lo,hi,hem.length,top.length,k)})}
+ const tuck=on=>tucks.forEach(f=>f(on));
  const HP=K.hips,leg=(q,i)=>{const a=2*Math.acos(Math.min(1,Math.abs(q.w)))*57.2958;return a<HP[1][i]?a/HP[1][i]:Math.min(2,1+(a-HP[1][i])/(HP[2][i]-HP[1][i]))},drape=()=>DR.value.set(leg(B.upperleg01_L.quaternion,0),leg(B.upperleg01_R.quaternion,1));
  // the leash cuff on the back ankle
  {const m=new T.Mesh(new T.CylinderGeometry(.037,.041,.034,20,1,true),new T.MeshStandardMaterial({color:0x121418,roughness:.7,side:T.DoubleSide}));m.castShadow=true;m.position.set(0,.050,-.008);m.scale.setScalar(K.tall/1.8);B.foot_L.add(m)}
- return{body,B,rest,par,skin,sm,shorts,drape,head,h:K.tall/1.8}}
+ return{body,B,rest,par,skin,sm,shorts,tuck,drape,head,h:K.tall/1.8}}
 export async function makeSurfer(who='man'){
  const occ_=[];const root=new T.Group(),board=new T.Group(),body=new T.Group(),quiver={};let kind_='step',coat='sunset',turned=false;const read=o=>{const t=o.userData.tx;if(t){t.repeat.y=turned?1:-1;t.offset.y=turned?0:1}};
  const ride_=(k=kind_,c=coat)=>{kind_=k;coat=c;const id=k+c;if(!quiver[id]){board.add(quiver[id]=makeBoard(k,c));quiver[id].traverse(o=>{if(o.isMesh)occ_.push(o.material)});occ_.flush&&occ_.flush()}for(const n in quiver){quiver[n].visible=n===id;read(quiver[n])}deck=shape(k).deck};ride_();root.add(board);root.add(body);
@@ -159,7 +169,7 @@ export async function makeSurfer(who='man'){
  occ_.flush=()=>{for(const m of occ_)occ(m);occ_.length=0};occ_.flush();
  let B,rest,par,me,H=1;const crew={},load=k=>crew[k]||(crew[k]=person(k==='woman'?woman:man,occ,k==='woman'?'tie':'short').then(p=>{p.body.visible=false;body.add(p.body);return p}));
  const be=async k=>{who=k;const p=await load(k);if(who!==k)return;if(me)me.body.visible=false;me=p;({B,rest,par}=p);H=p.h;p.body.visible=true;api.B=B;put()};
- let set_='shorts',ink='reef';const put=()=>{const s=setOf(set_);FIT_.value.set(s.top,s.low);CLOTH.value=s.cloth?1:0;INKS[ink].c.forEach((c,i)=>INK[i].value.set(...c));if(!me)return;me.shorts.visible=s.low<1;for(const h of B.head.userData.hair)h.visible=s.top<4;me.head&&me.head(s.top<4)};
+ let set_='shorts',ink='reef';const put=()=>{const s=setOf(set_);FIT_.value.set(s.top,s.low);CLOTH.value=s.cloth?1:0;INKS[ink].c.forEach((c,i)=>INK[i].value.set(...c));if(!me)return;me.shorts.visible=s.low<1;me.tuck(s.low<1);for(const h of B.head.userData.hair)h.visible=s.top<4;me.head&&me.head(s.top<4)};
  const wear=(s,c)=>{set_=s;if(c)ink=c;put()};
  // the leash runs from the back ankle to the tail of the board and hangs in between
  const LS={value:[V(),V(),V()]},leash=(()=>{const g=new T.CylinderGeometry(.0034,.0034,1,6,22,true),m=new T.MeshStandardMaterial({color:0x15191d,roughness:.45});m.onBeforeCompile=s=>{s.uniforms.ls_=LS;s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
@@ -188,7 +198,7 @@ uniform vec3 ls_[3];`).replace('#include <beginnormal_vertex>',`float k_=positio
   for(const [s,h,k] of[['_R',P.hf,1],['_L',P.hb,-1]]){pos['clavicle'+s]=joint('clavicle'+s,'spine01');W['clavicle'+s]=cq.clone();
    const tg=V(h[0]*H+n1*.03*noise*k,h[1]*H+n2*.035*noise,h[2]*H+n1*.02*noise),ra=rest['lowerarm01'+s].clone().sub(rest['upperarm01'+s]).normalize(),ci=cq.clone().invert();
    {const g=tg.clone().sub(joint('upperarm01'+s,'clavicle'+s)).normalize().applyQuaternion(ci),sw=Q().setFromUnitVectors(ra,g);W['clavicle'+s]=cq.clone().multiply(Q().slerp(sw,.22*(1-.6*(P.prone||0))))}
-   pos['upperarm01'+s]=joint('upperarm01'+s,'clavicle'+s);limb('upperarm01'+s,'upperarm02'+s,'lowerarm01'+s,'lowerarm02'+s,'wrist'+s,tg,V(-.15*k,-.9,.5).lerp(V(-.2,.8,k*.8),P.prone||0),V(0,0,-1));
+   pos['upperarm01'+s]=joint('upperarm01'+s,'clavicle'+s);limb('upperarm01'+s,'upperarm02'+s,'lowerarm01'+s,'lowerarm02'+s,'wrist'+s,tg,(k<0?V(.62,-.35,-.60).applyQuaternion(cq).add(V(0,-.55,0)):V(-.15,-.9,.5)).lerp(V(-.2,.8,k*.8),P.prone||0),V(0,0,-1));
    {const full=W['upperarm01'+s],c=W['clavicle'+s],sw=Q().setFromUnitVectors(ra,ra.clone().applyQuaternion(full).applyQuaternion(c.clone().invert())).premultiply(c);W['upperarm01'+s]=sw.clone().slerp(full,.30);W['upperarm02'+s]=sw.slerp(full,.75)}
    {const fd=pos['wrist'+s].clone().sub(pos['lowerarm01'+s]).normalize(),pr=P.prone||0,D=fd.clone().add(V(.10,-.10,-.04)).normalize();basis(PALM[s].d,PALM[s].n,tm);basis(D,V(.10*k,-1,-.22*k),tm2);const h2=Q().setFromRotationMatrix(tm2.multiply(tm.invert()));W['wrist'+s]=W['lowerarm02'+s].clone().slerp(h2,.92);W['lowerarm02'+s].slerp(h2.multiply(Q().setFromUnitVectors(rest['wrist'+s].clone().sub(rest['lowerarm01'+s]).normalize(),PALM[s].d)),.45)}}
   B.root.position.copy(pos.root);for(const n in B){const p=par[n];lq[n]=p?W[p].clone().invert().multiply(W[n]):W[n];B[n].quaternion.copy(lq[n])}}
