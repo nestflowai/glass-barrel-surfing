@@ -4,7 +4,7 @@
 
 ### [Play it here](https://nestflowai.github.io/glass-barrel-surfing/)
 
-![Gameplay: a surfer riding deep inside a barrel](media/ride.gif)
+![Gameplay: a surfer in the barrel at sunset, then throwing spray off a turn](media/ride.gif)
 
 Paddle out, catch the wave early, drop in and try to stay in the barrel. Judges score every ride out of 10.
 
