@@ -32,7 +32,7 @@ export const TIMES={
  morning:{name:'Early morning',sunC:C(5.6,3.7,2.1),zen:C(.075,.19,.47),hor:C(.80,.68,.64),warm:C(1.75,1.02,.55),clouds:.62,amb:C(.40,.40,.46),fog:C(.72,.62,.58),fogK:.00075,exp:1.22,glow:1.3},
  midday:{name:'Midday',sunC:C(8.2,7.6,6.7),zen:C(.040,.20,.66),hor:C(.55,.85,1.10),warm:C(.80,.98,1.08),clouds:.64,amb:C(.27,.34,.42),fog:C(.62,.82,.96),fogK:.00036,exp:.94,glow:.5},
  afternoon:{name:'Afternoon',sunC:C(7.6,6.5,5.0),zen:C(.045,.22,.70),hor:C(.56,.84,1.10),warm:C(1.15,1.02,.84),clouds:.70,amb:C(.26,.33,.41),fog:C(.66,.82,.94),fogK:.00042,exp:1,glow:1},
- dusk:{name:'Dusk',sunC:C(4.3,1.75,.62),zen:C(.070,.105,.30),hor:C(.86,.46,.36),warm:C(2.5,.95,.32),clouds:.74,amb:C(.27,.21,.26),fog:C(.62,.36,.32),fogK:.00060,exp:1.14,glow:2.2},
+ dusk:{name:'Dusk',sunC:C(4.3,1.75,.62),zen:C(.070,.105,.30),hor:C(.86,.46,.36),warm:C(2.5,.95,.32),clouds:.74,amb:C(.40,.31,.35),fog:C(.62,.36,.32),fogK:.00060,exp:1.24,glow:2.2},
  night:{name:'Moonlight',sunC:C(.62,.74,.95),zen:C(.0085,.0155,.040),hor:C(.030,.048,.082),warm:C(.055,.066,.090),clouds:.58,amb:C(.018,.026,.044),fog:C(.022,.034,.058),fogK:.0006,exp:3.3,glow:.45,night:1}};
 export const WEATHER={
  clear:{name:'Clear'},
@@ -48,16 +48,18 @@ export const SKIES={
  dusk:{el:2.1,u:.6049,avg:[.1932,.1806,.2281],hz:[.1018,.0917,.1065],sat:1.35,tint:[1.10,.98,.95]},
  overcast:{el:34.7,u:.4667,avg:[.1499,.1479,.1476],hz:[.0851,.0805,.0768],sat:1,tint:[.96,1,1.05]}};
 // a peak can be ridden both ways. Going the other way you look the other way down the beach, so the sun stands on the other side
-export function makeDay(place,time,weather,right){const p=PLACES[place],t=TIMES[time],w=WEATHER[weather],[az,el]=p.sunAt[time],R=right===undefined?!!p.right:!!right,a=(az-p.ax-(R!==!!p.right?180:0))*(R?-1:1)*D,e=el*D;
+// Sunset is the one time of day that isn't true to the compass: you ride toward it the way you chose to go, just seaward of the shoulder
+const SUNSET=-25,SUNH=4.2;
+export function makeDay(place,time,weather,right,other){const p=PLACES[place],t=TIMES[time],w=WEATHER[weather],[az,el]=p.sunAt[time],R=right===undefined?!!p.right:!!right,a=time==='dusk'?(other?180-SUNSET:SUNSET)*D:(az-p.ax-(R!==!!p.right?180:0))*(R?-1:1)*D,e=time==='dusk'?SUNH*D:el*D;
  const sun=V(Math.cos(a)*Math.cos(e),Math.sin(e),Math.sin(a)*Math.cos(e)),o=w.over||0,dk=w.dark||1;
  const lum=c=>.25*c.r+.65*c.g+.10*c.b,grey=(c,k)=>{const l=lum(c)*dk;return c.clone().multiplyScalar(dk).lerp(C(l*.95,l*1.0,l*(w.cool?1.12:1.06)),k*.85)};
  // cloud spreads the sun's light over the whole sky: less from the sun, more from everywhere
  const hor=grey(t.hor.clone().lerp(t.warm,o*.12),o),zen=grey(t.zen.clone().lerp(t.hor,o*.62),o);
  const out={reefy:p.reefy??.6,clear:(p.clear??.5)*(1-o)*(t.night?0:Math.min(1,Math.max(0,(sun.y-.06)/.40))),place:p,time:t,weather:w,sun,sunColor:t.sunC.clone().multiplyScalar(w.sun||1).lerp(C(1,1,1).multiplyScalar(lum(t.sunC)*(w.sun||1)),o*.5),zenith:zen,horizon:hor,warm:grey(t.warm,o),clouds:t.clouds,over:o,glow:t.glow*(1-o*.8),night:t.night||0,
   amb:grey(t.amb.clone().multiplyScalar(1+o*.7),o),fog:grey(t.fog,o),fogK:t.fogK*(w.fogK||1),photo:null,exp:t.exp*(1+o*.16),aurora:(p.aurora||0)*(t.night||0)*(1-o*.75),rain:w.rain||0,snow:w.snow||0,chop:w.chop||1,storm:w.storm||0,deep:grey(p.deep.clone(),o*.50).multiplyScalar(dk**-.35),shallow:grey(p.shallow.clone(),o*.58).multiplyScalar((1-o*.10)*dk**-.35),absorb:p.absorb.clone().lerp(V(.62,.40,.44).multiplyScalar(p.absorb.x),o*.34),sand:p.sand.clone()};
- if(!t.night){const k=o>.5?'overcast':time,s=SKIES[k],L=a=>.25*a[0]+.65*a[1]+.10*a[2],G=(lum(hor)*.5+lum(zen)*.5)*(o>.5?1.05:time==='dusk'?.46:1)/L(s.avg),tc=o>.5?[hor.r,hor.g,hor.b].map(x=>mixn(1,x/lum(hor),.55)):[1,1,1];
+ if(!t.night){const k=o>.5?'overcast':time,s=SKIES[k],L=a=>.25*a[0]+.65*a[1]+.10*a[2],G=(lum(hor)*.5+lum(zen)*.5)*(o>.5?1.05:time==='dusk'?.66:1)/L(s.avg),tc=o>.5?[hor.r,hor.g,hor.b].map(x=>mixn(1,x/lum(hor),.55)):[1,1,1];
   const g=s.tint.map((x,i)=>x*G*tc[i]),grade=a=>{const c=a.map((x,i)=>x*g[i]),l=L(c);return C(...c.map(x=>Math.max(0,l+(x-l)*s.sat)))};
-  out.photo={k,el:s.el,u:s.u,sat:s.sat,gain:V(...g),h:el,a};const hz=grade(s.hz);out.fog.lerp(hz,.8);out.horizon.lerp(hz,.6)}
+  out.photo={k,el:s.el,u:s.u,sat:s.sat,gain:V(...g),h:e/D,a};const hz=grade(s.hz);out.fog.lerp(hz,.8);out.horizon.lerp(hz,.6)}
  return out}
 // one live set of values that every shader points at
 export function liveDay(d){return Object.assign({},d)}
