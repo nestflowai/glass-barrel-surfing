@@ -88,11 +88,11 @@ Click the green **Code** button at the top, then **Download ZIP**. Unzip it, kee
 
 I'm not an engineer. Claude wrote the code.
 
-It started as one sentence, and what came back looked like a toy. So I played it, told Claude what was wrong, and played the next one. The first version I could play had no speed. Then the water looked fake, so we put our wave next to photos of the real Pipeline and fixed whatever looked the most fake. This is try 34.
+It started as one sentence, and what came back looked like a toy. So I played it, told Claude what was wrong, and played the next one. The first version I could play had no speed. Then the water looked fake, so we put our wave next to photos of the real Pipeline and fixed whatever looked the most fake. This is try 35.
 
 The code is Claude's. The surfers' faces were made with Higgsfield. For some beaches, AI set a real photo in motion. The rest of the photos and video are real, and the people who shot them are in the credits.
 
-**The prompt is in [PROMPT.md](PROMPT.md).** It won't give you this exact game, because this one took 34 tries. It's one prompt with what we learned along the way, so you can skip the bad versions. [Here's what it gave a brand new Claude](https://nestflowai.github.io/glass-barrel-surfing/example/) on the first try, with nothing changed.
+**The prompt is in [PROMPT.md](PROMPT.md).** It won't give you this exact game, because this one took 35 tries. It's one prompt with what we learned along the way, so you can skip the bad versions. [Here's what it gave a brand new Claude](https://nestflowai.github.io/glass-barrel-surfing/example/) on the first try, with nothing changed.
 
 ## Change it
 
@@ -109,7 +109,7 @@ Found a bug, or want a wave added? [Open an issue](../../issues) and say which b
 
 Photos on this page, cropped with the names added: Matt Paul Catalano (Pipeline, also the picture you see when this page is shared), Olivier Dugornay, Ifremer (Teahupo'o), Reed Naliboff (Lower Trestles), Luke Cromwell (the Mentawais), William Veitch (Jeffreys Bay) and City of Gold Coast (Snapper Rocks).
 
-In the game: surf video on the home screen by Luke Cromwell and Daniel Torobekov. Teahupo'o photos by Olivier Dugornay (Ifremer), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), resized, one set in motion with AI. Maps contain modified Copernicus Sentinel data 2024-2026. Every photographer, song and license is in [CREDITS.md](CREDITS.md).
+In the game: surf video on the home screen by Luke Cromwell and Daniel Torobekov. Teahupo'o photos by Olivier Dugornay (Ifremer), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), resized, one set in motion with AI. Maps contain modified Copernicus Sentinel data 2024-2026. The surfers' skin comes from [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), used under the MIT License. Every photographer, song and license is in [CREDITS.md](CREDITS.md).
 
 ## License
 

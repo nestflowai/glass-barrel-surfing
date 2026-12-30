@@ -113,7 +113,8 @@ w+=vec3(0.,-.62,1.)*tm*tm*((k1-.45)*mix(.24,.34,nc)+(k2-.45)*mix(.09,.30,nc)+(k3
   #define RP(q) (rp((q)*.031+vec2(wv*.5,wv))*.60+rp((q)*mat2(.6,.8,-.8,.6)*.087+vec2(-wv,wv*1.3))*.62+rp((q)*mat2(.8,-.6,.6,.8)*.23+vec2(wv*2.,-wv*2.6))*.62*far+rp((q)*vec2(.61,.53)+vec2(-wv*4.,wv*5.))*.5*far*far)
   #define RPL(q) (textureLod(rip,(q)*.031+vec2(wv*.5,wv),Lq+3.22).xy*.60+textureLod(rip,(q)*mat2(.6,.8,-.8,.6)*.087+vec2(-wv,wv*1.3),Lq+4.71).xy*.62+textureLod(rip,(q)*mat2(.8,-.6,.6,.8)*.23+vec2(wv*2.,-wv*2.6),Lq+6.11).xy*.62*far+textureLod(rip,(q)*vec2(.61,.53)+vec2(-wv*4.,wv*5.),Lq+7.42).xy*.5*far*far)
   // open water and the open face: short crossing chop, a little longer along the wave than up it. In the throat the water is drawn out into ribs
-  float thr0=face*max(.12,smoothstep(-.55,.75,a+(u-.4)*1.6))*(1.-.35*fat),sg=mix(1.,.55,smoothstep(3.,1.,H));
+  // with little wind or wind off the beach, the climbing water is drawn out smooth in long lines over the whole face. Only side wind, onshore wind and storms leave it lumpy
+  float cln=1.-smoothstep(.75,1.,rough),thr0=face*max(mix(.12,.75,cln),smoothstep(-.55,.75,a+(u-.4)*1.6))*(1.-.35*fat),sg=mix(1.,.55,smoothstep(3.,1.,H));
   vec2 mo=vec2(wp.x*.72,M)/sg,mt=vec2(wp.x*1.25,M*.20)/sg;
   // (the normal leans away from the uphill side: minus along x, and plus along the profile, which runs against the sheet's own second axis)
   float ys=1.-2.*smoothstep(.15,.75,face); // on the open face the bright side of each wavelet is the one tipped up to the sky
@@ -122,7 +123,7 @@ w+=vec3(0.,-.62,1.)*tm*tm*((k1-.45)*mix(.24,.34,nc)+(k2-.45)*mix(.09,.30,nc)+(k3
   float Lt=Lq-log2(sg);if(thr0<.99){ // a few clear sizes of wavelet, each one crisp. Too many fine layers on top of each other turn to grain
    r=CO(mo)*1.35+RP(m)*mix(.10,.42,smoothstep(20.,70.,dist));}if(thr0>.01)r=mix(r,CHL(mt)*vec2(1.5,.55)+RPL(ms)*.25,thr0);if(dist<26.)r+=textureLod(rip,m*1.7+vec2(wv*9.,wv*7.),Lq+9.77).xy*mix(.10,.42,thr0)*smoothstep(26.,4.,dist);if(dist<14.)r+=textureLod(rip,mix(m,ms,thr0)*4.3+vec2(-wv*13.,wv*17.),Lq+11.1-.77*thr0).xy*mix(.14,.34,thr0)*smoothstep(14.,3.,dist);
   if(rough>.8)r+=texture2D(chopT,mo*.021+vec2(wv*.3,wv*.5)).xy*(rough-.8)*.8*(1.-.7*face);
-  float calm=mix(1.,.80,face)*mix(1.,.9,smoothstep(1.,.2,see));
+  float calm=mix(1.,mix(.80,.55,cln),face)*mix(1.,.9,smoothstep(1.,.2,see));
   // long vertical ribs seen on a clean face
   float ribs=0.;if(thr0>.01)ribs=.8*(textureLod(cl,vec2(wp.x*.16,M*.012),Lq+4.49).g-.5)*.9+(textureLod(cl,vec2(wp.x*.5,M*.03+.4),Lq+5.97).a-.5)*.5;
   r*=calm*chop;if(rain>0.&&dist<30.){vec2 rq=vec2(wp.x,M)*5.2;for(int i=0;i<2;i++){vec2 ic=floor(rq),fc=fract(rq)-.5;float hs=fract(sin(dot(ic,vec2(12.98,78.23))+float(i))*43758.5),ti=fract(t*1.4+hs*9.);vec2 of=vec2(fract(hs*17.),fract(hs*31.))*.4-.2;vec2 e=fc-of;float l=length(e),w=l-ti*.42;r+=normalize(e+1e-4)*sin(w*42.)*smoothstep(.10,.0,abs(w))*(1.-ti)*(1.-ti)*rain*.8*smoothstep(30.,6.,dist);rq=rq*1.7+7.3;}}r.x+=ribs*thr0*.38;

@@ -20,7 +20,7 @@ export async function makeWorld(canvas,opt={}){
  const q1=V(),q2=V(),q3=V(),M=new T.Matrix4(),qa=new T.Quaternion(),tq=new T.Quaternion(),p=V(),p2=V(),cp=V(0,3,0),ct=V(),cu=V(0,1,0),sm={cx:-6,cy:3,cz:3,tx:6,ty:1.5,tz:2,fov:62,on:0,roll:0,exp:1};let acc={},wet=0,fl=0,w=1,h=1,lastState='',time=0,flash=0;
  const vA=V(),vB=V(),every=(k,rate,dt,fn)=>{acc[k]=(acc[k]||0)+rate*dt;let n=0;while(acc[k]>=1&&n++<120){acc[k]--;fn()}if(acc[k]>2)acc[k]=0};
  const sun=day.sun;
- let popU=9,landU=9;
+ let popU=9,landU=9;const bob_=()=>Math.sin(time*13)*.012+Math.sin(time*7.3)*.015;
  function pose(ride,dt){const back=ride.front===false,S=back?-1:1;sf.body.scale.z=S;const a=ride.a,b={},it=ride.inTube,tr=cl(ride.psiV/3.0,-1,1),wt=cl((ride.want||0)/1.1,-1,1),P=sf.cur;
   if(ride.prone){popU=0;const o_=ride.state==='out'?ride.o:null,dv=o_?ss(.02,.45,o_.dv):0,A=ride.phaseS,o=(.35+.65*Math.min(1,ride.stroke*1.3))*(1-dv);sm.dn=o_&&o_.ph==='over'||(sm.dn??1)<1?Math.min(1,(sm.dn??0)+dt/.45):1;sf.blend({prone:1-dv+.001,duck:dv},dt,1.3,sm.dn>=1&&!o_);if(dv>.02||sm.dn<1){sf.apply(P,.3,time);return}
    for(const[h,ph,k]of[['hf',0,1],['hb',Math.PI,-1]]){const c=Math.cos(A+ph),n=Math.sin(A+ph);P[h][0]=.30+.52*c*o;P[h][1]=mix(.04,.10,1-o)-(n>0?.26:-.24)*Math.abs(n)*o;P[h][2]=k*(.36+.06*Math.abs(n))}
@@ -29,7 +29,7 @@ export async function makeWorld(canvas,opt={}){
   if(ride.air){landU=-1;b[{slob:'slob',stale:'stale',tail:'tailg',nose:'noseg'}[ride.air.g]||'air']=ride.grabT*2;b.fly=1-ride.grabT*.95}
   else{if(landU<0)landU=0;
    const open=1-it*.8,up=cl(ride.psi/1.0),toe=Math.max(0,tr),heel=Math.max(0,-tr);
-   b.trim=.35;b[back?'pig':'tube']=it*2.2;
+   {const q=ss(-.3,1.1,Math.sin(time*.83)*.7+Math.sin(time*.37+1)*.6)*open*(1-Math.min(1,Math.abs(tr)+Math.abs(wt)));b.trim=.35*(1-.8*q);b.easy=.30*q}b[back?'pig':'tube']=it*2.2; // nobody holds one pose for a whole ride: between turns they stand up a little and let the arms hang
    b.bottom=(toe*2.2+Math.max(0,wt)*.9*ss(.62,.25,ride.f))*open;                       // folds as soon as the turn is asked for, before the board comes round
    b.rise=up*ss(.25,.6,ride.f)*(1-heel)*1.5*open;
    b.heel=(heel*1.3+Math.max(0,-wt)*.5*ss(.3,.7,ride.f))*open;b.snap=ss(.45,.75,ride.f)*Math.max(0,heel-.30)*3*open;
@@ -43,7 +43,9 @@ export async function makeWorld(canvas,opt={}){
   for(const k in b)if(b[k]<.001)delete b[k];
   sf.blend(b,dt,popU<1?1.9:ride.air?1.15:1);
   const Q=sm.pq||(sm.pq={}),v=ride.v/ride.k;for(const k of['p','hf','hb','look'])Q[k]=[...P[k]];Q.pp=P.pp;Q.cp=P.cp;Q.cy=P.cy;Q.cr=P.cr;Q.py=P.py; // what is added below lasts for this frame only
-  if(!ride.air&&popU>.8&&ride.state==='ride'){const rl=Math.abs(ride.roll),lo=b.bottom&&!back?ss(.3,1.4,b.bottom)*ss(.18,.5,ride.roll)*(1-it):0;
+  if(!ride.air&&popU>.8&&ride.state==='ride'){const s1=Math.sin(time*1.27),s2=Math.sin(time*.91+2),cm=(1-it)*(1-(ride.rg||0)),gl=ss(.72,.95,Math.sin(time*.67+.5))*cm*(1-Math.min(1,Math.abs(wt)*2));
+   P.p[1]-=bob_()*.85;P.p[0]+=.022*s2;P.cr+=.035*s1*cm;P.cy+=.05*s2*cm;P.hf[1]+=(.045*s1+.02*Math.sin(time*5.1))*cm;P.hf[2]+=.05*s2*cm;P.hb[1]-=(.055*s1-.02*Math.sin(time*4.3+1))*cm;P.hb[0]+=.05*s2*cm;P.look[1]+=.30*gl;P.look[0]-=.35*gl; // the knees take the chop so the head stays level, the arms keep the balance, and now and then a look up at the lip
+   const rl=Math.abs(ride.roll),lo=b.bottom&&!back?ss(.3,1.4,b.bottom)*ss(.18,.5,ride.roll)*(1-it):0;
    P.p[1]-=.07*ss(.25,.85,rl)-.03*Math.sin(time*9.1)*ss(6,13,v)*.5;                       // the harder it carves, the more the legs fold; small bumps go into the knees
    P.p[1]=Math.max(P.p[1],mix(.38,.50,b.bottom?ss(.3,1.4,b.bottom):0));{const o=P.pp+P.cp-mix(1.0,.70,b.bottom?ss(.3,1.4,b.bottom):0);if(o>0){P.pp-=o*.5;P.cp-=o*.5}}P.look[0]+=S*(wt<0?-wt*.55:-wt*.30);P.cy+=-wt*.16*S;
    const wy=.70*Math.tan(Math.min(.8,Math.max(0,ride.roll)));P.hb[1]=mix(P.hb[1],Math.max(.10,wy-.02)+.02*Math.sin(time*17),lo);P.hb[2]=mix(P.hb[2],-.74,lo)} // trailing fingers skim the face
@@ -55,7 +57,7 @@ export async function makeWorld(canvas,opt={}){
  function rider(ride,dt){
   if(ride.state==='wipe'){const q=ride.wipe;const vis=ride.end<.75;sf.body.visible=vis;sf.root.position.set(0,0,0);sf.root.quaternion.identity();qa.setFromAxisAngle(p.copy(q.w).normalize(),q.w.length()*dt);sf.body.quaternion.premultiply(qa);sf.body.position.copy(q.p);board.position.copy(q.b);qa.setFromAxisAngle(p.copy(q.bw).normalize(),q.bw.length()*dt*(q.b.y>.2?1:.1));board.quaternion.premultiply(qa);return}
   if(lastState==='wipe'){sf.body.position.set(0,0,0);sf.body.quaternion.identity();board.position.set(0,0,0);board.quaternion.identity()}sf.body.visible=true;
-  M.makeBasis(ride.fw,ride.up,p.crossVectors(ride.fw,ride.up).normalize());sf.root.quaternion.setFromRotationMatrix(M);sf.root.position.copy(ride.pos).addScaledVector(ride.up,ride.air?0:ride.prone?-.03:-.040-.060*ss(.15,.7,Math.abs(ride.roll)));const bob=Math.sin(time*13)*.012+Math.sin(time*7.3)*.015;if(!ride.air)sf.root.position.y+=bob*(ride.state==='ride'?1:.8)}
+  M.makeBasis(ride.fw,ride.up,p.crossVectors(ride.fw,ride.up).normalize());sf.root.quaternion.setFromRotationMatrix(M);sf.root.position.copy(ride.pos).addScaledVector(ride.up,ride.air?0:ride.prone?-.03:-.040-.060*ss(.15,.7,Math.abs(ride.roll)));const bob=bob_();if(!ride.air)sf.root.position.y+=bob*(ride.state==='ride'?1:.8)}
  function spray(ride,dt){const H=W.H,v=ride.v;
   // the sheet off the rail: it leaves the middle of the buried edge, out and up, and keeps some of the board's own speed
   {const on=ride.state==='ride'&&!ride.air,r=Math.abs(ride.psiV)*v/10,sd=Math.sign(ride.psiV)||1;let want=on?cl((r-.35)*.85,0,1):0;const lp=on&&ride.smk&&ride.smk.hit?1:0;if(lp)want=1;if(sd!==fk.sd){if(fk.k>.06)want=0;else{fk.sd=sd;fk.k=0}}fk.k+=(want-fk.k)*Math.min(1,dt*(want>fk.k?9:sd!==fk.sd?26:7));
@@ -106,11 +108,11 @@ export async function makeWorld(canvas,opt={}){
   else{surf(cx,rowAt(cx,.10),p2);const ac=phase(cx);
    const inZ=rel+.55,inY=P.y+1.25;
    const oz=rel+mix(1.9,2.5,ss(.8,-.2,ride.f))+2.6*sm.ww,oy=Math.max(P.y+1.35,1.75);
-   want=[cx,mix(oy,Math.max(inY,1.05),I),mix(oz,inZ,I),ride.x+mix(6.5,7,I),mix(P.y+.55,P.y+.72,I),mix(rel+(portrait?-.35:1.4),rel+(portrait?.2:.8),I),mix(portrait?66:62,portrait?80:78,I)+ss(8,13,ride.v)*6];
+   want=[cx,mix(oy,Math.max(inY,1.05),I),mix(oz,inZ,I),ride.x+mix(portrait?5.2:6.5,7,I),mix(P.y+.55,P.y+.72,I),mix(rel+(portrait?-.35:1.4),rel+(portrait?.2:.8),I),mix(portrait?62:54,portrait?80:76,I)+ss(8,13,ride.v)*6];
    // out ahead of the curl: step toward the beach and turn a little to the wave, so the part that is breaking stays in the picture
-   const O=globalThis.OPN||(portrait?[5.2,6.5,.95,-.5,-1.1,70]:[4.0,5.9,.62,1.2,-1.2,69]),far=cl(-ride.a-1.2,0,2);av=cl((ride.a-(sm.pa??ride.a))/Math.max(dt,.004),-1.2,1.2);sm.pa=ride.a;sm.av=(sm.av||0)+(av-(sm.av||0))*ex(4,dt);
+   const O=globalThis.OPN||(portrait?[5.2,6.5,.95,.25,-.9,60]:[4.0,5.9,.62,.75,-1.1,48]),far=cl(-ride.a-1.2,0,2);av=cl((ride.a-(sm.pa??ride.a))/Math.max(dt,.004),-1.2,1.2);sm.pa=ride.a;sm.av=(sm.av||0)+(av-(sm.av||0))*ex(4,dt);
    // it has to be behind the rider before the lip comes over, so it looks ahead: how close to the curl will they be in a moment
-   const go=near||mid||ride.state!=='ride'||(ride.cT??9)<1.8?0:ss(-.5,-.62,ride.a+.9*Math.max(0,sm.av)-(sm.oq>.5?.12:0));sm.oq=cl((sm.oq??0)+cl(go-(sm.oq??0),-dt/.85,dt/1.5),0,1);const n=sm.op=ss(0,1,sm.oq);if(n>.002){const t=[ride.x-O[0],P.y+O[2],rel+O[1],ride.x+O[3]-1.1*far,P.y+.85,rel+O[4],O[5]+(portrait?4:0)+ss(8,13,ride.v)*4];want=want.map((v,i)=>mix(v,t[i],n))}
+   const go=near||mid||ride.state!=='ride'||(ride.cT??9)<1.8?0:ss(-.5,-.62,ride.a+.9*Math.max(0,sm.av)-(sm.oq>.5?.12:0));sm.oq=cl((sm.oq??0)+cl(go-(sm.oq??0),-dt/.85,dt/1.5),0,1);const n=sm.op=ss(0,1,sm.oq);if(n>.002){const t=[ride.x-O[0],P.y+O[2],rel+O[1],ride.x+O[3]-(portrait?.3:1.1)*far,P.y+.85,rel+O[4],O[5]+(portrait?4:0)+ss(8,13,ride.v)*4];want=want.map((v,i)=>mix(v,t[i],n))}
    sm.sw=(sm.sw||0)+(Math.min(1,(go<.5&&sm.tr>.35?1:0)+4*n*(1-n))-(sm.sw||0))*ex(4,dt);if(sm.sw>.01&&!near){const u=.75*sm.sw;want[3]=mix(want[3],ride.x+.2,u);want[5]=mix(want[5],rel+(portrait?-.5:-.2),u);want[6]+=(portrait?7:3)*sm.sw}
    // on the way in it comes closer first, so it is past the place where the lip lands before the lip gets there
    sm.tr=sm.oq>.02?1:(sm.tr||0)*Math.exp(-.9*dt);if(!near&&go<.5&&on>.5)want[0]=Math.max(want[0],ride.x-Math.max(2.5,(mix(.92,.22,sm.tr)-ride.a)*W.Vp*W.g))}
@@ -123,7 +125,7 @@ export async function makeWorld(canvas,opt={}){
    // swinging left or right on the open swell: the view leans round with the board, so by the time it breaks you are already looking down the line
    const rl=ride.state==='ride'&&ride.green>0,ld=Math.cos(ride.psi);if(Math.abs(ld)>.25)sm.sd=Math.sign(ld);const ln=ride.state==='ride'?(Math.abs(ld)>.25?ld*1.05:.52*(sm.sd||1)):0;sm.ln=(sm.ln??0)+(ln*(1-.75*sm.ns)-(sm.ln??0))*ex(1.7+6*sm.ns,dt);
    const th=sm.ln*(rl?1.86:1.2),sn=Math.sin(th),cs=Math.cos(th),cx=ride.x-sn*b,cz=rel-cs*b;if(rl||ride.state==='ride'){let hc=0;for(let n=1;n<4;n++){const x=ride.x-sn*b*n/3;surf(x,rowAt(x,.98),p2);if(p2.z-W.zc>rel-cs*b*n/3-.2)hc=Math.max(hc,(p2.y+.3-(P.y+.75))*3/n+P.y+.75)}y=mix(y,Math.max(P.y+1.5,Math.min(hc,W.H*1.7+2)),ss(0,.4,Math.abs(sm.ln)))}
-   want=[cx,y,cz,ride.x+sn*5,P.y*.85+.45,rel+cs*4.4+Math.abs(sn)*.9,portrait?70:66];if(sm.ns>.01){const u=.96*sm.ns;want[3]=mix(want[3],ride.x,u);want[4]=mix(want[4],P.y+.75,u);want[5]=mix(want[5],rel+.8,u)}mode=0;sm.hop=1}
+   want=[cx,y,cz,ride.x+sn*5,P.y*.85+.45,rel+cs*4.4+Math.abs(sn)*.9,portrait?64:58];if(sm.ns>.01){const u=.96*sm.ns;want[3]=mix(want[3],ride.x,u);want[4]=mix(want[4],P.y+.75,u);want[5]=mix(want[5],rel+.8,u)}mode=0;sm.hop=1}
   else if(on===0&&ride.state!=='ride')sm.hop=0;
   // from behind the crest to the beach side of it, once the wave starts to throw: over the top and quickly, never down through the lip
   if(sm.hop&&!mid&&ride.state==='ride'&&!mode){const cr=phase(ride.x+sm.cx),front=Math.max(.35,lipOut(Math.max(0,cr))*1.02)*W.H+bend(ride.x+sm.cx)+.4;sm.hop+=dt;if(sm.cz<front&&sm.hop<2.6){want[1]=Math.max(want[1],W.H*1.12+1.0);want[2]=Math.max(want[2],front+1.6);want[0]=Math.max(want[0],ride.x-4.2)}else sm.hop=0}else if(!mid&&mode)sm.hop=0;
@@ -133,7 +135,7 @@ export async function makeWorld(canvas,opt={}){
   {const z=ride.smk?1:0;sm.lp=(sm.lp||0)+(z-(sm.lp||0))*ex(z?7:1.7,dt);if(!mode&&sm.lp>.01&&!near){want[0]+=1.3*sm.lp;want[6]-=(portrait?16:15)*sm.lp;want[4]+=.35*sm.lp;want[3]=mix(want[3],ride.x+1.2,.6*sm.lp)}}
   if(ride.state==='wipe')want=[ride.x-6.5+ride.end*1.2,2.6,rel+4.6,ride.x+1,1.0,rel,62];
   // heading out: behind the surfer whichever way they point, a little higher when white water comes, down with them when they dive
-  if(ride.state==='out'){const u=sm.uw>.5?1:0,o=ride.o,lk=o.look+(u?.55:0)-(sm.lb||0),cs=Math.cos(lk),sn=Math.sin(lk);sm.bk=u?2.7:(sm.bk??5.4)+((portrait?6.2:5.4)-(sm.bk??5.4))*ex(1.1,dt);const b=sm.bk,cx=ride.x-cs*b,cz=o.z+sn*b,near=o.ph==='go'&&!o.pass?ss(2.6,.6,o.near):0;let y=Math.max(P.y,o.sy||0)+1.55+near*.55;if(u)y=P.y+.10;want=u?[cx,y,cz-W.zc,ride.x+cs*.5,P.y+.34,o.z-sn*.5-W.zc,portrait?66:56]:[cx,y,cz-W.zc,ride.x+cs*5,Math.max(P.y,0)+.55,o.z-sn*5-W.zc,portrait?66:60];mode=0}
+  if(ride.state==='out'){const u=sm.uw>.5?1:0,o=ride.o,lk=o.look+(u?.55:0)-(sm.lb||0),cs=Math.cos(lk),sn=Math.sin(lk);sm.bk=u?2.7:(sm.bk??5.4)+((portrait?6.2:5.4)-(sm.bk??5.4))*ex(1.1,dt);const b=sm.bk,cx=ride.x-cs*b,cz=o.z+sn*b,near=o.ph==='go'&&!o.pass?ss(2.6,.6,o.near):0;let y=Math.max(P.y,o.sy||0)+1.55+near*.55;if(u)y=P.y+.10;want=u?[cx,y,cz-W.zc,ride.x+cs*.5,P.y+.34,o.z-sn*.5-W.zc,portrait?66:56]:[cx,y,cz-W.zc,ride.x+cs*5,Math.max(P.y,0)+.55,o.z-sn*5-W.zc,portrait?62:54];mode=0}
   if(ride.zj!==sm.zj){const d=(ride.zj||0)-(sm.zj||0);if(sm.on&&sm.zj!==undefined){sm.cz-=d;sm.tz-=d}sm.zj=ride.zj}
   const k=sm.on&&sm.mode===mode?1:0;const f=(n,t,sp)=>{sm[n]=k?sm[n]+(t-sm[n])*ex(sp,dt):t};
   const quick=mode===1?30:7.5;if(ride.state==='out'&&sm.ju){sm.ju=0;sm.on=0}const hp=sm.hop&&!mid&&k?1:0;f('cx',want[0]-ride.x,hp?4.5:quick);f('cy',want[1],mode===1?30:hp?11:6);f('cz',want[2],hp?8:quick);f('tx',want[3]-ride.x,9);f('ty',want[4],mode===1?20:7);f('tz',want[5],9);f('fov',want[6],sm.lp>.1||sm.ga>.1?7:4);sm.on=1;sm.mode=mode;
