@@ -4,7 +4,7 @@
 
 ### [Play it here](https://nestflowai.github.io/glass-barrel-surfing/)
 
-![Gameplay: a surfer comes out of the barrel at Cloudbreak in Fiji, throws both arms up and slashes the top of the wave, then the menu's globe turns to South America and opens Punta de Lobos in Chile, and another surfer slashes a wave there at sunset](media/ride.gif)
+![Gameplay: a surfer comes out of the barrel at Cloudbreak in Fiji, throws both arms up and slashes the top of the wave, then the menu's globe turns to Asia and opens the Silver Dragon in Hangzhou, China, and another surfer slashes the river wave in front of the city at sunset](media/ride.gif)
 
 Paddle out, catch the wave early, drop in and try to stay in the barrel. Judges score every ride out of 10.
 
