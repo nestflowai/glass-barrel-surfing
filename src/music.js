@@ -8,9 +8,11 @@ import {RAW} from './pack91.js';import f0 from './music/rock-theme.opus';import 
 const PACKED=[
  {title:'Rock Theme',artist:'Alexandr Zhelanov',lic:'CC BY 4.0',use:'home',src:f0,from:.16679,to:62.32629},
  {title:'Alt Rock Song',artist:'Joe Reynolds',lic:'CC BY 3.0',use:'riding',src:f1,from:.25,to:59.836},
- {title:'Welcome To Zombie Coast',artist:'The Zombie Dandies',lic:'CC BY 4.0',use:'home',src:f2,from:.14775,to:72.18325}];
+ {title:'Welcome To Zombie Coast',artist:'The Zombie Dandies',lic:'CC BY 4.0',use:'home',src:f2,from:.14775,to:72.18325}].filter(t=>t.src); // the test copy may carry fewer of them, see SONGS in build.mjs
 const more=typeof MUSIC_FOLDER==='undefined'?[]:MUSIC_FOLDER; // written in by build.mjs
-export const TRACKS=more.length?more.map(m=>({...m,back:PACKED.find(p=>p.title===m.title)||PACKED[1]})):PACKED;
+export const TRACKS=more.length?more.map(m=>({...m,back:PACKED.find(p=>p.title===m.title)||PACKED[1]||PACKED[0]})):PACKED;
+// a copy without the music folder says how many of the songs it has
+export const FEW=more.length?0:PACKED.length,ALL=10;
 export const firstOf=use=>Math.max(0,TRACKS.findIndex(t=>t.use===use)),songBy=t=>`${t.title}${t.artist?' by '+t.artist:''}${t.lic?', '+t.lic:''}`;
 // a blink of silence, only used to open a player
 const HUSH='data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQgAAACAgICAgICAgA==';

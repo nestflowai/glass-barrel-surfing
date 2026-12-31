@@ -1,33 +1,36 @@
 // The ride. Everything is worked out in the wave's own frame: the wave runs to the beach at W.c, and water is drawn up its face.
 // Gravity pulls the board down the slope, the steep face gives it drive, drag takes it away. The barrel is the lip's real fall time.
-import * as T from 'three';import {placeOf} from './days.js';import {W,surf,phase,rowAt,level} from './water.js';import {makeSwell,setOf} from './swell.js';import {half,POOL} from './pool.js';import {BOARDS,shape,reach} from './boards.js';import {Train,BACK,FRONT} from './train.js';
+import * as T from 'three';import {placeOf} from './days.js';import {W,surf,phase,rowAt,level,bend} from './water.js';import {makeSwell,setOf} from './swell.js';import {half,POOL} from './pool.js';import {BOARDS,shape,reach,floats} from './boards.js';import {Train,BACK,FRONT} from './train.js';
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ex=(k,dt)=>1-Math.exp(-k*dt),D2R=Math.PI/180;
 export const START=-300,END=-46;
 // the grabs: what surfers call them, and what each adds. Harder to reach, worth more
 export const GRABS={indy:['Indy',.5],slob:['Slob',.65],stale:['Stalefish',.85],tail:['Tail grab',.75],nose:['Nose grab',.8]};
+// how coarse the ripples on the water are: finer on small days, the same for the whole day
+const wrapPi=q=>q>Math.PI?q-2*Math.PI:q<=-Math.PI?q+2*Math.PI:q;
+const grain=S=>{const q=cl(((S.h[0]+S.h[1])/2-1)/2,0,1);return .55+.45*q*q*(3-2*q)};
 export class Ride{static at='pipeline';static size='big';static wind='light';static ride='step';static len='mix';static hold=.30;static ramp=.09;static wait=3.2;static slack=.46;static work=.65;
  // what the shape does: length and flat rocker glide, liters float, a wide tail slides at speed
  gear(){const B=BOARDS[Ride.ride]||BOARDS.step,sh=shape(Ride.ride in BOARDS?Ride.ride:'step'),fl=B.vol/32.2,len=B.L/78,rk=(B.rk[0]+B.rk[1])/7.7;this.gearB={B,fl,len,deck:sh,
   glide:s=>1+(Math.pow(len,.35)*Math.pow(fl,.22)/Math.pow(rk,.30)-1)*(1-.65*ss(.35,1.0,s)),turn:v=>B.turn*(1-B.loose*ss(8.5,14.5,v)),
   paddle:Math.pow(len,.45)*Math.pow(fl,.18),early:.30*(len-1)+.06*(fl-1),late:B.L>100?.70:B.fins==='keel'?.86:.92-.10*(1-len)}}
  constructor(){this.pos=V();this.fw=V(1,0,0);this.up=V(0,1,0);this.sd=V(0,0,1);this.ev=[];this.q=new T.Quaternion();this.p1=V();this.p2=V();this.reset(1)}
- reset(seed=1,paddle=false,zc=0,x=-200){const S=this.swell=makeSwell({at:Ride.at,size:Ride.size,wind:Ride.wind,len:Ride.len,storm:Ride.storm||0,rain:Ride.rain||0,flip:Ride.flip,seed});this.k=S.k;W.wall=S.wall;W.c=S.c;W.Vp=S.Vp;W.xm=x-4e3;W.xs=1.2*S.k;this.zb=END-S.c*S.run;zc=zc||this.zb-(paddle?S.c*S.roll:0);const pl=this.place_=placeOf(Ride.at,Ride.size);this.ebb=0;if(!pl.pool)x-=Math.max(0,S.run-29)*4*S.k;this.zc0=zc;let s=S.seed*7919+13;this.rnd=()=>(s=(s*16807)%2147483647)/2147483647;W.zc=zc;W.xp=x;W.H=S.h[0];W.pv=8*S.k;W.t=this.t||0;this.time=0;this.flow=1;this.grace=1;this.x=x+3.2*S.k*S.k;this.f=.93;this.v=6.2*S.k;this.psi=-1.15;this.psiV=0;this.roll=0;this.state='ride';this.air=null;this.score=0;this.pts=0;this.tube=0;this.tubeBest=0;this.tubeTotal=0;this.top=0;this.airBest=0;this.turns=0;this.power=0;this.pump=0;this.pumpT=0;this.gr=1;this.wipe=null;this.end=0;this.inTube=0;this.brk=0;this.low_=0;this.turnA=0;this.turnDir=0;this.snapT=0;this.shake=0;this.moves=[];this.lastPsi=this.psi;this.danger=0;this.why='';this.deep=0;this.pop=0;this.mid=0;this.green=0;this.set=0;this.latch=0;this.free_=0;this.early=0;this.wants=0;this.sw=0;this.away=0;this.cT=0;this.hard=0;this.arms=1;this.combo=0;this.comboT=0;this.last='';this.tick=0;this.mile=0;this.best=0;this.drop=0;this.load=0;this.load0=0;this.crouch=0;this.spring=0;this.sprT=0;this.grabT=0;this.lift=0;
+ reset(seed=1,paddle=false,zc=0,x=-200){const S=this.swell=makeSwell({at:Ride.at,size:Ride.size,wind:Ride.wind,len:Ride.len,storm:Ride.storm||0,rain:Ride.rain||0,flip:Ride.flip,seed});this.k=S.k;W.wall=S.wall;W.c=S.c;W.Vp=S.Vp;W.sg=grain(S);W.xm=x-4e3;W.xs=1.2*S.k;this.zb=END-S.c*S.run;zc=zc||this.zb-(paddle?S.c*S.roll:0);const pl=this.place_=placeOf(Ride.at,Ride.size);this.ebb=0;if(!pl.pool)x-=Math.max(0,S.run-29)*4*S.k;this.zc0=zc;let s=S.seed*7919+13;this.rnd=()=>(s=(s*16807)%2147483647)/2147483647;W.zc=zc;W.xp=x;W.H=S.h[0];W.pv=8*S.k;W.t=this.t||0;this.time=0;this.flow=1;this.grace=1;this.x=x+3.2*S.k*S.k;this.f=.93;this.v=6.2*S.k;this.psi=-1.15;this.psiV=0;this.roll=0;this.state='ride';this.air=null;this.score=0;this.pts=0;this.tube=0;this.tubeBest=0;this.tubeTotal=0;this.top=0;this.airBest=0;this.turns=0;this.power=0;this.pump=0;this.pumpT=0;this.gr=1;this.wipe=null;this.end=0;this.inTube=0;this.brk=0;this.low_=0;this.turnA=0;this.turnDir=0;this.snapT=0;this.shake=0;this.moves=[];this.lastPsi=this.psi;this.danger=0;this.why='';this.deep=0;this.pop=0;this.mid=0;this.green=0;this.set=0;this.latch=0;this.free_=0;this.early=0;this.wants=0;this.sw=0;this.away=0;this.cT=0;this.hard=0;this.arms=1;this.combo=0;this.comboT=0;this.last='';this.tick=0;this.mile=0;this.best=0;this.drop=0;this.load=0;this.load0=0;this.crouch=0;this.spring=0;this.sprT=0;this.grabT=0;this.lift=0;
   // the reef makes sections: fast hollow ones that throw over, and open shoulders to turn on
   this.sec=[];let t=0,k=0;this.sec.push([2.2,6.6]);t=2.2;while(t<S.run+12){const [d0,d1,v0,v1]=pl.sec[k%2],d=(d0+this.rnd()*d1)*(S.far&&t<S.run*.55?1.25:1);this.sec.push([d,(v0+this.rnd()*v1)*S.pace]);t+=d;k++}this.peel=6.6;this.lift=0;this.stroke=0;this.phaseS=0;this.lastS=0;this.lifted=0;this.slow=0;this.takeoff='';this.age=0;
-  this.weak=paddle&&!reach(Ride.ride,S);if(paddle){this.state='paddle';W.zc=zc-7*S.c;this.gr=.82;W.H=S.h[0]*.82;this.f=-3.1;this.v=1.1;this.psi=-1.5;this.strokes=0;W.xp=this.x-16*S.k*S.k;W.xm=this.x}if(!this.keep){W.lx=W.ls=this.x;if(pl.pool)W.ls=-200;this.nl=(this.nl||0)+1;this.br=0;this.train=new Train(S,this.x,S.set.pos,this.zb)}this.gear();this.fw.set(paddle?0:.6,0,paddle?1:.6).normalize();this.up.set(0,1,0);this.place(0)}
+  this.hd_=undefined;this.weak=paddle&&!reach(Ride.ride,S);if(paddle){this.state='paddle';W.zc=zc-7*S.c;this.gr=.82;W.H=S.h[0]*.82;this.f=-3.1;this.v=1.1;this.psi=-1.5;this.strokes=0;W.xp=this.x-16*S.k*S.k;W.xm=this.x}if(!this.keep){W.lx=W.ls=this.x;if(pl.pool)W.ls=-200;this.nl=(this.nl||0)+1;this.br=0;this.train=new Train(S,this.x,S.set.pos,this.zb)}this.gear();this.fw.set(paddle?0:.6,0,paddle?1:.6).normalize();this.up.set(0,1,0);this.place(0)}
  say(n,d){this.ev.push([n,d])}
  peelAt(t){for(const[d,v]of this.sec){if(t<d)return v;t-=d}return 8}
  place(dt){const u=rowAt(this.x,this.f),L=rowAt.L*W.H;this.L=L;surf(this.x,u,this.pos);const e=.35;const a=surf(this.x,rowAt(this.x,this.f+e/L),this.p1).clone(),b=surf(this.x,rowAt(this.x,this.f-e/L),this.p2).clone();const ts=a.sub(b).normalize();const xa=surf(this.x+.5,rowAt(this.x+.5,this.f),this.p1).clone(),xb=surf(this.x-.5,rowAt(this.x-.5,this.f),this.p2).clone();const tx=xa.sub(xb).normalize();this.ts=ts;this.tx=tx;this.n=V().crossVectors(tx,ts).normalize();this.steep=cl(ts.y,0,1);this.u=u;this.a=phase(this.x)}
- get prone(){return this.state==='paddle'||this.state==='miss'||this.state==='out'&&!(this.o.ph==='over'&&this.o.t<1.05)}
+ get prone(){return this.state==='paddle'||this.state==='miss'||this.state==='out'&&this.o.ph!=='over'}
  // ---- between waves: over the back, down on the board, round toward the horizon, under or over what comes, and out to where the waves can be caught.
  // The place where they break stays where it is. Too far in, they break on you. Too far out, they only roll under you. In between you can have one, if you turn and paddle for it
  out(ph,seed){const p=this.state==='wipe'?this.wipe.p:this.pos,w=this.state==='wipe',miss=this.state==='miss',S=makeSwell({at:Ride.at,size:Ride.size,wind:Ride.wind,len:Ride.len,storm:Ride.storm||0,rain:Ride.rain||0,flip:Ride.flip,seed}),T_=this.train;
-  const o=this.o={ph,t:0,T:0,fail:0,dv:w?.9:0,dvV:0,breath:1,z:p.z,y:p.y,vy:0,carry:ph==='over'?W.c:miss?Math.max(0,this.v-1):W.c*.35,look:miss?-1.571:cl(this.psi,-.2,.5),pass:'top',moved:0,seed,S,near:9,face:1,idle:9,pad:9,adv:0,kind:0,yours:false,tri:0,H:W.H,sz0:this.sz||0,pool:this.place_.pool?1:0,pv:W.pv};
+  const A_=this.offV||0,o=this.o={ph:ph==='over'?ph:'go',t:0,T:0,fail:0,dv:w?.9:0,dvV:0,breath:1,z:p.z,y:p.y,vy:ph==='over'?A_:0,sk:0,carry:ph==='over'?Math.max(0,W.c+Math.min(0,Math.sin(this.psi))*this.v):miss?Math.max(0,this.v-1):W.c*.35,look:miss?-1.571:cl(this.psi,-.2,.5),pass:'top',moved:0,seed,S,near:9,face:1,idle:9,pad:9,adv:0,kind:0,yours:false,tri:0,H:W.H,sz0:this.sz||0,pool:this.place_.pool?1:0,pv:W.pv};
   // after a wave you missed the break is where it was. After a ride it is where the next swell breaks, and never less than a short paddle away
   o.zl=o.pool?END-S.c*S.run:miss&&this.br?this.br+(this.sz||0)-(this.brs||0):Math.min(END-S.c*S.run,o.z-45*S.k);this.br=o.zl;this.brs=this.sz||0;{const q=reach(Ride.ride,S);o.R=q||BACK;o.weak=!q}
-  T_.zl=o.zl;T_.own(W);T_.take(S,S.set.same?0:S.set.pos===0?-2:S.set.pos-1);W.c=S.c;W.Vp=S.Vp;W.xs=T_.xs;
+  T_.zl=o.zl;T_.own(W);T_.take(S,S.set.same?0:S.set.pos===0?-2:S.set.pos-1);W.c=S.c;W.Vp=S.Vp;W.sg=grain(S);W.xs=T_.xs;
   if(w){this.x=p.x;this.psi=.4;this.v=.6;this.fw.set(1,0,0);this.up.set(0,1,0)}
-  if(miss)this.v=1;this.state='out';this.wants=0;this.hard=0;this.arms=1;this.air=null;this.tube=0;this.inTube=0;this.danger=0;this.load=this.crouch=0;this.pump=0;this.back=this.fwd=0;this.lifted=0;this.time=0;this.zj=this.zj||0}
+  if(miss)this.v=1;this.state='out';o.hd=this.psi;this.wants=0;this.hard=0;this.arms=1;this.air=null;this.tube=0;this.inTube=0;this.danger=0;this.load=this.crouch=0;this.pump=0;this.back=this.fwd=0;this.lifted=0;this.time=0;this.zj=this.zj||0}
  // how far there is still to go to the place where the waves break, in wave sizes: under zero you are outside it
  get gap(){return(this.o.z-this.o.zl)/this.o.S.k}
  // the stand button turns you round only while there is time for it. With the wave right in front of you it is the duck dive, on any wave, also when it is lifting you already
@@ -35,8 +38,6 @@ export class Ride{static at='pipeline';static size='big';static wind='light';sta
  get zone(){const g=this.gap;return g>FRONT?'in':g<-this.o.R?'out':'spot'}
  // the current that runs out beside every break carries you along while you paddle. The water around you goes with you
  drift(d){const o=this.o;o.z+=d;W.zc+=d;W.mo-=d;this.sz=(this.sz||0)+d;for(const e of this.train.w.values())e.z+=d}
- // after a long ride nobody wants to paddle the whole way back: the picture fades, and you are a short paddle inside the break again. It never slides past you
- hop(){const o=this.o,S=o.S,k=S.k,T_=this.train;if(this.state!=='out'||o.ph!=='turn')return;this.put(58,50)}
  // the first time in the water: you sit where the waves break, looking out at the sea, and the first one is on its way. Nobody has put you in it
  sit(){this.out('turn',this.swell.seed);this.train.take(this.o.S,this.o.S.set.same?0:this.o.S.set.pos-1);this.o.inn=0;this.o.open=1;this.train.no=this.train.i;this.put(-4,74);this.o.n=1}
  put(at,off){const o=this.o,S=o.S,k=S.k,T_=this.train;this.drift(o.zl+at*k-o.z);T_.clear();T_.i++;const z=W.zc;W.zc=o.z-off*k;this.zj+=W.zc-z;T_.ride=0;this.x=Math.round(this.x);o.ph='go';o.t=0;o.cut=0;o.dv=0;o.carry=0;o.vy=0;o.adv=0;o.hd=this.psi=o.look=1.571;this.psiV=0;this.v=1;this.fw.set(0,0,-1);this.up.set(0,1,0);W.lx=this.x;W.ls=-200-Math.max(0,S.run-29)*4*k+3.2*k*k;this.nl++;
@@ -57,26 +58,27 @@ export class Ride{static at='pipeline';static size='big';static wind='light';sta
    this.v*=Math.exp(-dt*(o.pad<.9?.36:.75));if(this.v<.02)this.v=0;if(o.pad<.9)this.stroke=Math.max(this.stroke,.3)}
   const g=this.gap;
   if(o.ph==='go'){
-   // the stick steers the board, all the way round if you like. Pulled straight back it turns you round in one go. It never picks a side of the wave
+   // the stick steers the board, all the way round if you like. Pulled straight back it turns you round in one go. It never picks a side of the wave, and the board stays pointed where you left it
    if(o.pass!=='hit'){o.yt=Math.max(0,(o.yt||0)-dt);if(I.turn||(I.y||0)<-.7&&Math.abs(sx)<.45){I.turn=0;if(!o.yd){o.yd=1;o.yt=.4;o.hd=Math.sin(this.psi)>0?-1.571:1.571}}else{if((I.y||0)>-.3&&!o.yt)o.yd=0;
-     if(sx){o.hd=wrap(this.psi-sx*.62);o.idle=0;o.st=1}else{if(o.st){o.st=0;o.hd=this.psi}const c0=this.psi>0?1.571:-1.571,c=o.pool&&this.psi>0?c0+cl((this.x-W.lx)*.022,-.85,.85):c0;if(!o.yd&&Math.abs(o.hd-c0)<(o.pool?1:.5))o.hd+=(c-o.hd)*ex(.8,dt)}}}
+     if(sx){o.hd=wrap(this.psi-sx*.62);o.idle=0;o.st=1}else if(o.st){o.st=0;o.hd=this.psi}}}
    const sp=Math.sin(this.psi);o.face=sp>.25?1:sp<-.25?-1:o.face;
    // inside the break the current helps you out, and outside it the swell helps you in. In the spot itself you go exactly as far as you paddle. Far inside, paddling for the beach, the water running back out holds you where a wave can still take you
-   const way=sp>0?mix(1,o.pool?2.5:1.7,ss(0,14,g))*mix(1,0,ss(-95,-125,g)):o.z>-30?0:mix(mix(1,1.6,Math.max(ss(-o.R,-o.R-14,g),ss(20,40,g))),.05,o.pool?0:ss(48,68,g)),a=o.pass==='hit'||o.dv>.3?0:this.v*sp*(way-1);o.adv+=(a-o.adv)*ex(3,dt);if(o.pool)o.z+=(.7*ss(-o.R*.5,-o.R,g)-o.adv)*dt;else if(Math.abs(o.adv)>1e-4)this.drift(-o.adv*dt); /* the pool stands still: only you are carried */
-   if(g<-2&&!o.open&&o.inn){o.open=1;this.say('open')}if(g>12)o.inn=1;if(g<-o.R-3&&!o.farr){o.farr=1;this.say('far')}if(g>-o.R+8)o.farr=0}
+   const way=sp>0?mix(1,1.3,ss(0,14,g))*mix(1,0,ss(-95,-125,g)):o.z>-30?0:mix(mix(1,1.6,Math.max(ss(-o.R,-o.R-14,g),ss(20,40,g))),.05,o.pool?0:ss(48,68,g)),a=o.pass==='hit'||o.dv>.3?0:this.v*sp*(way-1);o.adv+=(a-o.adv)*ex(3,dt);if(o.pool)o.z-=o.adv*dt;else if(Math.abs(o.adv)>1e-4)this.drift(-o.adv*dt); /* the pool stands still: only you are carried */
+   if(g<-2&&!o.open&&o.inn){o.open=1;this.say('open')}if(g>12)o.inn=1;if(g>50&&!o.long&&o.T>.6){o.long=1;this.say('long')}if(g<-o.R-3&&!o.farr){o.farr=1;this.say('far')}if(g>-o.R+8)o.farr=0}
   this.phaseS+=dt*(.5+this.stroke*5.4*mix(.62,1,ss(0,.35,this.arms)));
   // the dive: hold to push the board under. You have about two and a half seconds of it
-  const can=o.ph==='go'&&o.pass!=='hit'&&(Math.sin(this.psi)>.5||o.pass==='under'),want=can&&I.dive&&o.breath>0&&!o.gasp||o.pass==='under'&&rel>-4.2-.5*W.H?1:o.pass==='hit'&&o.pt<.9?.55:0;if(can&&I.dive&&o.dv<.05&&!o.down){o.down=1;this.say('down')}if(I.dive&&!can&&o.ph==='go'&&!o.pass&&!o.down){o.down=1;this.say('noface')}if(!I.dive)o.down=o.gasp=0;
+  const can=o.ph==='go'&&o.pass!=='hit'&&(Math.sin(this.psi)>.3||o.pass==='under'),want=can&&I.dive&&o.breath>0&&!o.gasp||o.pass==='under'&&rel>-4.2-.5*W.H?1:o.pass==='hit'&&o.pt<.9?.55:0;if(can&&I.dive&&o.dv<.05&&!o.down){o.down=1;this.say('down')}if(I.dive&&!can&&o.ph==='go'&&!o.pass&&!o.down){o.down=1;this.say('noface')}if(!I.dive)o.down=o.gasp=0;
   o.breath=cl(o.breath+(want&&o.dv>.3?-dt/4:dt/1.2));if(o.breath<=0)o.gasp=1;const v0=o.dv;o.dv+=(want-o.dv)*ex(want?6.5:4.2,dt);o.dvV=(o.dv-v0)/dt;
   const nz=o.z-T_.z(T_.i+1,W.zc),kk=S.k; // how far off the next one still is
   if(o.ph==='over'){ // still standing: the speed carries over the top and down the back
-   o.carry*=Math.exp(-dt*2.0);turnTo(o.t<.7?1.0:.5,1.6);this.v+=(2.0-this.v)*ex(.9,dt);if(o.t>1.6&&(rel<-1.6*W.H||o.t>2.6)){o.ph='turn';o.t=0}}
-  else if(o.ph==='turn'){o.carry*=Math.exp(-dt*1.6);this.v+=(.9-this.v)*ex(1.5,dt);turnTo(1.571,2.1);
-   if(!o.pool&&g>66&&o.T<2.4);else if(!o.pool&&g>66){if(!o.cut){o.cut=1;o.t=0;this.say('cut')}else if(o.t>.7){this.hop();return}}
-   else if(this.psi>1.25&&this.psi<1.9||o.t>1&&nz<24*kk||o.t>4){o.ph='go';o.hd=1.571;o.t=0}}
+   // you glide down the back on your feet, steering, and the board slows. A board only carries a standing surfer while it moves: as the speed goes it sinks, slowly, and then you are down on your belly and paddling.
+   // Want to go sooner? Paddle, and you drop down right away
+   o.carry*=Math.exp(-dt*2.0);if(Math.sin(this.psi)>-.3)turnTo(cl(this.psi-sx*.9,.65,2.49),1.6);else turnTo(this.psi,1);this.v+=(.55-this.v)*ex(.62,dt);
+   const F=floats(Ride.ride,Ride.who,'stand'),wet=o.y<=o.sy+.05,go=wet?ss(3.1,1.0,this.v/Math.sqrt(kk)):0;o.sk+=(-F.y*go-o.sk)*ex(1.5,dt);this.crouch=.30*ss(.9,.15,o.t)+.55*ss(.10,.40,o.sk);
+   const want_=I.stroke||I.pump>.4;I.stroke=0;if(wet&&(o.t>.7&&want_||o.sk>.32||o.t>1.6&&this.v<1.25*Math.sqrt(kk)||o.t>6)){o.ph='go';o.hd=this.psi;o.t=0;this.crouch=0;this.say('lie')}}
   else if(o.ph==='go'){o.carry*=Math.exp(-dt*1.6);turnTo(o.hd,3);const H=W.H;
    const a_=phase(this.x),hitAt=H*mix(.55,1.5,ss(.4,1.5,a_));o.near=(rel-hitAt)/(W.c+this.v*Math.sin(this.psi)); // seconds until it really gets here
-   const lead=rel/kk,beach=this.psi<-.5&&this.psi>-2.65,paddling=o.pad<.55;
+   const lead=rel/kk,beach=this.psi<-.8&&this.psi>-2.35,paddling=o.pad<.55;
    if(!o.pass){if(!(o.kind===3&&beach&&paddling&&lead<60)&&o.near>.9)this.judge_();
     if(o.kind===1){o.top_=o.top_?o.near<1||o.ov<.65:o.ov<.35;
      if(o.dv>.38&&rel<hitAt+.2*H){o.pass='under';this.say('under',o.dv)}
@@ -92,7 +94,7 @@ export class Ride{static at='pipeline';static size='big';static wind='light';sta
    if(o.pass&&rel<-1.5*H&&!o.moved){o.moved=1;this.say('shift',S)}
    // you decide. A wave is yours only when the board points at the beach and you paddle for it. Lie still, or stay turned to the sea, and it rolls under you
    o.yours=o.kind===3&&!o.pass&&lead<62&&lead>2;
-   if(o.yours&&beach&&paddling){o.tri=1;if(lead<BACK){this.lineup();return}}
+   if(o.yours&&beach&&paddling&&W.H>.3&&lead*kk<50*W.H){o.tri=1;if(lead<BACK){this.lineup();return}}
    // one that is already breaking can still be caught, on the part the lip has not reached
    else if(o.kind===1&&!o.weak&&!(o.pool&&g>30)&&!o.pass&&lead>5&&lead<30&&beach&&paddling&&this.x>W.xm+2*kk&&a_+1<2.6*rel/W.c){o.brk=1;this.lineup();return}
    // looking out, the next wave takes over while the last one runs in behind you. Looking back, the last one stays the fine one for as long as it can
@@ -100,24 +102,24 @@ export class Ride{static at='pipeline';static size='big';static wind='light';sta
   // where that puts the board
   o.look=wrap(o.look+wrap(this.psi-o.look)*ex(2.4,dt));
   const cp=Math.cos(this.psi),sp=Math.sin(this.psi);this.x+=this.wall_(cp*(this.v+(o.pool?Math.max(0,o.adv):0))*dt,dt,o.z);o.z+=(-sp*this.v+o.carry)*dt;const y=o.late>0&&!o.pass?Math.min(level(this.x,o.z),.35*W.H):level(this.x,o.z);
-  if(o.y>y+.03&&o.ph==='over'){o.vy-=9.81*dt;o.y=Math.max(y,o.y+o.vy*dt)}else{const y1=o.y+(y-o.y)*ex(o.pool?mix(5,22,ss(0,.8,o.T)):22,dt);o.vy=cl((y1-o.y)/dt,-4,5);o.y=y1}o.sy=y;
-  const e=.75,d0=level(this.x+cp*e,o.z-sp*e),d1=level(this.x-cp*e,o.z+sp*e);let pitch=Math.atan2(cl(d0-d1,-2,2),2*e)*(o.pass==='hit'||o.dv>.3?.2:1);pitch-=cl(o.dvV*.22,-.45,.45);
+  if(o.y>y+.03&&o.ph==='over'){o.vy-=9.81*dt;o.y=Math.max(y,o.y+o.vy*dt)}else{const y1=o.y+(y-o.y)*ex(o.pool?mix(5,22,ss(0,.8,o.T)):22,dt);o.vy=cl((y1-o.y)/dt,-4,5);o.y=y1}o.sy=y;if(o.ph!=='over')o.sk*=Math.exp(-dt*2.2);
+  const e=.75,d0=level(this.x+cp*e,o.z-sp*e),d1=level(this.x-cp*e,o.z+sp*e);let pitch=Math.atan2(cl(d0-d1,-2,2),2*e)*(o.pass==='hit'||o.dv>.3?.2:1);pitch-=cl(o.dvV*.22,-.45,.45);pitch+=o.sp_||0;
   if(o.pass==='hit'&&o.pt<1.2)pitch+=Math.sin(o.pt*9)*.5*(1.2-o.pt);const cr=Math.cos(pitch),k=ex(9,dt),F=V(cp*cr,Math.sin(pitch),-sp*cr),R_=o.pass==='hit'&&o.pt<1.4?Math.sin(o.pt*6)*.8*(1.4-o.pt):Math.sin(o.T*1.7)*.05;
   const sd=V().crossVectors(F,V(0,1,0)).normalize(),U=V().crossVectors(sd,F).normalize();U.multiplyScalar(Math.cos(R_)).addScaledVector(sd,Math.sin(R_));this.fw.lerp(F,k).normalize();this.up.lerp(U,k).normalize();
-  if(o.dv<.04||o.dy===undefined)o.dy=o.y;else o.dy=mix(o.dy,Math.min(o.dy,.15),ex(.9,dt));{const n=Math.max(1,Math.ceil(dt*120)),q=dt/n;if(o.pool)for(let i=0;i<n;i++){o.dw=(o.dw||0)+((o.dv-(o.dq||0))*256-(o.dw||0)*32)*q;o.dq=(o.dq||0)+o.dw*q}} /* the pool: sinking starts softly, also after a fall */const dq=o.pool?o.dq:(o.dvs=(o.dvs??0)+(o.dv-(o.dvs??0))*ex(20,dt)); /* the sea: a softer start and stop */this.pos.set(this.x,mix(o.y,Math.min(o.y,o.dy),ss(.05,.6,dq))-dq*1.25,o.z);this.a=phase(this.x);this.f=-1;this.roll=0;this.steep=0;this.far=o.ph==='go'&&g<-o.R}
+  if(o.dv<.04||o.dy===undefined)o.dy=o.y;else o.dy=mix(o.dy,Math.min(o.dy,.15),ex(.9,dt));{const n=Math.max(1,Math.ceil(dt*120)),q=dt/n;if(o.pool)for(let i=0;i<n;i++){o.dw=(o.dw||0)+((o.dv-(o.dq||0))*256-(o.dw||0)*32)*q;o.dq=(o.dq||0)+o.dw*q}} /* the pool: sinking starts softly, also after a fall */const dq=o.pool?o.dq:(o.dvs=(o.dvs??0)+(o.dv-(o.dvs??0))*ex(20,dt)); /* the sea: a softer start and stop */this.pos.set(this.x,mix(o.y,Math.min(o.y,o.dy),ss(.05,.6,dq))-dq*1.25+(o.sy_||0)-o.sk,o.z);this.a=phase(this.x);this.f=-1;this.roll=0;this.steep=0;this.far=o.ph==='go'&&g<-o.R}
  // go the other way: everything is turned over like a mirror image. A peak breaks both ways, so the wave does not change
  get free(){const o=this.o;return this.state==='paddle'?this.psi<-1:this.state==='out'&&o.ph==='go'&&(this.psi>1.2&&!(o.kind===1&&!o.pass&&o.near<1.4)||this.psi<-1.25)}
  mirror(){const x=this.x,d=W.xp-W.xm,w=q=>q>Math.PI/2+.8?q-2*Math.PI:q;if(Math.abs(x-W.xm)<200){W.xm=2*x-W.xm;W.xp=W.xm+d}W.lx=2*x-W.lx;for(const e of this.train.w.values())e.x=2*x-e.x;this.train.x0=W.lx;this.psi=this.psi<0?-Math.PI-this.psi:Math.PI-this.psi;this.psiV*=-1;this.fw.x*=-1;this.up.x*=-1;this.roll*=-1;if(this.state==='out'&&this.o.look>.6)this.o.look=Math.PI-this.o.look;this.lb=undefined;this.place_&&(this.state==='paddle'||this.state==='ride')&&this.place(0)}
  // round, and the wave that is coming is yours: hand over to the same paddling every ride starts with
  // the same spot on the sea, whatever the wave under it does
- stay(z){let a=-9,b=0;for(let i=0;i<26;i++){const m=(a+b)/2;surf(this.x,rowAt(this.x,m),this.p1).z>z?a=m:b=m}this.f=(a+b)/2}
+ stay(z){let a=-60,b=0;for(let i=0;i<30;i++){const m=(a+b)/2;surf(this.x,rowAt(this.x,m),this.p1).z>z?a=m:b=m}this.f=(a+b)/2}
  // a wave that is breaking already: the curl is held next to you, this many steps from breaking where you are
  edge(dt,to){const u=W.Vp*W.g,v=cl((to-phase(this.x))*2.2,-3.2,1.6)*u;W.xp+=v*dt;W.pv+=(Math.max(0,v)-W.pv)*ex(2,dt)}
- lineup(){const hard=this.hard,arms=this.arms,wants=this.wants,o=this.o,T_=this.train,zc=W.zc,x=this.x,psi=this.psi,fw=this.fw.clone(),up=this.up.clone(),v=this.v,ph=this.phaseS,zj=this.zj,xp=W.xp,xm=W.xm,H0=W.H,pv=W.pv,pos=T_.pos(T_.i);if(!o.moved)this.say('shift',o.S);this.keep=1;this.reset(o.seed,true,zc);this.keep=0;this.zb=Math.max(o.zl,o.z+o.S.c*(1+.6*Math.min(4,o.S.roll)));this.x=x;W.zc=zc;W.H=H0;W.xm=xm;W.xp=xp;W.pv=pv;this.stay(o.z);this.psi=Math.min(-.9,psi);this.v=Math.max(1.2,v);this.phaseS=ph;this.zj=zj;this.fromOut=1;this.late_=0;this.gr=Math.min(1,H0/this.tall(zc));this.wants=wants;this.hard=hard;this.arms=arms;if(!this.swell.set.same)this.swell.set={...this.swell.set,pos};if(o.brk){this.brk=1;this.zb=zc;W.xm=Math.min(x,xp)-40*this.k}this.place(0);this.fw.copy(fw);this.up.copy(up);this.say('yours',o.brk?1:0)}
+ lineup(){const hard=this.hard,arms=this.arms,wants=this.wants,o=this.o,T_=this.train,zc=W.zc,x=this.x,psi=this.psi,fw=this.fw.clone(),up=this.up.clone(),v=this.v,ph=this.phaseS,zj=this.zj,xp=W.xp,xm=W.xm,H0=W.H,pv=W.pv,pos=T_.pos(T_.i);if(!o.moved)this.say('shift',o.S);this.keep=1;this.reset(o.seed,true,zc);this.keep=0;this.zb=Math.max(o.zl,o.z+o.S.c*(1+.6*Math.min(4,o.S.roll)));this.x=x;W.zc=zc;W.H=H0;W.xm=xm;W.xp=xp;W.pv=pv;this.stay(o.z);this.hd_=this.psi=cl(psi,-2.35,-.8);this.v=Math.max(1.2,v);this.phaseS=ph;this.zj=zj;this.fromOut=1;this.late_=0;this.gr=Math.min(1,H0/this.tall(zc));this.wants=wants;this.hard=hard;this.arms=arms;if(!this.swell.set.same)this.swell.set={...this.swell.set,pos};if(o.brk){this.brk=1;this.zb=zc;W.xm=Math.min(x,xp)-40*this.k}this.place(0);this.fw.copy(fw);this.up.copy(up);this.say('yours',o.brk?1:0)}
  // how tall it stands here: small far out, tallest where it breaks, low again near the sand
  tall(z){const hh=this.swell.h,q=(z-this.zb)/(END-this.zb);return mix(hh[0],hh[1],ss(this.zb-24*this.k,this.zb+66*this.k,z))*mix(1,.42,ss(-74,-26,z))*(this.swell.far?1-.17*ss(.40,.56,q)*(1-ss(.62,.78,q)):1)*(this.ebb?mix(1,.42,ss(this.ebb,this.ebb+4,this.time)):1)}
  step(dt,I){this.time+=dt;this.t=(this.t||0)+dt;W.t=this.t;if(this.state==='out'){this.sea(dt,I);this.shake*=Math.exp(-dt*5);return}
-  const far=W.zc;W.zc+=W.c*dt*(this.state==='done'?this.place_.pool?mix(1,.55,ss(0,.9,this.end)):.55:1);this.train.step(dt,W.zc,W.H,this.x,0);
+  const far=W.zc,z_=this.pos.z,b_=bend(this.x);this.z_=z_;this.b_=b_;W.zc+=W.c*dt*(this.state==='done'?this.place_.pool?mix(1,.55,ss(0,.9,this.end)):.55:1);this.train.step(dt,W.zc,W.H,this.x,0);
   W.H=this.tall(far);
   if(this.gr<1){const gr=this.gr,H=W.H;if(this.state==='paddle'&&this.f<-.35){W.H=H*gr;const z=surf(this.x,rowAt(this.x,this.f),this.p1).z;this.gr=Math.min(1,gr+dt*(this.low_?.012:.09));W.H=H*this.gr;this.stay(z)}else{this.gr=this.green>0?Math.max(gr,mix(this.gr0,1,Math.pow(1-this.green/this.green0,1.4))):Math.min(1,gr+dt*(this.low_?.012:.4));W.H=H*this.gr}} // it rises out of the deep as it comes, it never jumps
   this.peel+=(this.peelAt(this.time)-this.peel)*ex(1.4,dt);let pv=this.peel*this.k;
@@ -151,7 +153,8 @@ export class Ride{static at='pipeline';static size='big';static wind='light';sta
   const er=this.gearB.early,down=(this.weak?.22:1)*9.81*this.steep*(.50+.5*er)*ss(-.05-er,.3-er,this.f);this.v+=(down-.42*this.v*ss(.5,0,this.steep)-.10*this.v)*dt;this.v=cl(this.v,.4,Math.max(5.2,9.5*this.k));this.v=Math.min(this.v,W.c*mix(.80,mix(.915,1.1,ss(.7,1,this.k)),ss(.05,.6,this.f)));
   // lie there too long and it goes on without you: nobody is carried along on their stomach all the way in
   if(this.f>.1&&!this.wants)this.late_=(this.late_||0)+dt;const w_=this.easy?4:2.8;if(this.late_>w_)this.v=Math.min(this.v,W.c*(1-.22*ss(w_,w_+1,this.late_)));
-  this.f+=(W.c-this.v)*dt/this.L;this.psi+=(-Math.PI/2-cl(I.x||0,-1,1)*.5+.04*Math.sin(this.age*3)-this.psi)*ex(3.4,dt);{const nx=this.x+Math.cos(this.psi)*this.v*.8*dt;if(this.brk)this.x=nx;else{this.x=nx;const d=nx-W.xm,l=cl(d,-3.5*this.k,3.5*this.k),m0=(d-l)*(this.fromOut?ex(3,dt):1),m=this.place_.pool&&this.fromOut?cl(m0,-8*dt,8*dt):m0;/* in the pool the peak comes over to you gently */if(this.fromOut){W.xm+=m;W.xp+=m}else this.x-=m}}this.psiV=0;this.lift=this.f;this.place(0);this.lean(dt);
+  // out in front of it you are where you are on the sea: the wave may stand up, bend or lean over, only paddling moves you
+  if(this.state==='paddle'&&this.f<-.35)this.stay(this.z_+this.v*dt);else this.f+=((W.c-this.v)*dt+bend(this.x)-this.b_)/this.L;{const s_=cl(I.x||0,-1,1);if(this.hd_===undefined)this.hd_=this.psi;if(Math.abs(s_)>.15)this.hd_=cl(this.hd_-s_*1.1*dt,-2.35,-.8)}/* you point the board, and it stays there */this.psi+=(this.hd_+.04*Math.sin(this.age*3)-this.psi)*ex(3.4,dt);{const nx=this.x+Math.cos(this.psi)*this.v*.8*dt;if(this.brk)this.x=nx;else{this.x=nx;const d=nx-W.xm,l=cl(d,-3.5*this.k,3.5*this.k),m0=(d-l)*(this.fromOut?ex(3,dt):1),m=this.place_.pool&&this.fromOut?cl(m0,-8*dt,8*dt):m0;/* in the pool the peak comes over to you gently */if(this.fromOut){W.xm+=m;W.xp+=m}else this.x-=m}}this.psiV=0;this.lift=this.f;this.place(0);this.lean(dt);
   if(this.state==='miss'){this.end+=dt;return}
   if(this.steep>.12&&this.f>0&&!this.lifted){this.lifted=1;this.say('lifted')}
   if(I.jump){I.jump=0;if(!this.wants)this.say('ready');this.wants=1}if(this.wants&&this.f>=.12&&!this.weak){this.stand();return}
@@ -177,26 +180,31 @@ export class Ride{static at='pipeline';static size='big';static wind='light';sta
  rolling(dt,I){this.place(dt);const k=this.k,s=Math.abs(I.x||0)>.12?I.x:0,y=I.y||0;this.pop=Math.max(0,this.pop-dt);I.jump=0;this.rollT=(this.rollT||0)+dt;
   this.crouch=(this.crouch||0)+((I.crouch?1:0)-(this.crouch||0))*ex(9,dt);
   this.v+=(mix(6.4,8.0,cl(.5-y*.5+Math.abs(s)*.25))*k-this.v)*ex(1.3,dt);this.kickT=(this.kickT??9)+dt;if(I.tap){I.tap=0;if(this.kickT>.25){this.v+=.7*k;this.kickT=0;this.say('pump',.6)}}this.pump+=(Math.sin(Math.min(1,this.kickT/.42)*3.14)*(this.kickT<.42?1:0)-this.pump)*ex(12,dt);this.top=Math.max(this.top,this.v);
-  const p0=this.psi,goal=y>.45?1.02:cl(.40+.12*Math.abs(s)-Math.max(0,-y)*.24,.12,.6);this.psiV+=(cl((-Math.PI/2-s*.98-this.psi)*4.6,-2.5,2.5)*(this.pop>.2?.3:1)-this.psiV)*ex(11,dt);this.psi=cl(this.psi+this.psiV*dt,-2.75,-.39);
-  this.f+=(goal-this.f)*ex(this.pop>0?.9:y>.45?1.1:1.5,dt);const dx=Math.cos(this.psi)*this.v*dt;this.x+=dx;W.xm=this.x;{const d=this.swellOff()-this.sO;this.sO+=(W.wall?d:Math.min(0,d))*ex(1.6,dt)}W.xp=W.xm-(4.6+this.sO)*k*k;this.side_+=(s-this.side_)*ex(3,dt);
+  const goal=y>.45?1.02:cl(.40+.12*Math.abs(s)-Math.max(0,-y)*.24,.12,.6),off=wrapPi(this.psi+Math.PI/2),aim=I.aim,hs=Math.sign(s);I.aim=0;
+  // here too a full push to the side brings the board all the way round
+  const hc=!aim&&this.pop<=.2?ss(.60,.90,Math.abs(s))*(1-ss(.50,.80,Math.abs(y))):0;this.hcT=hc>.4&&hs===this.hcS?(this.hcT||0)+dt:0;this.hcS=hs;const far=aim?0:ss(1.05,1.45,Math.abs(off)),hw=Math.max(hc*(this.green>1?1:0)*ss(.45,.75,this.hcT),far);this.hc=hc; /* held just before it breaks, it only picks your side */
+  this.psiV+=(mix(cl((-s*.98-off)*4.6,-2.5,2.5)*(this.pop>.2?.3:1),-s*mix(3.4,mix(1.9,3.5,ss(.15,.90,this.hcT)),ss(.8,1.15,Math.abs(off))),hw)-this.psiV)*ex(11,dt);
+  if(far>0&&this.f>.84&&Math.sin(this.psi)>-.1)this.psiV+=(Math.abs(this.psiV)>.3?Math.sign(this.psiV):Math.cos(this.psi)<0?1:-1)*ss(.84,1.0,this.f)*60*dt;this.psiV=cl(this.psiV,-7,7);this.psi=wrapPi(this.psi+this.psiV*dt);
+  this.f+=mix((goal-this.f)*ex(this.pop>0?.9:y>.45?1.1:1.5,dt),this.v*Math.sin(this.psi)/this.L*dt+.25*ss(.2,-.2,this.f)*dt/k,far);if(far>0)this.f=cl(this.f,-.5,1);
+  this.turnA=hc>.4?(this.turnA||0)+Math.abs(this.psiV)*dt:0;if(this.turnA>6.1){this.turns++;this.move('Carving 360',4.6);this.turnA=0}const dx=Math.cos(this.psi)*this.v*dt;this.x+=dx;W.xm=this.x;{const d=this.swellOff()-this.sO;this.sO+=(W.wall?d:Math.min(0,d))*ex(1.6,dt)}W.xp=W.xm-(4.6+this.sO)*k*k;this.side_+=(s-this.side_)*ex(3,dt);
   if(Math.abs(s)>.5&&this.rollT>1.8)this.zb-=W.c*dt*.6; // your mind is made up: it does not keep you waiting
-  this.pts+=dt*.10;this.lean(dt);this.over=y>.6&&this.f>.86&&this.rollT>1.6?(this.over||0)+dt:0;if(this.over>.7){this.finish('out');return}
-  this.green=Math.max(0,(this.zb-W.zc)/W.c);if(this.green<=0){this.a0=Math.min(-.5,phase(this.x));this.midT=0;this.midH=0;this.say('breaks')}}
+  this.pts+=dt*.10;this.lean(dt);this.over=y>.6&&this.f>.86&&this.rollT>1.6?(this.over||0)+dt:0;if(this.over>.45){this.offV=0;this.finish('out');return}
+  this.green=Math.max(0,(this.zb-W.zc)/W.c);if(this.green<=0&&Math.abs(off)>1.3&&(this.lateB=(this.lateB||0)+dt)<2.2){this.green=1e-3;this.zb=W.zc+1e-3*W.c} /* half way round: it lets you finish the turn */if(this.green<=0){this.lateB=0;this.turnA=0;this.a0=Math.min(-.5,phase(this.x));this.midT=0;this.midH=0;this.say('breaks')}}
  // ---- straight down the middle of the peak. The wave has no left or right yet: that is yours to choose, for about two seconds, even with the lip already throwing
  // ---- changing your mind: the stick held away from the wave takes you right round and across the peak, onto the other side of it
- other(I){this.endTurn();if(this.x-W.xm>12*this.k){const a0=phase(this.x);W.xm=this.x-12*this.k;W.xp+=(a0-phase(this.x))*W.Vp*W.g} // the peak moves up close behind you first, with the water under the board left as it is
-  this.brk=0;this.tube=0;this.mid=1;this.green=0;this.midT=0;this.sw=1e-3;this.away=0;this.side_=0;this.a0=-.5;this.load=0;this.say('other')}
- cross(dt,I){this.place(dt);const k=this.k,s=Math.abs(I.x||0)>.12?I.x:0;this.sw+=dt;I.jump=0;this.crouch=(this.crouch||0)+(.35-(this.crouch||0))*ex(6,dt);this.v+=(7.6*k-this.v)*ex(1.2,dt);
-  this.back_=s<-.6?(this.back_||0)+dt:0;const dir=this.back_>.22?-1:1; // let go and you still get there. Push back the other way and you stay on the side you had
-  this.psiV+=(cl((-Math.PI/2-dir*1.02-this.psi)*4.2,-3.4,3.4)-this.psiV)*ex(9,dt);this.psi=cl(this.psi+this.psiV*dt,-2.8,1.2);this.f+=(.40-this.f)*ex(1.8,dt);this.x+=Math.cos(this.psi)*this.v*dt;
+ other(I){const A_=this.turnA;if(this.x-W.xm>12*this.k){const a0=phase(this.x);W.xm=this.x-12*this.k;W.xp+=(a0-phase(this.x))*W.Vp*W.g} // the peak moves up close behind you first, with the water under the board left as it is
+  this.brk=0;this.tube=0;this.mid=1;this.green=0;this.midT=0;this.sw=1e-3;this.turnA=A_;this.away=0;this.side_=0;this.a0=-.5;this.load=0;this.say('other')}
+ cross(dt,I){this.place(dt);const k=this.k,s=Math.abs(I.x||0)>.12?I.x:0;this.sw+=dt;I.jump=0;I.aim=0;this.crouch=(this.crouch||0)+(.35-(this.crouch||0))*ex(6,dt);this.v+=(7.6*k-this.v)*ex(1.2,dt);
+  // over the peak the board goes on turning only while you hold the stick, and it goes on pointing where you leave it
+  const hs=Math.sign(s);this.hcT=Math.abs(s)>.6&&hs===this.hcS?(this.hcT||0)+dt:0;this.hcS=hs;this.psiV+=(-s*mix(1.9,3.6,ss(0,.6,this.hcT))-this.psiV)*ex(11,dt);this.psi=wrapPi(this.psi+this.psiV*dt);this.turnA=(this.turnA||0)+Math.abs(this.psiV)*dt;this.f+=(.40-this.f)*ex(1.8,dt);this.x+=Math.cos(this.psi)*this.v*dt;
   const g=W.Vp*W.g,d0=W.xp-W.xm,to=-.6*g,e=ex(3.6,dt);W.xm+=(this.x-W.xm)*ex(4.2,dt);W.xp=W.xm+d0+(to-d0)*e;this.danger=0;this.lean(dt);
-  if(dir<0&&this.sw>.3||this.sw>.75&&this.psi<-2.1&&W.xp-W.xm<.0){W.xm=this.x;if(W.xp-W.xm>-.35*g)W.xp=W.xm-.35*g;this.sw=0;this.back_=0;this.commit(dir,I);if(dir>0)this.move('Switch',.55)}
+  if(this.sw>.75&&W.xp-W.xm<.0){W.xm=this.x;if(W.xp-W.xm>-.35*g)W.xp=W.xm-.35*g;const dir=Math.cos(this.psi)<0?1:-1,A=this.turnA,v=this.psiV,T=this.hcT;this.sw=0;this.commit(dir,I);this.latch=this.set=0;this.psiV=dir>0?-v:v;this.hcT=T;this.hcS=dir>0?hs:-hs;this.turnA=A;this.turnDir=Math.sign(this.psiV)||1;if(dir>0)this.move('Switch',.55)}
   if(W.zc>END)this.finish('beach')}
  middle(dt,I){if(this.sw){this.cross(dt,I);return}if(this.green>0){this.rolling(dt,I);return}this.place(dt);const k=this.k,s=this.brk?-1:Math.abs(I.x||0)>.12?I.x:0;this.midT+=dt;this.pop=Math.max(0,this.pop-dt);I.jump=0;
   this.crouch=(this.crouch||0)+((I.crouch?1:0)-(this.crouch||0))*ex(9,dt);this.v+=(mix(6.2,8.2,ss(0,1.6,this.midT))*k-this.v)*ex(1.6,dt);this.top=Math.max(this.top,this.v);
-  const p0=this.psi,goal=mix(.40,.13,ss(.2,this.midL,this.midT));this.psi+=(-Math.PI/2-s*.62-this.psi)*ex(this.pop>.2?1.5:5.5,dt);this.psiV=(this.psi-p0)/Math.max(dt,1e-4);this.f+=(goal-this.f)*ex(this.pop>0?.7:1.5,dt);this.x+=Math.cos(this.psi)*this.v*.55*dt;
+  const p0=this.psi,goal=mix(.40,.13,ss(.2,this.midL,this.midT));this.psi=wrapPi(this.psi+wrapPi(-Math.PI/2-s*.62-this.psi)*ex(this.pop>.2?1.5:5.5,dt));this.psiV=wrapPi(this.psi-p0)/Math.max(dt,1e-4);this.f+=(goal-this.f)*ex(this.pop>0?.7:1.5,dt);this.x+=Math.cos(this.psi)*this.v*.55*dt;
   this.midH=Math.abs(s)>.3&&this.pop<.30?this.midH+dt:0;this.side_+=(s-this.side_)*ex(3,dt);if(this.midH>.09){this.commit(s,I);return}
-  this.danger=ss(.4,1,this.a);if(this.a>Math.min(1.05,W.land*.8)){if(this.easy||Math.abs(this.side_)>.12)this.commit(this.side_>0?1:-1,I);else{this.mid=0;this.crash('You went straight')}return}
+  this.danger=ss(.4,1,this.a);if(this.a>Math.min(1.05,W.land*.8)){if(Math.abs(this.side_)>.12)this.commit(this.side_>0?1:-1,I);else{this.mid=0;this.crash('You went straight')}return}
   this.lean(dt);if(W.zc>END)this.finish('beach')}
  // the choice is made. Going the other way is the same wave in a mirror, so everything is turned over at once
  commit(s,I){if(s>0){if(this.onflip)this.onflip();else{Ride.flip=!Ride.flip;this.swell.air.x*=-1;this.mirror()}I.x=-(I.x||0)}const O=this.place_.other;if(O&&Ride.flip!==!!this.place_.right){this.ebb=O.part*this.swell.run;this.sec=[[1.4,6.4]];for(let k=0;k<24;k++){const[a,b,c,d]=O.sec[k%2];this.sec.push([a+this.rnd()*b,(c+this.rnd()*d)*this.swell.pace])}}/* the shorter way along the reef: sections of its own, and it runs out into deep water */this.mid=0;this.latch=2.6;this.carve=0;this.pop=0;this.drop=0;this.set=.75;this.cT=0;this.away=0;this.free_=1.7;this.time=0;this.snapT=this.sprT=0;this.low=undefined;this.grace=1;this.flow=1;this.turnA=0;this.turnDir=1;this.danger=0;this.v=Math.max(this.v,7.4*this.k);this.say('side',Ride.flip?1:-1)}
@@ -204,7 +212,8 @@ export class Ride{static at='pipeline';static size='big';static wind='light';sta
  surf(dt,I){this.place(dt);this.cT+=dt;
   // changing your mind: push away from the wave right after choosing, before the first turn up it, and you go straight back over the peak. Once you are carving, an ordinary turn never does that:
   // it is a full cutback first, and only holding on for about two seconds takes you to the other side
-  {if(!this.latch&&((I.x||0)<-.25||Math.abs(I.y||0)>.4))this.carve=1;const early=this.cT<3.5&&!this.brk&&!this.carve,on=(I.x||0)>.6&&Math.abs(I.y||0)<.75&&this.pop<=0&&this.inTube<.35;this.away=on?this.away+dt:0;if((early&&this.a>-3.4?this.away>1.1:this.away>(this.a>-.95?1.9:2.3))&&W.zc<END-34*this.k){this.other(I);return}}
+  // after that you cross over only by riding there: turn right round, back to the peak, while it has not broken yet
+  {if(!this.latch&&((I.x||0)<-.25||Math.abs(I.y||0)>.4))this.carve=1;const early=this.cT<3.5&&!this.brk&&!this.carve,on=(I.x||0)>.6&&Math.abs(I.y||0)<.75&&this.pop<=0&&this.inTube<.35,bk=Math.cos(this.psi)<-.3;this.away=on?this.away+dt:0;if((early&&this.a>-3.4&&this.away>.8||this.x-W.xm<1.6*this.k&&this.a<.9)&&bk&&W.zc<END-34*this.k){this.other(I);return}}
   // the push that chose the side is not yet a turn up the wave: it counts again once you ease off, or after a moment
   if(this.latch){this.latch=Math.max(0,this.latch-dt);if(Math.abs(I.x||0)<.3||Math.sign(I.x)!==-1)this.latch=0;else I.x=0}
   const {a,L,k}=this,st=this.steep,S=this.swell,vn=this.v/k; // vn: speed as it would be on the reference wave, so every size rides the same way
@@ -212,29 +221,36 @@ export class Ride{static at='pipeline';static size='big';static wind='light';sta
   // crouch: hold to fold down low and load up, let go to spring. Low and tucked is also a little faster
   const hold=I.crouch?1:0;this.load=cl((this.load||0)+(hold?dt/.45:-dt/.18));this.crouch=(this.crouch||0)+(hold-(this.crouch||0))*ex(hold?9:13,dt);
   this.work=(this.work||0)+((Math.abs(I.x||0)>.3&&this.time<34?1:0)-(this.work||0))*ex(Math.abs(I.x||0)>.3?3:.7,dt); // someone who keeps turning gets a wave that waits for them
-  const snap=I.snap,sx=-(I.x||0),sy=I.y||0,c=sx*sy>=0?cl(sx+sy,-1,1):mix(sy,sx,ss(.12,.40,Math.abs(sx))),free=Math.abs(c)<.08,pump=I.pump>.2;let tgt;
+  const aim=I.aim;I.aim=0;const snap=I.snap,sx=-(I.x||0),sy=I.y||0,c=sx*sy>=0?cl(sx+sy,-1,1):mix(sy,sx,ss(.12,.40,Math.abs(sx))),free=Math.abs(c)<.08,pump=I.pump>.2;let tgt;
+  // the stick pushed right over to the side is a hard carve. There is no angle where it stops: the board keeps coming round for as long as you hold it,
+  // all the way about if you like, and tighter the longer you hold. Let go while it points back at the curl and it goes on pointing there
+  {const q=Math.abs(sx)>.6?Math.sign(sx):0;this.hcK=q&&q===this.hcQ?(this.hcK||0)+dt:0;this.hcQ=q} /* a key is always pushed all the way: a tap steers, a key held down carves hard */
+  const hc=this.hc=!aim&&this.pop<=0&&!(this.set>0)&&!this.latch?ss(.60,.90,Math.abs(sx))*(1-ss(.50,.80,Math.abs(sy)))*(I.keys?ss(.45,.65,this.hcK):1):0,u=mix(c,sx,hc),hs=Math.sign(sx);this.hcT=hc>.4&&hs===this.hcS?(this.hcT||0)+dt:0;this.hcS=hs;
+  const bk_=aim?0:ss(-.05,-.45,Math.cos(this.psi))*(this.pop<=0&&!(this.set>0)?1:0),hw=Math.max(hc,bk_);
   // speed made at the bottom and carried up with the stick held: the board is not going to stop at the lip, it is going to leave it
-  if(this.f<.36)this.low=this.time;const send=ss(.62,.9,c)*ss(8.6,10.6,vn)*(this.time-(this.low??-9)<1.7?1:0)*(a<.15?1:0);this.hot=send;this.pop=Math.max(0,this.pop-dt);if(this.f<.22)this.drop=0; // the first half second is the push to your feet, then the drop
+  if(this.f<.36)this.low=this.time;const up_=sy>.6&&Math.abs(sx)<.5&&hc<.2&&!hold&&!snap; /* the stick straight up: over the top is where you want to go. It only counts near the top: climbing the face with the stick up is not a decision to leave */this.upT=up_&&this.time>.8&&this.f>(this.lim_||1)-.16?(this.upT||0)+dt:0;
+  const send=(hc>.4&&this.psi>1.15||bk_>.2?0:1)*ss(.62,.9,c)*ss(8.6,10.6,vn)*(this.time-(this.low??-9)<1.7?1:0)*(a<.15?1:0);this.hot=send;this.pop=Math.max(0,this.pop-dt);if(this.f<.22)this.drop=0; // the first half second is the push to your feet, then the drop
   if(this.pop>0)tgt=-1.15;else if(snap)tgt=(c>.08?88:-150)*D2R;
   else if(free){const f0=a>.4?.30:.42;tgt=cl((f0-this.f)*(this.f<.1?2.2:1.3),-.34,this.f<.1?.7:.34)} // let go and the board finds its line across the face
-  else if(c>0)tgt=c*mix(58,64,ss(.3,.8,sx))*D2R*(1-.86*ss(mix(.72,.56,ss(.3,.8,sx)),.95,this.f)*(1-hold)*(1-send));   // the board levels out by itself near the top
+  else if(c>0)tgt=c*mix(58,64,ss(.3,.8,sx))*D2R*(1-.86*ss(mix(.72,.56,ss(.3,.8,sx)),.95,this.f)*(1-hold)*(1-send)*(1-ss(.12,.34,this.upT)));   // the board levels out by itself near the top
   else{const lo=mix(.17,-.05,ss(-.45,-.8,sx));tgt=mix(0,c*68*D2R,ss(lo,mix(.55,.28,ss(-.45,-.8,sx)),this.f));if(this.f<lo)tgt=cl((lo-this.f)*2.2,0,.45);
    // leaning sideways, away from the wave, and holding it: the board keeps coming round, an easy cutback without the carve button
-   this.lean_=sx<-.55&&a<-.35?Math.min(1,(this.lean_||0)+dt/1.0):0;if(this.lean_>.4)tgt=mix(tgt,mix(-80,-132,ss(-.35,-1.0,a))*D2R,ss(.4,1,this.lean_)*ss(.0,.18,this.f))} // straight down at the top, then along the bottom with the speed you made
+   this.lean_=!hc&&sx<-.55&&a<-.35?Math.min(1,(this.lean_||0)+dt/1.0):0;if(this.lean_>.4)tgt=mix(tgt,mix(-80,-132,ss(-.35,-1.0,a))*D2R,ss(.4,1,this.lean_)*ss(.0,.18,this.f))} // straight down at the top, then along the bottom with the speed you made
   // the board turns the way the stick is pushed, on every wave and in either stance, and it never swings back against the thumb.
   // At the bottom it holds its line out in front of the wave until you let go or turn up again
   if(this.pop<=0&&!snap&&sx<-.25&&tgt>this.psi){const lo=-mix(.72,1.05,ss(-.2,-1.6,a))*cl((-sx-.2)/.7);tgt=this.psi>lo?lo:this.psi}
   if(this.set>0){this.set-=dt;tgt=this.f<.2?.30:.08} // the first moment after the choice: swing off the bottom and set the line
   // a hand on the rail: the board tracks straighter and faster down the line, shrugs off the bumps, and turns less
   const rg=this.rg=this.pop<=0&&!snap?this.grabT*ss(-.55,.1,this.f):0;
-  this.want=tgt-this.psi;const rate=(this.set>0?5.2:snap?6.1:mix(3.6,4.5,Math.abs(sx)))*mix(.55,1.1,ss(3,10,vn))*(I.stall>.3?1.12:1)*(this.front===false?(c>0?.94:1.05):1)*mix(1,1/k,.35)*(snap||free?1:mix(.55,1.12,Math.abs(c)))*this.gearB.turn(this.v)*(1-.34*rg);
-  let d=tgt-this.psi;const want_v=cl(d*5.2,-rate,rate);this.psiV+=(want_v-this.psiV)*ex(snap?15:12.5,dt);
+  this.want=mix(tgt-this.psi,u*1.3,hw);const rate=(this.set>0?5.2:snap?6.1:mix(3.6,4.5,Math.abs(sx)))*mix(.55,1.1,ss(3,10,vn))*(I.stall>.3?1.12:1)*(this.front===false?(c>0?.94:1.05):1)*mix(1,1/k,.35)*(snap||free?1:mix(.55,1.12,Math.abs(c)))*this.gearB.turn(this.v)*(1-.34*rg);
+  let d=tgt-this.psi;const past=ss(.75,1.15,Math.abs(this.psi)),rr=snap?rate:mix(rate,mix(1.9,rate*.80,ss(.15,.90,this.hcT)),past),want_v=mix(cl(d*5.2,-rate,rate),u*rr,hw);this.psiV+=(want_v-this.psiV)*ex(snap?15:12.5,dt);
   // pumping: a quick push forward on the stick, or a tap on the pump button, unweights the board and sends it on. Keep a rhythm and it adds up
   this.kickT=(this.kickT??9)+dt;const push=sy>.55&&(this.sy0||0)<=.55||I.tap;this.sy0=sy;I.tap=0;if(push&&this.pop<=0&&this.kickT>.22){const q=this.kickT>.3&&this.kickT<1.05?1.3:.8,gn=q*1.05*Math.max(.45,ss(-.25,.2,this.f)*ss(-7,-2.4,a))*(1-.85*ss(12.5,17,vn));this.v+=gn*k;this.kickT=0;this.kick=1;this.flow=cl((this.flow??1)+.35);this.say('pump',q*(1-.6*ss(12.5,17,vn)))}this.kick=(this.kick||0)*Math.exp(-dt*4.2);
   // the crest turns you back down; inside the barrel the wall is past vertical
   const lim=a>.2?mix(.96,.62,ss(.2,1.2,a)):1.0;
-  if(this.f>lim-.16&&this.psi>-.2&&!(hold&&a<.3))this.psiV-=ss(lim-.16,lim+.02,this.f)*(7+vn*.55)*dt*7*(c>.2&&!snap?ss(.10,.75,this.psi):1)*(1-.9*send);this.psiV=Math.max(this.psiV,-7.2);
-  this.psi+=this.psiV*dt;this.psi=cl(this.psi,-2.7,2.7);
+  const top_=this.psi>(hc>.4&&sx>0?.75:1.45); // already coming round the other way: over the top it goes, and down again
+  if(this.f>lim-.16&&this.psi>-.2&&!(hold&&a<.3))this.psiV+=(top_?1:-1)*ss(lim-.16,lim+.02,this.f)*(7+vn*.55)*dt*7*(c>.2&&!snap?ss(.10,.75,this.psi):1)*(1-.9*send);this.psiV=cl(this.psiV,-7.2,top_?5.6:7.2);
+  this.psi+=this.psiV*dt;this.psi=wrapPi(this.psi);
   const turning=this.psiV;const sp=Math.sin(this.psi),cp=Math.cos(this.psi);
   // ---- forces along the board. Going down the steep part is the engine: that is where a surfer's speed comes from
   const g=9.81,grav=-g*st*sp*(sp<0?(this.drop?1.75:1.25):.50),trim=(.45+.55*ss(.05,.6,st))*ss(-.6,.20,this.f)*(.5+.5*Math.max(0,cp))*ss(-7,-2.2,a);
@@ -254,33 +270,36 @@ export class Ride{static at='pipeline';static size='big';static wind='light';sta
   this.v=Math.max(1.6*k,this.v+(drive+grav-drag)*dt);this.top=Math.max(this.top,this.v);
   this.x+=this.v*cp*dt;if(this.sv){this.x+=this.sv*dt;this.sv=this.sv<.2?0:this.sv*Math.exp(-dt*10)} /* out of a snap: the drift along the wave runs out, it does not stop dead */
   let df=this.v*sp/L;if(df<0)df*=1-.93*ss(-.02,-.32,this.f);if(a>.3&&this.f<.6)df+=.05*ss(.3,1.2,a)/k; // drawn up into the pit
-  df+=.42*ss(.12,-.25,this.f)*(this.psi>-.9?1:.3)/k; // out on the flat, the wave catches up with you
+  df+=.42*ss(.12,-.25,this.f)*(sp>-.78?1:.3)/k; // out on the flat, the wave catches up with you
   if(this.pop>0)df=df*.35+(.80-this.f)*2.2;else if(this.drop&&df<0)df*=.72;
-  this.f+=df*dt;this.f=Math.max(-1.1,this.f);
+  const f0_=this.f;this.f+=df*dt;this.f=Math.max(-1.1,this.f);
    // ---- hitting the lip: climb hard, and near the top turn it back down, with the stick or the turn button. The board goes all the way up, smacks the top, and whips round
-  if(this.f>.64&&this.psi>.32&&this.v*sp/k>2.3&&!hold&&(c<-.15||snap)&&a>-3.5&&a<.5&&this.pop<=0&&this.cT>1&&!(this.time-(this.snapT||-9)<.9)){this.smackUp(lim);return}
+  if(this.f>.64&&this.psi>.32&&this.v*sp/k>2.3&&!hold&&(c<-.15||snap&&!(hc>.4&&sx>0))&&this.psi<1.9&&a>-3.5&&a<.5&&this.pop<=0&&this.cT>1&&!(this.time-(this.snapT||-9)<.9)){this.smackUp(lim);return}
   // ---- the lip
   const climbing=this.v*sp,cn=climbing/k;
   if(I.jump){I.jump=0;const q=this.load0??this.load;
    if(this.f>.52&&cn>(this.f>.80?-.5:1.0)&&a<.55&&this.pop<=0){this.launch(Math.max(climbing,0),true,q);return}
    if(q>.25&&this.pop<=0&&this.time-(this.sprT||0)>.7){this.sprT=this.time;const g_=q*(this.psiV>.1||c>0?1:.55)*ss(1.05,.3,this.f);this.v+=1.35*g_*k;this.spring=1;this.say('spring',g_)}}
   if(hold)this.load0=this.load;else this.load0=0;this.spring=(this.spring||0)*Math.exp(-dt*5);
-  if(this.f>lim){if(a>.55&&(snap||hold)&&cn>2.6){this.crash('Hit by the lip');return} // only a hard turn or a jump under a falling lip is punished
+  if(this.f>lim){if(a>.55&&(snap||hold||hc>.4)&&cn>2.6){this.crash('Hit by the lip');return} // only a hard turn or a jump under a falling lip is punished
    if(cn>3.4&&a<.3&&hold||send>.5&&cn>4.6){this.launch(climbing,hold>0,this.load);return}
-   if(a<-3.6&&cn>1.5){this.finish('out');return}
-   this.f=lim;if(this.psi>0){this.psi*=Math.exp(-dt*4);if(cn>3){this.lipHit(climbing)}}}
+   if(a<-3.6&&cn>1.5&&c>.45&&hc<.4){this.offV=0;this.finish('out');return}
+   this.f=Math.max(lim,f0_-.5*dt);if(this.psi>0&&!(up_&&a<.05)){if(top_)this.psi=Math.PI-(Math.PI-this.psi)*Math.exp(-dt*4);else this.psi*=Math.exp(-dt*4);if(cn>3){this.lipHit(climbing)}}}
   // over the top: keep holding up at the crest of the open wave and you ride out the back
-  const last=W.zc>END-60*k;this.over=c>.45&&!hold&&!snap&&this.f>lim-.13&&a<(last?.1:-.30)&&this.time>1.6?(this.over||0)+dt*(sy>.45?1:.3):0;if(this.over>(last?.3:this.easy?1.2:.85)){this.finish('out');return}
+  const last=W.zc>END-60*k;this.lim_=lim;this.over=this.upT>(this.easy?.80:.70)&&!top_&&this.f>lim-.06&&a<.05&&this.psi>-.2?1:0;if(this.over){this.offV=cl(climbing*.12,0,1);this.turnA=0;this.finish('out');return}
   // ---- turns are judged on speed, how far round, and how high on the wave
   if(Math.sign(turning)!==this.turnDir&&Math.abs(turning)>.35){this.endTurn();this.turnDir=Math.sign(turning);this.turnA=0;this.turnV=0;this.turnF=0}
-  this.turnA+=Math.abs(turning)*dt;this.turnV=Math.max(this.turnV||0,vn);this.turnF=Math.max(this.turnF||0,this.f);if(snap)this.turnSnap=1;
+  this.turnA+=Math.abs(turning)*dt;this.turnV=Math.max(this.turnV||0,vn);this.turnF=Math.max(this.turnF||0,this.f);if(snap)this.turnSnap=1;if(this.turnA>6.1){this.turns++;this.move('Carving 360',(3.2+.35*vn)*mix(.8,1.15,ss(1,3,W.H)));this.turnA=0}
   // ---- the barrel
   const inside=S.fat<.5&&W.H>1.55&&a>.55&&a<W.land+1.5&&this.f>-.05&&this.f<.8;this.inTube+=((inside?1:0)-this.inTube)*ex(5,dt);
   if(inside){if(!this.tube){this.say('tubeIn');this.tubeRg=0}this.tubeRg+=rg*dt;this.tube+=dt;this.tubeTotal+=dt;this.comboT=Math.max(this.comboT,2.5);if(this.tube>this.tick+.35){this.tick=this.tube;this.say('tick',this.tube)}this.pts+=dt*(1.9+a*.9)*mix(.35,1,Math.max(this.flow,this.deep||0));this.tubeBest=Math.max(this.tubeBest,this.tube)}
   else if(this.tube&&a<.35){if(this.tube>.55){const h=this.tubeRg>this.tube*.45;this.move((this.tube>3?'Deep barrel':this.tube>1.5?'Barrel':'Cover-up')+(h?', rail in hand':''),this.tube*(h?.65:.55),this.tube.toFixed(1)+' s');this.say('spit',this.tube)}this.tube=0;this.tick=0}
   // ---- the whitewater behind
   this.danger=ss(W.land+.1,W.land+1.35,a);if(a>W.land+.7)this.v+=dt*1.3; // the foam ball gives a last shove
-  if(a>W.land+1.55+.12*rg){this.crash(this.tube>.8?'The barrel closed':'The whitewater caught you');return}
+  // you may turn back into it. Small whitewater lets you bounce off and come out again, big whitewater does not
+  this.bkT=sp>-2&&cp<-.2?1.6:Math.max(0,(this.bkT||0)-dt);if(a>W.land+1.1)this.foam_=(this.foam_||0)+dt*(vn<4.5?1.8:1);else this.foam_=Math.max(0,(this.foam_||0)-dt*2);
+  const thru=this.bkT>0&&a<W.land+4&&this.foam_<mix(1.7,.55,ss(1,3,W.H))*(this.easy?1.35:1)*(1+.3*rg);if(this.foam_>0&&this.bkT>0)this.shake=Math.max(this.shake,.18);
+  if(a>W.land+1.55+.12*rg&&!thru){this.crash(this.tube>.8?'The barrel closed':'The whitewater caught you');return}
   if(vn<2.6&&this.f>.35&&a>-1.2){this.slow=(this.slow||0)+dt;if(this.slow>.8){this.crash('Too slow');return}}else this.slow=0;
   this.grabT+=((I.grab>.3?1:0)-this.grabT)*ex(10,dt);
   this.lean(dt);this.mark(dt,1);
@@ -299,8 +318,8 @@ export class Ride{static at='pipeline';static size='big';static wind='light';sta
   this.smk={t:0,T1:cl((lim+.02-this.f)*this.L/Math.max(5*this.k,this.v*.95),.09,.34),f0:this.f,lim,psi0:this.psi,v0:this.v,q,hit:0,n:this.a>-.55?'Re-entry':vn>11.5?'Fins-free snap':'Off the lip'}}
  smack(dt){this.place(dt);this.cT+=dt;const S=this.smk,k=this.k,p0=this.psi;S.t+=dt;const T2=.46;let vx;
   if(S.t<S.T1){const u=S.t/S.T1;this.psi+=(1.30-this.psi)*ex(13,dt);this.f=mix(S.f0,S.lim+.01,u*(1.45-.45*u));vx=.62}
-  else{const w=cl((S.t-S.T1)/T2);if(!S.hit){S.hit=1;S.dn=cl(Math.max(S.v0*.92,7.2*k)/this.L*T2*.65/3,.1,.3); /* it comes down at the speed the ride goes on with */S.psi1=this.psi;this.say('smack',{q:S.q,n:S.n});this.shake=Math.max(this.shake,.45+.4*S.q)}
-   const e=w*w*(3-2*w);this.psi=mix(S.psi1,-1.62,e);this.f=S.lim+.01+.035*Math.sin(Math.min(1,w*1.5)*Math.PI)*ss(1,.5,w)-S.dn*Math.pow(Math.max(0,(w-.35)/.65),3);vx=mix(.55,.30,Math.sin(w*Math.PI));S.w=w}
+  else{const w=cl((S.t-S.T1)/T2);if(!S.hit){S.hit=1;S.dn=cl(Math.max(S.v0*.92,7.2*k)/this.L*T2*.65,.3,.58); /* it comes down at the speed the ride goes on with, and as far as it always did */S.psi1=this.psi;this.say('smack',{q:S.q,n:S.n});this.shake=Math.max(this.shake,.45+.4*S.q)}
+   const e=w*w*(3-2*w),u=Math.max(0,(w-.35)/.65);this.psi=mix(S.psi1,-1.62,e);this.f=S.lim+.01+.035*Math.sin(Math.min(1,w*1.5)*Math.PI)*ss(1,.5,w)-u*u*(.17*(3-2*u)-S.dn*(1-u));vx=mix(.55,.30,Math.sin(w*Math.PI));S.w=w}
   this.lipT=S.hit?Math.sin(Math.PI*Math.min(1,S.w*1.15)):0;this.pos.y+=.16*this.lipT*Math.min(1,k);
   this.psiV=(this.psi-p0)/Math.max(dt,1e-4);this.x+=S.v0*vx*dt;this.danger=0;this.crouch*=Math.exp(-dt*8);this.pump*=Math.exp(-dt*8);this.grabT*=Math.exp(-dt*9);this.rg=0;this.want=S.hit?-1:.4;this.inTube*=Math.exp(-dt*5);if(this.comboT>0)this.comboT-=dt;
   this.lean(dt);this.mark(dt,1);
@@ -311,8 +330,8 @@ export class Ride{static at='pipeline';static size='big';static wind='light';sta
  move(n,p,extra=''){let same=0;for(const m of this.moves)if(m[0]===n)same++;p*=Math.max(.30,Math.pow(this.place_.rep||.76,same));if(p>.2||n==='Bottom turn'){this.combo=this.comboT>0?n===this.last?this.combo:Math.min(8,this.combo+1):1;this.comboT=4.6;this.last=n}const mult=1+.15*Math.max(0,this.combo-1);p*=mult;this.moves.push([n,p]);this.best=Math.max(this.best||0,this.combo);this.pts+=p;if(Math.floor(this.pts/10)>this.mile){this.mile=Math.floor(this.pts/10);this.say('mile',this.mile)}this.say('move',{n,p,extra,combo:this.combo,mult})}
  get points(){return Math.round(this.pts*20)*5}
  // how high: mostly the speed you climbed with, and a crouch let go at the top adds the rest. Aimed so that the wave is there again when you come down
- launch(c,pop,q=.5){this.trail?.lift();this.load=0;this.over=0;const k=this.k,up=cl(c*.64+(pop?1.4+1.7*q:.7)*Math.min(1,k+.25),1.8,8.9*Math.sqrt(Math.min(1.15,k+.1)));this.endTurn();const vx=this.v*Math.max(.55,Math.cos(this.psi)),z0=this.pos.z-W.zc;let zt=z0,yt=this.pos.y*.8,T=1;for(let i=0;i<3;i++){T=(up+Math.sqrt(Math.max(0,up*up+20.6*(this.pos.y-yt))))/10.3;const x=this.x+(vx-W.pv*.8)*T;surf(x,rowAt(x,.74),this.p1);zt=this.p1.z-W.zc;yt=this.p1.y}this.air={T,c0:c,vx,vy:up,vz:(zt+.15-z0)/T,z:z0,y:this.pos.y+.05,spin:0,sv:0,t:0,base:this.pos.y,peak:0,grab:0,psi0:this.psi};this.say('launch',up)}
- fly(dt,I){const A=this.air;A.t+=dt;A.vy-=9.81*1.05*dt;A.y+=A.vy*dt;A.z+=A.vz*dt;if(!(I.grab>.3))A.vz+=I.x*.8*dt;if(Math.abs(I.x)<.3)A.free=1;this.x+=A.vx*dt;A.peak=Math.max(A.peak,A.y-A.base);
+ launch(c,pop,q=.5){this.trail?.lift();this.load=0;this.over=0;const k=this.k,up=cl(c*.64+(pop?1.4+1.7*q:.7)*Math.min(1,k+.25),1.8,8.9*Math.sqrt(Math.min(1.15,k+.1)));this.endTurn();const vx=this.v*Math.max(.55,Math.cos(this.psi)),z0=this.pos.z-W.zc;let zt=z0,yt=this.pos.y*.8,T=1;for(let i=0;i<3;i++){T=(up+Math.sqrt(Math.max(0,up*up+20.6*(this.pos.y-yt))))/10.3;const x=this.x+(vx-W.pv*.8)*T;surf(x,rowAt(x,.74),this.p1);zt=this.p1.z-W.zc;yt=this.p1.y}this.air={T,c0:c,vx,vy:up,vz:(zt+.15-z0)/T,up:0,z:z0,y:this.pos.y+.05,spin:0,sv:0,t:0,base:this.pos.y,peak:0,grab:0,psi0:this.psi};this.say('launch',up)}
+ fly(dt,I){const A=this.air;A.t+=dt;A.vy-=9.81*1.05*dt;A.y+=A.vy*dt;A.z+=A.vz*dt;if(!(I.grab>.3))A.vz+=I.x*.8*dt;if(Math.abs(I.x)<.3)A.free=1;this.x+=A.vx*dt;A.peak=Math.max(A.peak,A.y-A.base);A.up=(I.y||0)>.6&&Math.abs(I.x||0)<.5&&!(I.grab>.3)&&!I.aim?A.up:-1;if(A.up>=0&&(A.up+=dt)>.62)A.vz-=9*dt; /* still pushing straight up after the take off: you go over the back. Let go, and you come down on the wave */
   const w=(I.spin||(A.free&&I.grab<.3&&Math.abs(I.x)>.55?Math.sign(I.x):0))*7.6;A.sv+=(w-A.sv)*ex(w?9:5,dt);A.spin+=A.sv*dt;if(!w){const near=Math.round(A.spin/Math.PI/2)*Math.PI*2,e=near-A.spin;if(Math.abs(e)<1.5)A.spin+=e*ex(7,dt)}
   // which grab: where the stick points while the button is held. Straight ahead the nose, back the tail, to the sides the two rails, and nothing is an Indy
   if(I.grab>.3){A.grab+=dt;const gx=I.x||0,gy=I.y||0,g=Math.hypot(gx,gy)<.45?A.g&&A.gt[A.g]>.14?A.g:'indy':Math.abs(gy)>Math.abs(gx)?gy>0?'nose':'tail':gx<0?'stale':'slob';if(g!==A.g){A.g=g;this.say('grab',g)}A.gt=A.gt||{};A.gt[g]=(A.gt[g]||0)+dt}this.grabT+=((I.grab>.3?1:0)-this.grabT)*ex(12,dt);
@@ -321,7 +340,7 @@ export class Ride{static at='pipeline';static size='big';static wind='light';sta
   const n=V(0,1,-.12*(1-L0)).normalize(),s=V().crossVectors(f,n).normalize();n.crossVectors(s,f);const k=ex(14,dt);this.fw.lerp(f,k).normalize();if(this.fw.lengthSq()<.5)this.fw.copy(f);this.up.lerp(n,k).normalize();
   if(A.vy<0){ // find the water below
    let best=null;for(let q=1.02;q>-.9;q-=.03){surf(this.x,rowAt(this.x,q),this.p1);if(this.p1.z-W.zc>=A.z-.12){best=[q,this.p1.y];break}}
-   const back=A.z<-1.0&&!best;if(best&&A.y<=best[1]){this.land(best[0])}else if(!best){surf(this.x,.9,this.p1);if(A.y<W.H*.62||A.t>2.6)A.z<-.8?this.finish('out'):this.land(.98)}}}
+   const back=A.z<-1.0&&!best;if(best&&A.y<=best[1]){this.land(best[0])}else if(!best){surf(this.x,.9,this.p1);if(A.y<W.H*.62||A.t>2.6)A.z<-.8?(this.offV=A.vy,this.finish('out')):this.land(.98)}}}
  land(f){const A=this.air,r=A.spin/(2*Math.PI),off=Math.abs(A.spin-Math.round(r)*2*Math.PI);this.air=null;this.f=f;const tn=Math.round(Math.abs(r)*2)/2;this.shake=.6;this.say('land',A);
   if(off>1.15||this.a>W.land+.9){this.crash(off>1.15?'Landed sideways':'Landed in the foam');return}
   const ft=A.peak*3.281;this.airBest=Math.max(this.airBest,ft);this.psi=-.55;this.psiV=0;this.v=Math.max(6.4,A.vx*.96);
@@ -332,14 +351,14 @@ export class Ride{static at='pipeline';static size='big';static wind='light';sta
  finish(k){this.smk=null;this.lipT=0;this.endTurn();if(this.tube>.55){this.move('Barrel',this.tube*.55,this.tube.toFixed(1)+' s')}this.tube=0;this.air=null;this.state='done';this.how=k;this.end=0;this.say('done',k);this.fin=k!=='out'&&!this.place_.pool}
  // the pool ends at a wall: you run out of speed in front of it, you do not hit it
  wall_(dx,dt,z){if(!this.place_.pool||!(dt>0))return dx;const s=Math.sign(this.x-W.lx),room=half(z)-1.4-Math.abs(this.x-W.lx);return dx*s>0?s*Math.min(dx*s,Math.sqrt(24*Math.max(0,room))*dt):dx}
- cruise(dt){this.end+=dt;if(this.fin)this.f+=(cl(this.f,-.2,.7)-this.f)*ex(7,dt); /* down from the lip in a moment, not in one picture */this.rg=(this.rg||0)*Math.exp(-dt*5);W.H*=Math.exp(-dt*.12);this.place(dt);this.psiV=0;this.psi+=(-.10-this.psi)*ex(1.6,dt);this.v+=(7.4*this.k-this.v)*ex(.8,dt);const tx=W.xp+7*this.k*this.k;let ux=this.v+cl((tx-this.x)*.35,-2,3.5),df=(.22-this.f)*1.1;if(this.place_.pool&&this.vel_){const u=ss(0,.9,this.end);ux=mix(this.vel_[0],ux,u);df=mix(this.vel_[1],df,u)} /* the pool: the glide out starts with the speed and direction you had */this.x+=this.wall_(ux*dt,dt,this.pos.z);this.f+=this.place_.pool?df*dt:(.22-this.f)*ex(1.1,dt);this.inTube*=Math.exp(-dt*4);this.danger*=Math.exp(-dt*3);this.grabT*=Math.exp(-dt*6);this.pump*=Math.exp(-dt*4);this.fwd=this.back=0;this.lean(dt);this.mark(dt,.6)}
+ cruise(dt){this.end+=dt;if(this.fin)this.f+=(cl(this.f,-.2,.7)-this.f)*ex(7,dt); /* down from the lip in a moment, not in one picture */this.rg=(this.rg||0)*Math.exp(-dt*5);W.H*=Math.exp(-dt*.12);this.place(dt);this.psiV=0;this.psi+=(cl(this.psi,-.6,.5)-this.psi)*ex(1.6,dt);this.v+=(7.4*this.k-this.v)*ex(.8,dt);const tx=W.xp+7*this.k*this.k;let ux=this.v+cl((tx-this.x)*.35,-2,3.5),df=(.22-this.f)*1.1;if(this.place_.pool&&this.vel_){const u=ss(0,.9,this.end);ux=mix(this.vel_[0],ux,u);df=mix(this.vel_[1],df,u)} /* the pool: the glide out starts with the speed and direction you had */this.x+=this.wall_(ux*dt,dt,this.pos.z);this.f+=this.place_.pool?df*dt:(.22-this.f)*ex(1.1,dt);this.inTube*=Math.exp(-dt*4);this.danger*=Math.exp(-dt*3);this.grabT*=Math.exp(-dt*6);this.pump*=Math.exp(-dt*4);this.fwd=this.back=0;this.lean(dt);this.mark(dt,.6)}
  // the board's track in the water: faint on a slow glide, strongest dropping down the face at speed or with a rail buried in a turn
- mark(dt,k){const T0=this.trail;if(!T0)return;const xt=this.x-.78*Math.cos(this.psi),M=W.zc+W.mo-surf(xt,this.u,this.p1).s*W.H+.78*Math.sin(this.psi),sp=ss(4,11.5,this.v/this.k),cut=cl(Math.abs(this.roll||0)*1.4+(this.back||0)*.4),drop=cl(-1.3*Math.sin(this.psi));
+ mark(dt,k){const T0=this.trail;if(!T0)return;const xt=this.x-.78*Math.cos(this.psi),M=W.zc+W.mo+bend(xt)-surf(xt,this.u,this.p1).s*W.H+.78*Math.sin(this.psi),sp=ss(4,11.5,this.v/this.k),cut=cl(Math.abs(this.roll||0)*1.4+(this.back||0)*.4),drop=cl(-1.3*Math.sin(this.psi));
   const p=k*cl(.08+.44*sp+.55*cut*(.3+.7*sp)+.40*drop*sp);this.tp=(this.tp||0)+(p-(this.tp||0))*ex(9,dt);T0.put(xt,M,this.t,this.tp)}
  judge(){return Math.min(10,10*(1-Math.exp(-this.pts/((this.place_.par||17)*Math.pow(Math.max(.75,this.swell.run/29),.42)))))}
 }
 // a simple rider for the title screen, and for testing: reads the wave the way a person would
-export function auto(r,I,t){const a=r.a??0,f=r.f,slow=r.peel<7.6;I.jump=false;I.snap=false;I.pump=0;I.stall=0;I.grab=0;I.spin=0;I.y=0;I.stroke=0;if(r.state==='paddle'){I.x=0;I.stroke=r.age%.42<.02?1:0;I.jump=r.f>.55;return I}if(r.air){I.x=0;I.grab=r.air.t>.12&&r.air.vy>-3?1:0;return I}
+export function auto(r,I,t){I.aim=1;const a=r.a??0,f=r.f,slow=r.peel<7.6;I.jump=false;I.snap=false;I.pump=0;I.stall=0;I.grab=0;I.spin=0;I.y=0;I.stroke=0;if(r.state==='paddle'){I.x=0;I.stroke=r.age%.42<.02?1:0;I.jump=r.f>.55;return I}if(r.air){I.x=0;I.grab=r.air.t>.12&&r.air.vy>-3?1:0;return I}
  const go=f0=>{I.x=cl(-(f0-f)*2.6+r.psi*.55,-1,1)};if(r.mid){I.x=r.midT>.6?-1:0;return I}if(r.time<.8){I.x=.55;return I}if(r.time<1.35){I.x=-.75;return I}
  if(a>1.7){go(.38);I.pump=1}
  else if(a>-.55&&slow){go(.40);I.pump=1;r.dir=1}

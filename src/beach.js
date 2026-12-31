@@ -200,5 +200,5 @@ export function makeBeach(tx,day,env){
  const go=k=>{if(k==='devsand')k='devereux';/* two breaks, one stretch of land */if(on_===k)return;on_=k;for(const n in made)made[n].visible=n===k;if(made[k])return;
   grp=made[k]=new T.Group();top_.add(grp);sd=11;ground=gnd[k];wl=coast[k];HP=[];HN=[];HC=[];PP=[];PN=[];PC=[];SC[k]();
   for(const[p,n,c]of[[HP,HN,HC],[PP,PN,PC]]){if(!p.length)continue;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));grp.add(new T.Mesh(g,solid))}
-  {const f=farRing(k,U,HAZE);if(f)grp.add(f)}grp.traverse(o=>{o.frustumCulled=false})};
+  {const f=farRing(k,U,HAZE);if(f)grp.add(f)}grp.traverse(o=>{o.frustumCulled=!!o.userData.cull})};
  return{group:top_,U,go,tick:(t,lv)=>{const g=made[on_];g&&g.userData.tick&&g.userData.tick(t,lv)}}}

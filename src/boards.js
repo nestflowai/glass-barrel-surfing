@@ -12,6 +12,11 @@ export const FIT={small:'long',medium:'fish',roll:'long',big:'step',huge:'step'}
 // How far outside the break each one still gets into a wave, in wave sizes (32 is a good usual one). A long board floats high and slides in early, on the softest rollers too.
 // A short one sits low in the water: it needs a wave with a steep face, so a small or a rolling one goes by underneath. 0: not on this wave
 export const reach=(ride,S)=>{const soft=S.set&&S.set.same?0:S.size==='roll'?2:S.size==='small'?1:0;return ride==='long'?soft?44:38:ride==='fish'?[30,24,14][soft]:soft?0:ride==='short'?26:32};
+// Where a board floats with somebody on it. y: the board against the water in meters (minus is under), pitch: how far the nose lifts. Lying down it carries you flat.
+// Sitting puts all of you behind the middle: what the board can't carry, you sink into the water yourself. A short one goes under at the tail with the nose in the air, a lighter surfer stays higher, a longboard stays flat on top
+// Standing still, a board only carries you while it moves: 'stand' is how deep it would go in the end
+export const KG={man:76,woman:58};
+export const floats=(k,who,pose)=>{const B=BOARDS[k]||BOARDS.step,kg=KG[who]||KG.man;if(pose==='lie')return{y:Math.min(.045,Math.max(-.10,.0032*(B.vol-.74*kg))),pitch:.03+.07*Math.min(1,Math.max(0,(kg-B.vol)/47))};if(pose==='stand'){const d=Math.min(1,Math.max(0,(kg*.96-B.vol)/47));return{y:-.10-d,pitch:.04+.16*d}}const own=B.vol*.055+1.2,wet=Math.max(0,(kg+own-B.vol)/kg),q=Math.min(1,Math.max(0,(wet-.10)/.58));return{y:.04-.21*q*q,pitch:.02+.25*q*q*Math.min(1.1,78/B.L)}};
 const herm=(P,x)=>{let i=0;while(i<P.length-2&&x>P[i+1][0])i++;const m=j=>j<=0?(P[1][1]-P[0][1])/(P[1][0]-P[0][0]):j>=P.length-1?(P[j][1]-P[j-1][1])/(P[j][0]-P[j-1][0]):(()=>{const a=(P[j][1]-P[j-1][1])/(P[j][0]-P[j-1][0]),b=(P[j+1][1]-P[j][1])/(P[j+1][0]-P[j][0]);return a*b<=0?0:2*a*b/(a+b)})();
  const [x0,y0]=P[i],[x1,y1]=P[i+1],h=x1-x0,t=(x-x0)/h,t2=t*t,t3=t2*t;return y0*(2*t3-3*t2+1)+m(i)*h*(t3-2*t2+t)+y1*(-2*t3+3*t2)+m(i+1)*h*(t3-t2)};
 export function shapeOf(k){const B=BOARDS[k],L=B.L*IN,W=B.W*IN,D=B.D*IN,f=12/B.L,p=B.p,q=v=>Math.pow(v/B.W,p),tip={squash:6.2,pin:1.2,swallow:12.2,square:7.5}[B.tail];

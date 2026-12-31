@@ -133,7 +133,8 @@ In the folder called `beaches`. The game shows them on the beach pages, with the
 | Teahupo'o, photo | Olivier Dugornay (Ifremer) | https://commons.wikimedia.org/wiki/File:Surf_sur_la_Vague_de_Teahupoo_(Tahiti)_(Ifremer_00783-89468_-_49345).jpg | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Teahupo'o, photo | Lucie Dawson | https://unsplash.com/photos/sea-wave-beside-rainbow-Z4arn7dEJCU | Unsplash License |
 | Tahiti, photo | byronetmedia | https://unsplash.com/photos/a-man-riding-a-wave-on-top-of-a-surfboard-vUg96ujmmVc | Unsplash License |
-| The Glassworks, pool water photo | Komet Flicker | https://www.pexels.com/photo/turquoise-water-in-pool-20774773/ | Pexels License |
+| The Glass House, pool water photo | Komet Flicker | https://www.pexels.com/photo/turquoise-water-in-pool-20774773/ | Pexels License |
+| Hatcher Pass, Alaska, photo | Erik Johnson | https://unsplash.com/photos/a-purple-and-green-aurora-over-a-snowy-mountain-5jfTp4KLXts | Unsplash License |
 | Devereux Beach, photo | Russell Smith | https://unsplash.com/photos/a-person-holding-a-surfboard-on-a-beach-qIMO6Xeolvo | Unsplash License |
 | Marblehead Harbor, photo | todd kent | https://unsplash.com/photos/white-sailboats-in-sea-IQbe-ba26RI | Unsplash License |
 | Marblehead, photo | Russell Smith | https://unsplash.com/photos/AicEnYljCt0 | Unsplash License |

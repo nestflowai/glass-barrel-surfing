@@ -1,6 +1,6 @@
 // One set of controls, whatever the player holds: an Xbox, PlayStation or any standard controller, a keyboard, or a finger on the glass.
 import {PHONE} from './touch.js';
-const KEYS={ArrowLeft:'L',KeyA:'L',ArrowRight:'R',KeyD:'R',ArrowUp:'U',KeyW:'U',ArrowDown:'D',KeyS:'D',KeyF:'pump',ShiftLeft:'pump',ShiftRight:'pump',KeyC:'stall',Space:'jump',KeyJ:'snap',KeyK:'grab',KeyQ:'spinL',KeyE:'spinR',Escape:'pause',KeyP:'pause',Enter:'ok',KeyH:'help',KeyO:'opt',KeyR:'again',KeyV:'cam',KeyB:'behind',KeyM:'mute',KeyN:'songK',Period:'songK',Comma:'songJ'};
+const KEYS={ArrowLeft:'L',KeyA:'L',ArrowRight:'R',KeyD:'R',ArrowUp:'U',KeyW:'U',ArrowDown:'D',KeyS:'D',KeyF:'pump',ShiftLeft:'pump',ShiftRight:'pump',KeyC:'stall',Space:'jump',KeyJ:'snap',KeyK:'grab',KeyQ:'spinL',KeyE:'spinR',Escape:'pause',KeyP:'pause',Enter:'ok',KeyH:'help',KeyL:'scores',KeyO:'opt',KeyR:'again',KeyV:'cam',KeyB:'behind',KeyM:'mute',KeyN:'songK',Period:'songK',Comma:'songJ'};
 // the standard layout: 0 bottom, 1 right, 2 left, 3 top. Same places the classic surf games used: bottom crouches and jumps, left carves, right grabs
 const PAD=['jump','grab','snap','cam',0,0,0,0,'help','pause'];
 export const brandOf=id=>!/xbox|045e/i.test(id||'')&&/054c|playstation|dualsense|dualshock|wireless controller/i.test(id||'')?'ps':'xbox';

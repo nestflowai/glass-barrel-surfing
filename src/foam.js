@@ -157,13 +157,13 @@ ${VF}   void main(){float s=pow(position.x,1.7)*11.,ab=L0()+s,v=clamp(position.y
    vec3 air=vec3(wind.x,.5*plume,wind.y);float kk=(1.-exp(-kd*tau))/kd;vec3 w=p0+air*tau+(v0-air)*kk-vec3(0.,mix(.25,1.6,lip)*tau*tau,0.);
    w+=vec3((n3-.5)*2.6,(n4-.5)*3.0,(n3+n4-1.)*2.2)*tau*s*mix(1.,.22,wall);
    float body=lip<.5?smoothstep(-2.6,-.55,a0)*smoothstep(land+1.5,land+.4,ab)*plume*mix(1.,.62,wall):smoothstep(.0,.35,a0)*smoothstep(land+.3,land-.1,ab)*(.45+.35*plume)*(1.-fat);
-   k=vec4(body*mix(.10+1.05*gust*gust,.35+.9*gust,lip),pt,lip,tau);e=vec4(x,te*6.5,tau,r.y*3.);edx=position.x;wp=w;q=vec2(0.);u=vec2(0.);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);if(w.y<-.2)gl_Position.z=gl_Position.w*2.;}`,
+   body*=smoothstep(xm-2.5,xm+.5,x); /* the wave starts at xm: past it there is no crest here, and the spray hung in the empty air as a thin white line */ k=vec4(body*mix(.10+1.05*gust*gust,.35+.9*gust,lip),pt,lip,tau);e=vec4(x,te*6.5,tau,r.y*3.);edx=position.x;wp=w;q=vec2(0.);u=vec2(0.);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);if(w.y<-.2)gl_Position.z=gl_Position.w*2.;}`,
   `uniform sampler2D cl,foamT;varying vec4 e;varying float edx;void main(){float str=k.x;if(str<.01)discard;float d=length(cameraPosition-wp),tau=e.z,o=e.w;vec2 m=e.xy;
    m+=(vec2(texture2D(cl,m*.07+o).r,texture2D(cl,m*.07+o+.5).r)-.5)*(1.+5.*tau);
    float a=texture2D(cl,m*vec2(.055,.040)+o).r,b=texture2D(cl,m*vec2(.17,.10)+o*1.7).a,c=texture2D(cl,m*vec2(.55,.33)+o*.6).a,f=texture2D(foamT,m*vec2(.55,.42)+o).g,h=texture2D(foamT,m*1.9+o).g;
    float n=(a-.5)*1.25+(b-.5)*.85+(c-.5)*.55+.5,near=smoothstep(34.,6.,d);n+=(f-.45)*.34*mix(.55,1.,near)*(1.-smoothstep(.1,.9,tau))+(h-.4)*.30*near;
-   float lo=mix(.18,.46,sqrt(k.y))+(1.-min(str,1.))*.34,al=smoothstep(lo,lo+mix(.34,.60,k.y),n)*pow(1.-k.y,1.15)*min(1.25,str)*mix(.42,.52,k.z);
-   al*=smoothstep(.0,mix(.012,.16,k.z),tau)*mix(1.,.62,k.z)*mix(smoothstep(.8,5.,d),smoothstep(8.,20.,d),k.z)*mix(smoothstep(3.,20.,d)*.45+.55,1.,k.z)*smoothstep(0.,.10,edx)*smoothstep(1.,.90,edx);vec3 V=normalize(cameraPosition-wp);{vec3 sn=cross(dFdx(wp),dFdy(wp));float ln=length(sn);al*=mix(.10,1.,smoothstep(.05,.75,ln>1e-9?abs(dot(sn/ln,V)):1.));}if(al<.004)discard;
+   float ky=clamp(k.y,0.,1.),lo=mix(.18,.46,sqrt(ky))+(1.-min(str,1.))*.34,al=smoothstep(lo,lo+mix(.34,.60,ky),n)*pow(1.-ky,1.15)* /* at the rim of the sheet k.y runs a hair past 1, and the root of a negative number is a white dot on a real graphics chip */ min(1.25,str)*mix(.42,.52,k.z);
+   al*=smoothstep(.0,mix(.012,.16,k.z),tau)*mix(1.,.62,k.z)*mix(smoothstep(.8,5.,d),smoothstep(8.,20.,d),k.z)*mix(smoothstep(3.,20.,d)*.45+.55,1.,k.z)*smoothstep(0.,.10,edx)*smoothstep(1.,.90,edx);vec3 V=normalize(cameraPosition-wp);{vec3 sn=cross(dFdx(wp),dFdy(wp));float ln=length(sn);al*=mix(.10,1.,smoothstep(.05,.75,ln>1e-9?abs(dot(sn/ln,V)):0.));}if(!(al>=.004))discard;
    float mu=max(dot(-V,sun),0.),bk=pow(mu,5.);vec3 am=vec3(dot(sky0,vec3(.3,.5,.2)))*.6+sky0*.5;
    vec3 col=vec3(.955,.975,1.)*(sc*(.125+.075*(n-.4)+.20*bk)+am*1.22);gl_FragColor=vec4(haze(col*mix(1.,fw,.75)),min(al,.95));}`,{transparent:true,depthWrite:false,side:T.DoubleSide},5)}
  // ---- drops: heavy grains that leave the lip, the landing and the crest

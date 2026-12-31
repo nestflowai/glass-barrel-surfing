@@ -2,7 +2,7 @@
   "name": "glass-barrel-surfing",
   "version": "1.0.0",
   "private": true,
-  "description": "A surfing game in your browser. Seven real beaches and a wave pool.",
+  "description": "A surfing game in your browser. Seven real beaches and counting, plus a wave pool.",
   "license": "MIT",
   "type": "module",
   "scripts": {

@@ -1,10 +1,10 @@
-import * as T from 'three';import {makeTrack,TS} from './track.js';import {table,tableJob,NA,NU,AMIN,AMAX,R,TLAND} from './profile.js';import {SKYFN,SX} from './sky.js';import {POOLFN} from './pool.js';import {worksFn} from './works.js';
+import * as T from 'three';import {makeTrack,TS} from './track.js';import {table,tableJob,NA,NU,AMIN,AMAX,R,TLAND} from './profile.js';import {SKYFN,SX} from './sky.js';import {HALLFN} from './hall.js';import {POOLFN} from './pool.js';import {worksFn} from './works.js';
 export const NX=460,XA=6,XK=Math.asinh(900/6);
 const tb=table();
 const ftex=d=>{const t=new T.DataTexture(d,NU,NA,T.RGBAFormat,T.FloatType);t.needsUpdate=true;return t};
 export const f=x=>'('+x.toFixed(5)+')';
 // ---- the same surface, for the surfer, the camera and the spray (JavaScript side)
-export const W={wall:0,wall_:0,fat:0,thick:1,cast:1,pv:8,land:TLAND,H:4,c:8.86,Vp:8.4,xp:0,zc:0,t:0,xm:-4e3,xs:1,mo:0,lx:0,ls:0,get g(){return Math.sqrt(this.H/9.81)}};
+export const W={wall:0,wall_:0,fat:0,thick:1,cast:1,pv:8,land:TLAND,H:4,c:8.86,Vp:8.4,xp:0,zc:0,t:0,xm:-4e3,xs:1,mo:0,lx:0,ls:0,sg:1,get g(){return Math.sqrt(this.H/9.81)}};
 let job=null; // the next wave's shape is worked out while the surfer paddles, so that nothing stops when it is needed
 export const prepare=(fat,thick,cast,wall=0)=>{job={k:[fat,thick,cast,wall].join(),it:tableJob(fat,thick,cast,wall),out:null}};
 export const prepTick=ms=>{if(!job||job.out)return;const t=performance.now();while(performance.now()-t<ms){const r=job.it.next();if(r.done){job.out=r.value;break}}};
@@ -34,7 +34,7 @@ export function makeWater(tx,sky,day){
  g.setAttribute('position',new T.BufferAttribute(pos,3));g.setIndex(new T.BufferAttribute(idx,1));
  const trail=makeTrack();
  const U={prof:{value:ftex(tb.pos)},vis:{value:ftex(tb.vis)},skyT:{value:sky.tex},sx:SX,foamT:{value:tx.foam},rip:{value:tx.ripple},cl:{value:tx.cloud},chopT:{value:tx.chop},trail:{value:trail.map},trw:{value:trail.at},
-  xf:{value:0},xp:{value:0},xm:{value:-4e3},xs:{value:1},mo:{value:0},zc:{value:0},zm:{value:0},H:{value:4},c:{value:8.86},Vp:{value:8.4},g:{value:.64},t:{value:0},shore:{value:0},bay:{value:new T.Vector4()},hb:{value:new T.Matrix4()},lag:{value:0},pool:{value:new T.Vector4(0,0,0,0)},land:{value:TLAND},fat:{value:0},throwK:{value:1},plume:{value:.7},blk:{value:0},
+  xf:{value:0},xp:{value:0},xm:{value:-4e3},xs:{value:1},mo:{value:0},sgr:{value:1},zc:{value:0},zm:{value:0},H:{value:4},c:{value:8.86},Vp:{value:8.4},g:{value:.64},t:{value:0},shore:{value:0},bay:{value:new T.Vector4()},hb:{value:new T.Matrix4()},lag:{value:0},pool:{value:new T.Vector4(0,0,0,0)},land:{value:TLAND},fat:{value:0},throwK:{value:1},plume:{value:.7},blk:{value:0},
   sun:{value:day.sun},sc:{value:day.sunColor},deep:{value:day.deep},shal:{value:day.shallow},absb:{value:day.absorb},fogC:{value:day.fog},fogK:{value:day.fogK},sand:{value:day.sand},clr:{value:0},rfy:{value:.6},surfer:{value:new T.Vector4(0,-99,0,0)},brd:{value:new T.Vector4(1,0,0,-1)},brs:{value:new T.Vector2(.245,1.98)},rain:{value:0},ov:{value:0},chop:{value:1},rough:{value:.5},fw:{value:1},ex:{value:new T.Vector4(0,0,0,1)},exm:{value:new T.Vector2(0,0)},lw:{value:new T.Vector4(0,1,0,0)}};
  const VS=`precision highp float;precision highp sampler2D;
  uniform vec4 bay;uniform mat4 hb;uniform sampler2D prof,vis,cl;uniform float xf,xp,zc,H,Vp,g,t,shore,land,fat,throwK,rough,xm,xs,mo;uniform vec4 surfer,brd,pool,ex;uniform vec2 brs,exm;
@@ -57,7 +57,7 @@ export function makeWater(tx,sky,day){
   vec4 p=tc(prof,a,i);vec3 w=P(x,p);int ia=max(i-1,0),ib=min(i+1,${NU-1});
   vec3 du=P(x,tc(prof,a,ib))-P(x,tc(prof,a,ia));float e=.06+abs(x-xf)*.02;vec3 dx=P(x+e,tc(prof,ph(x+e),i))-P(x-e,tc(prof,ph(x-e),i));
   vec3 n=normalize(cross(dx,du));if(length(cross(du,dx))<1e-7)n=vec3(0,1,0);
-  float u=position.y;float M=zc+mo-p.z*H; // where this water was before the wave picked it up
+  float u=position.y;float M=zc+mo+bend(x)-p.z*H; // where this water was before the wave picked it up. Lines of waves bend and shift, the water under them does not
   // whitewater: white, and rough in shape
   float fs_=fat*(1.-pool.z),dn_=fs_*2.*clamp((${f(R[2])}-u)/${f(R[2]-R[1])},0.,1.);float bore=smoothstep(land-.05+.35*pool.z,land+1.1+.6*pool.z+fs_*.9,a-dn_)*smoothstep(${f(R[1]*.75)},${f(R[1]+.03)},u)*(1.-smoothstep(${f(R[5]-.02)},${f(R[5]+.10)},u));
   float inside=step(u,${f(R[4]-.015)})*(1.-smoothstep(land+1.5+fat*1.6,land+2.8+fat*1.6,a));bore*=1.-inside;
@@ -97,7 +97,7 @@ w+=vec3(0.,-.62,1.)*tm*tm*((k1-.45)*mix(.24,.34,nc)+(k2-.45)*mix(.09,.30,nc)+(k3
   gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`;
  const FS=`precision highp float;precision highp sampler2D;
  varying vec3 wp,nn,tx_,bt;varying vec4 q0;varying vec4 q1;varying float vfoam;flat varying vec3 day;
- uniform sampler2D foamT,rip,cl,trail,chopT;uniform float xp,zc,zm,H,c,Vp,g,t,shore,lag,fogK,land,fat;uniform vec3 sun,sc,deep,shal,absb,fogC,sand;uniform float blk;uniform vec4 surfer,brd,ex,lw,trw;uniform vec2 brs;uniform float clr,rfy,ov,rain,chop,rough,fw;${SKYFN}${POOLFN+worksFn()}
+ uniform sampler2D foamT,rip,cl,trail,chopT;uniform float xp,zc,zm,H,c,Vp,g,t,shore,lag,fogK,land,fat,sgr;uniform vec3 sun,sc,deep,shal,absb,fogC,sand;uniform float blk;uniform vec4 surfer,brd,ex,lw,trw;uniform vec2 brs;uniform float clr,rfy,ov,rain,chop,rough,fw;${SKYFN}${POOLFN+HALLFN()+worksFn()}
  uniform vec4 bay;uniform mat4 hb;float surfs(vec2 p){if(bay.x<=0.)return 1.;float l=(hb*vec4(p.x,0.,p.y,1.)).x;return max(smoothstep(-820.,-760.,l)*smoothstep(-520.,-590.,l),smoothstep(-400.,-320.,l));}float bayF(float x){float e=(x-bay.z)*bay.w;return e>690.?-3000.:min(900.,e<0.?bay.x*e*e:bay.y*e*max(e-20.,0.));}
 #define shore (shore-bayF(wp.x))
  vec2 rp(vec2 p){return texture2D(rip,p).xy;}
@@ -126,14 +126,15 @@ w+=vec3(0.,-.62,1.)*tm*tm*((k1-.45)*mix(.24,.34,nc)+(k2-.45)*mix(.09,.30,nc)+(k3
   #define RPL(q) (textureLod(rip,(q)*.031+vec2(wv*.5,wv),Lq+3.22).xy*.60+textureLod(rip,(q)*mat2(.6,.8,-.8,.6)*.087+vec2(-wv,wv*1.3),Lq+4.71).xy*.62+textureLod(rip,(q)*mat2(.8,-.6,.6,.8)*.23+vec2(wv*2.,-wv*2.6),Lq+6.11).xy*.62*far+textureLod(rip,(q)*vec2(.61,.53)+vec2(-wv*4.,wv*5.),Lq+7.42).xy*.5*far*far)
   // open water and the open face: short crossing chop, a little longer along the wave than up it. In the throat the water is drawn out into ribs
   // with little wind or wind off the beach, the climbing water is drawn out smooth in long lines over the whole face. Only side wind, onshore wind and storms leave it lumpy
-  float cln=1.-smoothstep(.75,1.,rough),thr1=max(mix(.12,.75,cln),smoothstep(-.55,.75,a+(u-.4)*1.6))*(1.-.35*fat),thr0=face*thr1,sg=mix(1.,.55,smoothstep(3.,1.,H));
+  float cln=1.-smoothstep(.75,1.,rough),thr1=max(mix(.12,.75,cln),smoothstep(-.55,.75,a+(u-.4)*1.6))*(1.-.35*fat),thr0=face*thr1,sg=sgr; // sgr: small days have finer ripples. One size for the whole day: a size that follows the wave's height as it grows drags the pattern along, by the distance to the beach times the change
+
   vec2 mo=vec2(wp.x*.72,M)/sg,mt=vec2(wp.x*mix(1.25,.80,pon),M*mix(.20,.40,pon))/sg;
   // (the normal leans away from the uphill side: minus along x, and plus along the profile, which runs against the sheet's own second axis)
   float ys=1.-2.*smoothstep(.15,.75,face); // on the open face the bright side of each wavelet is the one tipped up to the sky
   #define CO(q) (vec2(-1.,ys)*(texture2D(chopT,(q)*.095+vec2(wv*.5,wv*.7)).xy*1.0+mat2(.956,.292,-.292,.956)*texture2D(chopT,(q)*mat2(.956,.292,-.292,.956)*.27+vec2(-wv*1.3,wv)).xy*.95+mat2(.921,-.390,.390,.921)*texture2D(chopT,(q)*mat2(.921,-.390,.390,.921)*.71+vec2(wv*3.,wv*2.)).xy*.55*far))
   #define CHL(q) (vec2(-1.,ys)*(textureLod(chopT,(q)*.095+vec2(wv*.5,wv*.7),Lt+5.60).xy*.85+mat2(.956,.292,-.292,.956)*textureLod(chopT,(q)*mat2(.956,.292,-.292,.956)*.31+vec2(-wv*1.3,wv),Lt+7.31).xy*.75+mat2(.921,-.390,.390,.921)*textureLod(chopT,(q)*mat2(.921,-.390,.390,.921)*.87+vec2(wv*3.,wv*2.),Lt+8.80).xy*.62*far))
   float Lt=Lq-log2(sg);if(thr0<.99){ // a few clear sizes of wavelet, each one crisp. Too many fine layers on top of each other turn to grain
-   r=CO(mo)*1.35+RP(m)*mix(.10,.42,smoothstep(20.,70.,dist));}if(thr0>.01)r=mix(r,CHL(mt)*vec2(1.5,.55)+RPL(ms)*.25,thr0);if(dist<26.)r+=textureLod(rip,m*1.7+vec2(wv*9.,wv*7.),Lq+9.77).xy*mix(.10,.42,thr0)*smoothstep(26.,4.,dist);if(dist<14.)r+=textureLod(rip,mix(m,ms,thr0)*4.3+vec2(-wv*13.,wv*17.),Lq+11.1-.77*thr0).xy*mix(.14,.34,thr0)*smoothstep(14.,3.,dist);
+   r=CO(mo)*1.35+RP(m)*mix(.10,.42,smoothstep(20.,70.,dist));}if(thr0>.01)r=mix(r,CHL(mt)*vec2(1.5,.55)+RPL(ms)*.25,thr0);if(dist<26.)r+=textureLod(rip,m*1.7+vec2(wv*9.,wv*7.),Lq+9.77).xy*mix(.10,.42,thr0)*smoothstep(26.,4.,dist);if(dist<14.){vec2 r0=vec2(0),r1=vec2(0),o4=vec2(-wv*13.,wv*17.);if(thr0<.99)r0=textureLod(rip,m*4.3+o4,Lq+11.1).xy;if(thr0>.01)r1=textureLod(rip,ms*4.3+o4,Lq+10.33).xy;r+=mix(r0,r1,thr0)*mix(.14,.34,thr0)*smoothstep(14.,3.,dist);}
   if(rough>.8)r+=texture2D(chopT,mo*.021+vec2(wv*.3,wv*.5)).xy*(rough-.8)*.8*(1.-.7*face);
   // the wall up close is not combed smooth. What wraps round it are short torn ripples, each with a dark side and a bright one
   float chp=0.,chf=(1.-pon)*thr0*mix(.55,1.,smoothstep(34.,6.,dist))*smoothstep(90.,40.,dist)*(1.-.6*fat)*(1.-.7*smoothstep(.9,1.7,rough)*smoothstep(${f(R[2]-.16)},${f(R[2]+.02)},u))*(1.-.94*(1.-pon)*smoothstep(${f(R[2]-.20)},${f(R[2]-.02)},u));if(chf>.01){vec2 q1=vec2(wp.x*.30+M*.07,M*.200-t*.02),q2=vec2(wp.x*.70-M*.16,M*.52+.3);vec4 c1=textureLod(chopT,q1,Lq+7.9),c2=textureLod(chopT,q2,Lq+9.2);float wr=.35+1.3*smoothstep(.36,.64,textureLod(cl,vec2(wp.x*.09,M*.045+.6),3.).r);
@@ -172,7 +173,7 @@ w+=vec3(0.,-.62,1.)*tm*tm*((k1-.45)*mix(.24,.34,nc)+(k2-.45)*mix(.09,.30,nc)+(k3
    {float q=(g0-gz)/(sg0+1e-3);flk=smoothstep(1.05,1.75,q)*op*smoothstep(5.,16.,dist)*smoothstep(140.,30.,dist)*smoothstep(.75,.35,g0)*(1.-.6*face)*(1.-pon);}
    float m0=sqrt(g0*g0+sg0*sg0*.5),gl=max(m0+(gz-g0)*min(1.,m0/(2.3*sg0+1e-3)),.02);gs=mix(gs,gl,op);n=normalize(n+V*(gs-gz));gz=gs;} // chop that faces away is hidden behind chop that does not
   // a rough patch of sea, seen from far or low, blends the many small facets in it: their mirror strength averages out
-  float nvg=max(dot(N,V),.06),nv=max(dot(n,V),0.06);nv=mix(nv,max(nvg,nv*.6),mix(mix(.42,.12,op),mix(.84,.70,op),smoothstep(3.,45.,dist))*(1.-.5*face));if(dot(N,V)<0.)nv=.25;
+  float nvg=max(dot(N,V),.06),nv=max(dot(n,V),0.06);nv=mix(nv,max(nvg,nv*.6),mix(mix(.42,.12,op),mix(.84,.70,op),smoothstep(3.,45.,dist))*(1.-.5*face));nv=mix(nv,.25,smoothstep(-.03,-.22,dot(N,V))); /* far out the sea is seen edge on, and a hard step here drew dark stripes along the horizon */ 
   // ---- foam amount
   float cvg=1.;float zl=(wp.z-zc)/H; // heights in front of the crest
   float ed=smoothstep(${f(R[4]-.10)},${f(R[4])},u)*(1.-smoothstep(${f(R[4]+.02)},${f(R[5]+.03)},u)); // toward the lip tip
@@ -270,12 +271,19 @@ w+=vec3(0.,-.62,1.)*tm*tm*((k1-.45)*mix(.24,.34,nc)+(k2-.45)*mix(.09,.30,nc)+(k3
     // your own shadow, down on the sand
     {vec2 q=sb-(surfer.xz-sun.xz/max(sun.y,.3)*dp_);float al=dot(q,normalize(brd.xz+1e-4)),pe=length(q)*length(q)-al*al;bed*=1.-.62*clr*step(.5,surfer.w)*exp(-al*al*.9-pe*5.)*smoothstep(.25,.6,sun.y);}
     float path=dp_*(1.+1./max(-rf.y,.35));body+=shal*exp(-absb*dep*.30)*(sc*.055*sunUp+amb*.20)*smoothstep(12.,1.5,dep)*fl*bw_*smoothstep(50.,150.,dist);body=mix(body,bed*exp(-absb*path*mix(.62,.26,clr))+body*(1.-exp(-path*mix(.20,.075,clr))),fl*bw_);} // the bottom fades out with depth, it never stops at a line, and it stays where it is when the next wave takes over
-  if(pool.w>0.){float in_=max(pin(wp.xz),0.);body+=vec3(.004,.050,.066)*pool.w*(.45+1.8*exp(-in_/8.))*(1.+2.2*shell);} // the lit water itself: the thin lip glows most
+  if(pool.w>0.){float in_=max(pin(wp.xz),0.);float hu_=smoothstep(-.35,.75,sin(wp.z*.034+1.1)+.45*sin((wp.x-pool.x)*.026));body+=mix(vec3(.004,.088,.110),vec3(.020,.050,.150),hu_*.5*(1.-.7*clamp(face,0.,1.)))*pool.w*(.55*(1.-.75*clamp(face,0.,1.))+mix(1.45,.10,pow(clamp(wp.y/H,0.,1.),.6))*clamp(face,0.,1.)*(.35+1.5*smoothstep(.34,.70,textureLod(chopT,vec2(wp.x*.050,M*.42-t*.03),Lq+7.4).z*.5+textureLod(cl,vec2(wp.x*.035+t*.01,M*.20),2.5).g*.55))+2.1*exp(-in_/8.))*(1.+2.2*shell);} // the lit water itself: the thin lip glows most
   // ---- reflection
   float mir=0.;vec3 Rf=reflect(-V,n);float blr=mix(1.3,3.1,smoothstep(.06,.22,chop))+2.9*smoothstep(.22,.42,chop)+1.1*smoothstep(8.,22.,dist)*smoothstep(.12,.3,chop)+smoothstep(12.,300.,dist)*mix(2.,.5,smoothstep(.15,.4,chop));float nr=smoothstep(16.,3.,dist)*face;blr*=mix(1.,.30,nr);blr=max(blr,mix(5.6*smoothstep(.5,7.,dist),3.4*smoothstep(3.,22.,dist),face));blr=mix(blr,mix(1.2,mix(4.4,1.6,inb),smoothstep(.0,.25,face)),pon);vec3 Rs=Rf;Rs.y=mix(.5*(Rs.y+sqrt(Rs.y*Rs.y+.022))+.012,.5*(Rs.y+sqrt(Rs.y*Rs.y+.11))+.01,op); // a ripple that would mirror the sea mirrors the ripple in front of it, and that one shows sky
     // sideways, a rough sea smears the sky wide, so one bright cloud never prints itself as hard patches
     vec3 Ra=reflect(-V,N);Rs.xz=mix(Rs.xz,Ra.xz,.62*op*(1.-pon));blr=mix(blr,max(blr,5.9),op*smoothstep(1.5,10.,dist)*smoothstep(.10,.3,chop));Rs=normalize(Rs);vec3 rc=sky(Rs,blr-.9*face);
-  if(pon>.5&&face<.9){vec3 rw=normalize(vec3(mix(Rs.x,Ra.x,.10)+(textureLod(foamT,vec2(wp.x*.22,wp.z*.55+t*.12),Lq+9.).b-.45)*.045,mix(max(Rf.y,.004),max(Ra.y,.004),.10),mix(Rs.z,Ra.z,.10)));vec4 mw=mworks(wp,rw,amb,sc,sun,fogC,smoothstep(.0,.20,pool.w),.010+.05*smoothstep(3.,60.,dist)*.4);rc=mix(rc,mw.rgb,mw.a*(1.-face)*.94);}
+  if(pon>.5&&face<.9){vec3 rw=normalize(vec3(mix(Rs.x,Ra.x,.10)+(textureLod(foamT,vec2(wp.x*.22,wp.z*.55+t*.12),Lq+9.).b-.45)*.045,mix(max(Rf.y,.004),max(Ra.y,.004),.10),mix(Rs.z,Ra.z,.10)));vec4 mw=mworks(wp,rw,amb,sc,sun,fogC,smoothstep(.0,.20,pool.w),.010+.05*smoothstep(3.,60.,dist)*.4);{ // the arches and the snow of the roof, in the still water
+     float th=(34.-wp.y)/max(rw.y,.03);vec2 hp=wp.xz+rw.xz*th;float hw=.16+th*.004,in_=step(hin(hp),0.),vis=smoothstep(900.,120.,th)*(1.-face);
+     float rib=max(1.-smoothstep(hw,hw*2.2,abs(fract((hp.y+247.)/13.4+.5)-.5)*13.4),.7*(1.-smoothstep(hw,hw*2.2,abs(fract((hp.x-pool.x)/(hallA(hp.y)*.105)+.5)-.5)*hallA(hp.y)*.105)));
+     rc=mix(rc,vec3(.05,.065,.07)*(amb*1.6+sc*.05),rib*vis*(1.-in_)*.55*min(1.,.5/hw));}
+    rc=mix(rc,mw.rgb,mw.a*(1.-face)*.94);
+    }
+  if(pon>.5){ // the green along the glass, all the way round, and its lamps after dark
+    float az=atan(Rf.z,Rf.x),g1=textureLod(cl,vec2(az*1.35,.3),2.).g,g2=textureLod(cl,vec2(az*5.2,.7+Rf.y),2.).a,ht=.035+.13*smoothstep(.3,.7,g1)*(.5+g2),m=smoothstep(ht+.05,ht-.02,Rf.y)*smoothstep(-.10,.0,Rf.y)*step(-.35,Rf.z)*(1.-shell);vec3 gn=mix(vec3(.045,.085,.028),vec3(.10,.13,.05),g2)*(amb*1.2+sc*.10)+pool.w*mix(vec3(.10,.17,.05),vec3(.85,.50,.20),smoothstep(.45,.7,g2)*smoothstep(.12,.02,Rf.y))*.75;rc=mix(rc,gn,m*.80);}
   // every pixel of open sea holds many facets, some of them turned away from you. Most of what they send back together is the calm average
   if(op>.02){vec3 Rm=reflect(-V,normalize(mix(N,n,.38)));Rm.y=.05+.5*(Rm.y+sqrt(Rm.y*Rm.y+.11));Rm.xz=mix(Rm.xz,Ra.xz,.6);rc=mix(rc,sky(normalize(Rm),max(blr,5.9)),op*mix(.40,.66,smoothstep(2.,20.,dist))*(1.-.75*pon));}
   rc=mix(rc,mix(vec3(.075,.10,.055),vec3(.20,.18,.14),pon)*(sc*.16+amb*1.4),smoothstep(.24,-.02,Rs.y+.02*pt)*smoothstep(-.15,.55,Rs.z)*mix(.55,.26,smoothstep(.05,.35,chop))*(1.-.9*face));        // land in the reflection

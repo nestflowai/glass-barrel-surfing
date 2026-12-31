@@ -60,7 +60,11 @@ export function*tableJob(fat=0,thick=1,cast=1,wall=0){FAT=fat;THICK=thick;CAST=c
   for(let i=0;i<NU;i++){const k=(j*NU+i)*4;pos[k]=r[i*2];pos[k+1]=r[i*2+1];pos[k+2]=i/(NU-1)<(R[3]+R[4])/2?s[i]-s0-r[iT*2]:s[i]-s[NU-1]-r[(NU-1)*2];
    // thickness: distance to the other side of the sheet, looking from the surface into the water
    let d=9;const z=r[i*2],y=r[i*2+1],u=i/(NU-1);if(u>R[1]*.9){for(let q=0;q<NU;q+=1){const v=q/(NU-1);const other=u<R[4]-.015?v>R[4]+.01:v<R[3]-.02&&v>R[1];if(!other)continue;const e=Math.hypot(r[q*2]-z,r[q*2+1]-y);if(e<d)d=e}}
-   pos[k+3]=Math.min(d,3)}yield}
+   pos[k+3]=Math.min(d,3)}
+  // front and back are measured from their own ends, so they do not meet at the crest. Over the back that difference is let out little by little:
+  // otherwise the water skips under a surfer the moment a crest passes
+  let c=0;while(c/(NU-1)<(R[3]+R[4])/2)c++;const a_=AMIN+(AMAX-AMIN)*j/(NA-1),q=Math.min(1,Math.max(0,(a_+.3)/1.5)),w=1-q*q*(3-2*q),e=w*Math.min(.9,pos[(j*NU+c-1)*4+2]-pos[(j*NU+c)*4+2]);
+  for(let i=c;i<NU;i++){const k=(j*NU+i)*4,b=Math.min(1,Math.max(0,-pos[k]/12));pos[k+2]+=e*(1-b*b*(3-2*b))}yield}
  const v=yield*vis(rows);if(wall)soften(v);return{pos,vis:v}}
 // on a face this clean the edge of the lip's shade has to be soft, or its steps show
 function soften(v){const o=new Float32Array(v.length);for(let k=0;k<2;k++){for(const[st,n,lim,ot]of[[NU*4,7,NA,NU],[4,6,NU,NA]]){o.set(v);const os=st===4?NU*4:4;for(let q=0;q<ot;q++)for(let i=0;i<lim;i++)for(let c=0;c<2;c++){let s=0,w=0;for(let d=-n;d<=n;d++){const i2=i+d;if(i2<0||i2>=lim)continue;const g=n+1-Math.abs(d);s+=o[q*os+i2*st+c]*g;w+=g}v[q*os+i*st+c]=s/w}}}}

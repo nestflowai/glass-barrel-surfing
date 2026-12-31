@@ -25,6 +25,7 @@ export function makeSky(r,tx,day){
     float e0=.20+fb*.15+fold,h=(th-e0)/(.26+.12*fb);float ray=.45+.9*texture2D(cl,vec2(ang*2.6+fold*1.5,.3+fb*.11)).a*texture2D(cl,vec2(ang*.9,.8)).g*1.7;
     float body=smoothstep(-.06,.05,h)*exp(-max(h,0.)*2.3)*ray*smoothstep(.36,.60,texture2D(cl,vec2(ang*.16+fb*.3,.45+fb*.21)).r+.10);
     au+=mix(vec3(.05,1.,.42),vec3(.62,.16,.60),smoothstep(.25,1.3,h))*body*(1.-.24*fb);}
+   if(aur>1.5)au*=smoothstep(3.14,2.75,abs(az_)); // the picture's two ends meet here
    c+=au*.155*aur*smoothstep(.02,.16,d.y);}
   if(d.y>.01){ // two decks: cumulus low on the horizon, thin cirrus above
    vec2 p=d.xz/(d.y+.12);vec2 q=p*.115;float n=texture2D(cl,q*.5).r*.62+texture2D(cl,q*1.6+.3).r*.28+texture2D(cl,q*5.).a*.14;

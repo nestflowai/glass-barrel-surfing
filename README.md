@@ -1,6 +1,6 @@
 # Glass Barrel
 
-**A surfing game that runs in your browser.** Seven real beaches and a wave pool, on a computer or a phone, with nothing to install.
+**A surfing game that runs in your browser.** Seven real beaches and counting, plus a wave pool, on a computer or a phone, with nothing to install.
 
 ### [Play it here](https://nestflowai.github.io/glass-barrel-surfing/)
 
@@ -23,11 +23,13 @@ These are real photos. The Mentawais one shows a wave in the same islands as Mac
 | Jeffreys Bay | South Africa | A long, fast right. Hold your line and it keeps going |
 | Snapper Rocks | Gold Coast, Australia | A quick right over sand |
 | Devereux Beach | Marblehead, Massachusetts | Cold New England water. Pick the reef or the beach break |
-| The Glassworks | A wave pool we made up | The same perfect wave every time |
+| The Glass House | A wave pool we made up, in remote Alaska | Palm trees and warm water under glass, with snow outside. The same perfect wave every time |
 
-**Play Now** picks a beach, a swell and a sky for you. **Free Surf** lets you pick the beach, then a ready-made day like Big barrels or Sunset, then the surfer and the board. Press Customize to set the size, the wind, the time of day and the weather yourself. Offshore wind holds the wave up and opens the barrel. Onshore wind makes it crumble.
+**Play Now** picks the place, the swell and the sky for you, and gives you three minutes. Every trick adds points, and they add up from wave to wave. Fall and you lose half of what that wave was worth. The first two waves you ever surf are practice, with some help. After that, the clock starts on your first wave, and if you're on one when time runs out, it still counts. Your five best scores at each place are saved on your device.
 
-Want to compete? Turn on Contest under Customize in Free Surf. Three waves a heat, your best two count, and four heats wins the title.
+**Free Surf** has no clock. It lets you pick the beach, then a ready-made day like Big barrels or Sunset, then the surfer and the board. Press Customize to set the size, the wind, the time of day and the weather yourself. Offshore wind holds the wave up and opens the barrel. Onshore wind makes it crumble.
+
+Want to compete? Set Session to Contest heats under Customize in Free Surf. Three waves a heat, your best two count, and four heats wins the title.
 
 ## How to play
 
@@ -36,7 +38,7 @@ Want to compete? Turn on Contest under Customize in Free Surf. Three waves a hea
 | Steer. Down for speed, up to climb | WASD or arrows | Left stick | Left stick |
 | Pump for speed, tap in a rhythm | F | RT | R2 |
 | Crouch, let go at the top to jump | Space | A | Cross |
-| Carve hard, held in a turn | J | X | Square |
+| Carve hard | Hold A or D, or J in a turn | Left stick all the way over, or X in a turn | Left stick all the way over, or Square in a turn |
 | Slow down for the barrel | C | LT | L2 |
 | Hold the rail, or grab the board in the air | K | B | Circle |
 | Spin in the air | Q and E | LB and RB | L1 and R1 |
@@ -49,7 +51,7 @@ Want to compete? Turn on Contest under Customize in Free Surf. Three waves a hea
 | Look behind you | B | B, or press the right stick | Circle, or press the right stick |
 | Skip ahead | J | X | Square |
 
-V, Y or Triangle changes the camera. N and comma change the song, or right and left on the D-pad. Esc, Menu or Options pauses. G goes full screen.
+V, Y or Triangle changes the camera. N and comma change the song, or right and left on the D-pad. Esc, Menu or Options pauses. G goes full screen. On the home page, L, View or Create opens your high scores.
 
 ### On a phone
 
@@ -66,7 +68,9 @@ Hold Paddle to go easy and tap it fast to go hard. One tap on Jump drives you up
 
 ### Tricks and tips
 
-**Hit the lip** by riding up hard to the top of the wave. Go fast enough and you fly off it.
+**Hit the lip** by riding up hard to the top of the wave. Go fast enough and you fly off it. Let go to land back on the wave, or keep holding up to ride out over the back.
+
+**Turn a full 360** by getting some speed, then holding a hard carve and not letting go. On a phone, drag your thumb far to one side and keep it there.
 
 **Grabs.** In the air, hold the grab button and pick a direction. On a phone, hold Grab and drag your left thumb. No direction is an Indy, up is a nose grab, down is a tail grab, left is a Stalefish, and right is a Slob, or a Mute on your back side.
 
@@ -90,11 +94,11 @@ Click the green **Code** button at the top, then **Download ZIP**. Unzip it, kee
 
 I'm not an engineer. Claude wrote the code.
 
-It started as one sentence, and what came back looked like a toy. So I played it, told Claude what was wrong, and played the next one. The first version I could play had no speed. Then the water looked fake, so we put our wave next to photos of the real Pipeline and fixed whatever looked the most fake. This is try 44.
+It started as one sentence, and what came back looked like a toy. So I played it, told Claude what was wrong, and played the next one. The first version I could play had no speed. Then the water looked fake, so we put our wave next to photos of the real Pipeline and fixed whatever looked the most fake. This is try 49.
 
 The code is Claude's. The surfers' faces and the controller pictures were made with Higgsfield. For some beaches, AI set a real photo in motion. The rest of the photos and video are real, and the people who shot them are in the credits.
 
-**The prompt is in [PROMPT.md](PROMPT.md).** It won't give you this exact game, because this one took 44 tries. It's one prompt with what we learned along the way, so you can skip the bad versions. [Here's what it gave a brand new Claude](https://nestflowai.github.io/glass-barrel-surfing/example/) on the first try, with nothing changed.
+**The prompt is in [PROMPT.md](PROMPT.md).** It won't give you this exact game, because this one took 49 tries. It's one prompt with what we learned along the way, so you can skip the bad versions. [Here's what it gave a brand new Claude](https://nestflowai.github.io/glass-barrel-surfing/example/) on the first try, with nothing changed.
 
 ## Change it
 
