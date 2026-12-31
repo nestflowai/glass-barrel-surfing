@@ -4,7 +4,7 @@
 
 ### [Play it here](https://nestflowai.github.io/glass-barrel-surfing/)
 
-![Gameplay: a surfer slides into the barrel at Teahupo'o on a sunset colored board, then the menu's globe turns to Australia and opens Bells Beach, and another surfer gets barreled at Pipeline at sunset](media/ride.gif)
+![Gameplay: a surfer rides through the barrel at Cacimba do Padre in Brazil and throws both arms up, then the menu's globe turns to Africa and opens Skeleton Bay in Namibia, and another surfer gets barreled there at sunset](media/ride.gif)
 
 Paddle out, catch the wave early, drop in and try to stay in the barrel. Judges score every ride out of 10.
 
