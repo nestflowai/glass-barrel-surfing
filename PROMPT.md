@@ -10,16 +10,9 @@ We gave this exact prompt to two brand new Claude chats, with no pictures, no fi
 
 They weren't the same game, though. In one, rides went past 30 seconds. In the other, the white water caught up within about 12. We only tried them on a computer, so the phone buttons may need a note or two. [Play the first one here](https://nestflowai.github.io/glass-barrel-surfing/example/), with nothing changed.
 
-If yours doesn't open, press F12, copy the red text and send it back to Claude.
-
 What it doesn't do as well as Glass Barrel: the surfer is simple, the foam looks flat up close, and there are no real beaches, songs or boards to choose from. That's what the next rounds are for.
 
-## How to use it
-
-1. Copy everything in the box below into a new chat with the strongest Claude model you have. Claude Code works well too, because there it can open the game and check its own work.
-2. If the answer stops partway, say "continue".
-3. Save the answer as `surf.html` and open it in Chrome. You need to be online, because it loads one free library called three.js.
-4. Play it. Then go to the next part, which matters more than the prompt.
+## Copy this
 
 ```text
 Build me a realistic 3D surfing game that runs in the browser. One HTML file, everything inside it, no pictures or sound files to download. Use three.js (version 0.180.0) from a CDN through an import map, WebGL2, and write your own shaders for the water. It has to run at 60 frames a second on a normal laptop, and also work on a phone held sideways.
@@ -90,33 +83,25 @@ Think through the wave outline and the ride physics before you write anything, a
 The finished file is long, about 70,000 characters. If you run out of room, carry on in the next message exactly where you stopped. Give me only the finished HTML file.
 ```
 
-## After the first version
+## Where to start
 
-This is how Glass Barrel got good. Send one of these at a time, and play it again after each one.
+1. [Play a few waves of Glass Barrel](https://nestflowai.github.io/glass-barrel-surfing/) to get a feel for it.
+2. Paste the prompt into a new chat with the strongest Claude model you have. If it stops partway, say "continue".
+3. Save what it gives you as `surf.html` and open it in Chrome on your computer while you're online.
+4. If the page comes up blank, press F12, copy the red text and send it to Claude.
 
-**Ask for one improvement at a time.** Say what you want to see or feel, and leave the code to Claude. For example:
+## Improve the game
 
-- "Give me more speed when I drop down the face, enough to carry me back up to the lip."
-- "Make the surfer bend their knees and lean into each turn, like in real surf video."
-
-**Put a real photo next to it.** Attach a photo of a real wave and a screenshot of yours, and send this:
-
-```text
-The first picture is a real wave. The second is ours, from the same angle. List the five things that give ours away as fake, worst first. Fix only the worst one, show me the same shot again, and tell me if it got closer.
-```
-
-**Ask a new chat what's wrong.** The Claude that built it gets used to it. Open a new chat, attach a screenshot, and send this:
+Ask for one change at a time, then play it again. Three you can copy:
 
 ```text
-This is a screenshot from a surfing game. Be blunt. What looks fake, and what would a surfer laugh at?
+I attached a photo of a real wave and a screenshot of my game. List the five biggest differences, most important first. Fix the first one and tell me what you changed.
 ```
-
-One of those told us our foam looked like plaster.
-
-**Make it test itself.** In Claude Code, send this:
 
 ```text
-Play the game yourself with a script that presses the keys. Try every beach and every size, with the sound on. Catch a wave, get barreled, fall, and paddle back out. Tell me every error and every time the game stopped, then fix them.
+Go through the first two minutes of the game as someone who has never surfed. Find the first place they would get stuck and make it easier.
 ```
 
-This found the worst bug we had. A sound inside the barrel got a bad number and froze the whole game.
+```text
+Add a new beach based on a real one I know. Before you build it, ask me about the wave, the shoreline and the time of day.
+```
