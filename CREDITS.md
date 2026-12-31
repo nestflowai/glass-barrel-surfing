@@ -57,6 +57,28 @@ The songs keep their own licenses and are not covered by the license of the code
 - "Piston" by Sygil. https://opengameart.org/content/piston. License: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Volume and format changed.
 - "Savior" by Alexandr Zhelanov (https://soundcloud.com/alexandr-zhelanov). https://opengameart.org/content/post-punk-style-more-music-inside. License: CC BY 3.0, https://creativecommons.org/licenses/by/3.0/. Volume and format changed.
 
+## Sea and shore sounds
+Real recordings from [Freesound](https://freesound.org), by way of the FSD50K collection, all [CC0](https://creativecommons.org/publicdomain/zero/1.0/) (free for any use). Cut short, cleaned up and mixed by the game as you play. The wind and the palms are made by the game itself.
+
+| What you hear | Recording | By |
+|---|---|---|
+| The open sea | Sea Fonte da Telha, https://freesound.org/s/424736/ | Joaofmms |
+| The roar of each wave | surge_breakers_starke_Brandung1, https://freesound.org/s/380646/ | TommyNF |
+| Waves breaking | sea 01, https://freesound.org/s/425074/ | hmilleo |
+| Waves breaking | sea 03, https://freesound.org/s/425072/ | hmilleo |
+| Waves breaking | Ambience EXT day beach medium waves splash (estoril portugal), https://freesound.org/s/392647/ | corkob |
+| Gulls | GullsChatter, https://freesound.org/s/331685/ | LouisDirector |
+| Gulls | Seagulls_Circling, https://freesound.org/s/207131/ | ahill86 |
+| Gulls | Gull, https://freesound.org/s/73497/ | nigelcoop |
+| Island birds | Ambient noise Kauai, https://freesound.org/s/222635/ | tec studios |
+| Island birds | Birds 2 Kauai, https://freesound.org/s/222634/ | tec studios |
+| A rooster at Macaronis | 161229-Four-Rooster-Calls-Bali, https://freesound.org/s/371881/ | Oxlaey |
+| Magpies at Snapper Rocks | magpie_sqwarks_24_96_stereo, https://freesound.org/s/94926/ | higginsdj |
+| Boats in the harbor at Devereux | shipyard5, https://freesound.org/s/179905/ | timsc |
+| The foghorn at Devereux | foghorn, https://freesound.org/s/99630/ | tec studios |
+| People on the beach | Ocean Beach (loop), https://freesound.org/s/418356/ | SomeoneCool14 |
+| Insects at night | Bugs at night Kauai, https://freesound.org/s/222640/ | tec studios |
+
 ## Home screen video
 Home screen video: Luke Cromwell and Daniel Torobekov, via [Pexels](https://www.pexels.com/license/). Two clips: https://www.pexels.com/video/epic-wave-surfing-at-tropical-paradise-beach-30346347/ and https://www.pexels.com/video/exciting-surfing-experience-on-ocean-waves-39102633/. Trimmed, lightly colored and blended into a loop. Nothing is retouched or generated.
 

@@ -68,7 +68,7 @@ Hold Paddle to go easy and tap it fast to go hard. One tap on Jump drives you up
 
 ### Tricks and tips
 
-**Hit the lip** by riding up hard to the top of the wave. Go fast enough and you fly off it. Let go to land back on the wave, or keep holding up to ride out over the back.
+**Hit the lip** by riding up hard to the top of the wave. Go fast enough and you fly off it. Let go to land back on the wave, or keep holding up to ride out over the back. Your board slows down and sinks, and you paddle back out from there.
 
 **Turn a full 360** by getting some speed, then holding a hard carve and not letting go. On a phone, drag your thumb far to one side and keep it there.
 
@@ -82,9 +82,11 @@ Hold Paddle to go easy and tap it fast to go hard. One tap on Jump drives you up
 
 On a computer, it's been tested in Chrome on Windows with a keyboard and a controller. Macs and Firefox haven't been tested yet. Phone buttons are the newest part, so if something feels off, tell me which phone you're on.
 
-## Music
+## Music and sound
 
 Ten songs by real musicians who let anyone use them, as long as they get credit. The name comes up on screen when a song starts, and they're all in [CREDITS.md](CREDITS.md).
+
+The sea, the birds and the foghorn at Devereux are real recordings. If you'd rather just hear them, turn the music off in Settings. There's one volume bar for the music and one for the waves.
 
 ## Play it without the internet
 
@@ -94,11 +96,11 @@ Click the green **Code** button at the top, then **Download ZIP**. Unzip it, kee
 
 I'm not an engineer. Claude wrote the code.
 
-It started as one sentence, and what came back looked like a toy. So I played it, told Claude what was wrong, and played the next one. The first version I could play had no speed. Then the water looked fake, so we put our wave next to photos of the real Pipeline and fixed whatever looked the most fake. This is try 49.
+It started as one sentence, and what came back looked like a toy. So I played it, told Claude what was wrong, and played the next one. The first version I could play had no speed. Then the water looked fake, so we put our wave next to photos of the real Pipeline and fixed whatever looked the most fake. This is try 50.
 
 The code is Claude's. The surfers' faces and the controller pictures were made with Higgsfield. For some beaches, AI set a real photo in motion. The rest of the photos and video are real, and the people who shot them are in the credits.
 
-**The prompt is in [PROMPT.md](PROMPT.md).** It won't give you this exact game, because this one took 49 tries. It's one prompt with what we learned along the way, so you can skip the bad versions. [Here's what it gave a brand new Claude](https://nestflowai.github.io/glass-barrel-surfing/example/) on the first try, with nothing changed.
+**The prompt is in [PROMPT.md](PROMPT.md).** It won't give you this exact game, because this one took 50 tries. It's one prompt with what we learned along the way, so you can skip the bad versions. [Here's what it gave a brand new Claude](https://nestflowai.github.io/glass-barrel-surfing/example/) on the first try, with nothing changed.
 
 ## Change it
 
@@ -115,7 +117,7 @@ Found a bug, or want a wave added? [Open an issue](../../issues) and say which b
 
 Photos on this page, cropped with the names added: Matt Paul Catalano (Pipeline, also the picture you see when this page is shared), Olivier Dugornay, Ifremer (Teahupo'o), Reed Naliboff (Lower Trestles), Luke Cromwell (the Mentawais), William Veitch (Jeffreys Bay), City of Gold Coast (Snapper Rocks) and Russell Smith (Devereux Beach).
 
-In the game: surf video on the home screen by Luke Cromwell and Daniel Torobekov. Teahupo'o photos by Olivier Dugornay (Ifremer), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), resized, one set in motion with AI. Maps contain modified Copernicus Sentinel data 2024-2026. The land around the beaches comes from real height measurements by Copernicus, NOAA and the U.S. Army Corps of Engineers. The surfers' skin comes from [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), used under the MIT License. Every photographer, song and license is in [CREDITS.md](CREDITS.md).
+In the game: surf video on the home screen by Luke Cromwell and Daniel Torobekov. Teahupo'o photos by Olivier Dugornay (Ifremer), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), resized, one set in motion with AI. Maps contain modified Copernicus Sentinel data 2024-2026. The land around the beaches comes from real height measurements by Copernicus, NOAA and the U.S. Army Corps of Engineers. The surfers' skin comes from [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), used under the MIT License. Every photographer, song, sound recording and license is in [CREDITS.md](CREDITS.md).
 
 ## License
 

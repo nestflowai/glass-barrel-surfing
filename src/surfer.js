@@ -3,7 +3,7 @@ const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),Q=()=>new T.Quaternion(),mix=(a,b,t)
 let deck=x=>shape('step').deck(x);
 // ---------- poses, written in the board's own space: x toward the nose, y up, z away from the wave (heel side)
 // p pelvis, py/pp/pr its yaw (toward the nose), lean, tilt; cy/cp/cr the chest on top of that; hf/hb front and back hand; ff/fb feet x; look: yaw, pitch
-const F_={ff:.21,fb:-.47,tf:.70,tb:.30,prone:0}; // the feet stay where they are planted: only the pop-up moves them
+const F_={ff:.21,fb:-.47,tf:.70,tb:.30,prone:0,sit:0,kf:0,kb:0}; // the feet stay where they are planted: only the pop-up moves them
 export const POSES={
  trim:{p:[-.15,.55,.13],py:.80,pp:.62,pr:-.03,cy:.26,cp:.40,cr:-.03,hf:[.50,.56,-.26],hb:[-.34,.62,-.42],look:[1.46,-.02],...F_},
  // between turns: up a little, the arms hanging loose, the back hand by the hip
@@ -13,6 +13,7 @@ export const POSES={
  // a big round barrel with room to spare: standing tall, arms low, looking out at the light
  tall:{p:[-.14,.71,.08],py:.66,pp:.26,pr:0,cy:.24,cp:.16,cr:0,hf:[.36,.70,-.30],hb:[-.40,.68,-.36],look:[1.50,.05],...F_},
  // going down: weight over the front knee, front arm pointing the way
+ kick:{p:[-.50,.45,.12],py:.74,pp:-.30,pr:.12,cy:.20,cp:.02,cr:.04,hf:[.36,1.00,-.40],hb:[-.74,.80,-.44],look:[1.50,.02],...F_},
  speed:{p:[-.08,.47,.11],py:.78,pp:.66,pr:-.06,cy:.26,cp:.42,cr:-.04,hf:[.60,.50,-.24],hb:[-.42,.64,-.42],look:[1.50,-.06],...F_},
  tube:{p:[-.13,.35,.09],py:.62,pp:.74,pr:0,cy:.40,cp:.36,cr:.02,hf:[.56,.40,-.24],hb:[-.24,.72,-.66],look:[1.50,.16],...F_},
  // toe side, out of the bottom: folded deep at the knees, chest open up the wave, front arm low, back hand reaching for the water
@@ -34,6 +35,10 @@ export const POSES={
  land:{p:[-.06,.34,.06],py:.50,pp:.80,pr:0,cy:.30,cp:.30,cr:0,hf:[.60,.66,-.34],hb:[-.54,.74,-.34],look:[1.45,-.05],...F_},
  pump:{p:[-.04,.62,.08],py:.52,pp:.42,pr:-.02,cy:.34,cp:.32,cr:0,hf:[.50,.98,-.32],hb:[-.52,.98,-.28],look:[1.42,.05],...F_},
  prone:{p:[-.24,.10,0],py:1.571,pp:1.50,pr:0,cy:0,cp:-.30,cr:0,hf:[.55,.12,.36],hb:[.10,-.12,-.36],ff:-1.20,fb:-1.20,look:[1.571,.10],tf:1.571,tb:1.571,prone:1},
+ // sitting astride, waiting: legs hanging in the water on both sides, hands resting on the thighs, back a little round
+ sit:{p:[-.30,.135,0],py:1.571,pp:-.10,pr:0,cy:0,cp:.30,cr:0,hf:[.00,.235,.20],hb:[-.02,.235,-.20],ff:-.02,fb:-.05,look:[1.571,.03],tf:1.45,tb:1.69,prone:0,sit:1},
+ // on the way up and down: both hands on the rails take the weight while the legs swing out over the sides
+ prop:{p:[-.32,.17,0],py:1.571,pp:.62,pr:0,cy:0,cp:-.02,cr:0,hf:[.16,.075,.235],hb:[.16,.075,-.235],ff:-.55,fb:-.58,look:[1.571,.12],tf:1.5,tb:1.64,prone:.35,sit:.55},
  // both hands flat by the ribs, hips up, feet swinging through
  push:{p:[-.32,.50,.02],py:1.25,pp:1.22,pr:0,cy:.05,cp:-.10,cr:0,hf:[.20,.10,.21],hb:[.20,.10,-.21],ff:.02,fb:-.72,look:[1.5,.15],tf:1.0,tb:.7,prone:.22},
  // under a wave: arms straight, all the weight through the hands to sink the nose, one foot pressing the tail
@@ -282,13 +287,13 @@ export async function makeSurfer(who='man'){
   const cq=yaw(P.py+P.cy+n2*.03*noise,P.pp+P.cp,P.pr+P.cr);['spine05','spine04','spine03','spine02','spine01'].forEach((n,i)=>{W[n]=pq.clone().slerp(cq,(i+1)/5);pos[n]=joint(n,par[n])});
   const hq=yaw(P.look[0]+n1*.05*noise,-P.look[1]+.05,P.cr*.4);W.neck01=cq.clone().slerp(hq,.35);pos.neck01=joint('neck01','spine01');W.neck03=cq.clone().slerp(hq,.65);pos.neck03=joint('neck03','neck01');W.head=hq;pos.head=joint('head','neck03');
   // feet flat on the deck, toes to the wave; the right foot is in front
-  for(const [s,fx,ty] of[['_R',P.ff*H,P.tf],['_L',P.fb*H,P.tb]]){const pr=P.prone||0,fq=yaw(ty,0,0);if(pr>.001)fq.slerp(yaw(1.571,2.55,0),pr);W['foot'+s]=fq;W['toe'+s]=fq;const lift=P.lift||0;
-   const heel=rest['foot'+s],sole=V(rest['toe'+s].x-heel.x,0,rest['toe'+s].z-heel.z).multiplyScalar(.5).applyQuaternion(fq);const an=V(fx-sole.x,mix(deck(Math.max(-.85,fx))+heel.y+lift-sole.y*pr,.20,pr*.999),(s==='_R'?.085:-.085)*pr-sole.z);
-   pos['upperleg01'+s]=joint('upperleg01'+s,'root');const out=s==='_R'?.72:mix(.66,-.42,Math.min(1,P.prone*4||0));limb('upperleg01'+s,'upperleg02'+s,'lowerleg01'+s,'lowerleg02'+s,'foot'+s,an,V(out,.15,-1).lerp(V(.1,-1,s==='_R'?.25:-.25),pr),V(0,0,1))}
+  for(const [s,fx,ty] of[['_R',P.ff*H,P.tf],['_L',P.fb*H,P.tb]]){const pr=P.prone||0,fq=yaw(ty,0,0);const si=Math.min(1,P.sit||0),sd=s==='_R'?1:-1;if(pr>.001)fq.slerp(yaw(1.571,2.55,0),pr);if(si>.001)fq.slerp(yaw(1.571-sd*.12,.62,0),si);W['foot'+s]=fq;W['toe'+s]=fq;const lift=P.lift||0;
+   const heel=rest['foot'+s],sole=V(rest['toe'+s].x-heel.x,0,rest['toe'+s].z-heel.z).multiplyScalar(.5).applyQuaternion(fq);const an=V(fx-sole.x,mix(deck(Math.max(-.85,fx))+heel.y+lift-sole.y*pr,.20,pr*.999),(s==='_R'?.085:-.085)*pr-sole.z);if(si>.001){const k=(s==='_R'?P.kf:P.kb)||0;an.lerp(V(fx+.10*k,-.40*H+.05*Math.abs(k),sd*(.30+.07*k)*H),si);an.z+=sd*.16*Math.sin(Math.PI*si)}
+   pos['upperleg01'+s]=joint('upperleg01'+s,'root');const out=s==='_R'?.72:mix(.66,-.42,Math.min(1,P.prone*4||0));limb('upperleg01'+s,'upperleg02'+s,'lowerleg01'+s,'lowerleg02'+s,'foot'+s,an,V(out,.15,-1).lerp(V(.1,-1,s==='_R'?.25:-.25),pr).lerp(V(.85,.55,sd*.55),si),V(0,0,1))}
   for(const [s,h,k] of[['_R',P.hf,1],['_L',P.hb,-1]]){pos['clavicle'+s]=joint('clavicle'+s,'spine01');W['clavicle'+s]=cq.clone();
    const tg=V(h[0]*H+n1*.03*noise*k,h[1]*H+n2*.035*noise,h[2]*H+n1*.02*noise),ra=rest['lowerarm01'+s].clone().sub(rest['upperarm01'+s]).normalize(),ci=cq.clone().invert();
    {const g=tg.clone().sub(joint('upperarm01'+s,'clavicle'+s)).normalize().applyQuaternion(ci),sw=Q().setFromUnitVectors(ra,g);W['clavicle'+s]=cq.clone().multiply(Q().slerp(sw,.22*(1-.6*(P.prone||0))))}
-   pos['upperarm01'+s]=joint('upperarm01'+s,'clavicle'+s);limb('upperarm01'+s,'upperarm02'+s,'lowerarm01'+s,'lowerarm02'+s,'wrist'+s,tg,(k<0?V(.62,-.35,-.60).applyQuaternion(cq).add(V(0,-.55,0)):V(-.15,-.9,.5)).lerp(V(-.2,.8,k*.8),P.prone||0),V(0,0,-1),cq);
+   pos['upperarm01'+s]=joint('upperarm01'+s,'clavicle'+s);limb('upperarm01'+s,'upperarm02'+s,'lowerarm01'+s,'lowerarm02'+s,'wrist'+s,tg,(k<0?V(.62,-.35,-.60).applyQuaternion(cq).add(V(0,-.55,0)):V(-.15,-.9,.5)).lerp(V(-.2,.8,k*.8),P.prone||0).lerp(V(-.75,-.25,k*.75),Math.min(1,P.sit||0)),V(0,0,-1),cq);
    {const full=W['upperarm01'+s],c=W['clavicle'+s],sw=Q().setFromUnitVectors(ra,ra.clone().applyQuaternion(full).applyQuaternion(c.clone().invert())).premultiply(c),[u1,u2]=part('u'+s,sw,full,[.30,.75]);W['upperarm01'+s]=calm('u1'+s,c,u1,22);W['upperarm02'+s]=calm('u2'+s,c,u2,22)}
    {const fd=pos['wrist'+s].clone().sub(pos['lowerarm01'+s]).normalize(),pr=P.prone||0,D=fd.clone().add(V(.10,-.10,-.04)).normalize();basis(PALM[s].d,PALM[s].n,tm);basis(D,V(.10*k,-1,-.22*k).lerp(V(D.y,-D.x,-.22*k),pr),tm2);const h2=Q().setFromRotationMatrix(tm2.multiply(tm.invert()));const lo=W['lowerarm01'+s];W['wrist'+s]=calm('w'+s,lo,part('h'+s,lo,h2,.92)[0],16);W['lowerarm02'+s]=calm('l'+s,lo,part('f'+s,lo,h2.multiply(Q().setFromUnitVectors(rest['wrist'+s].clone().sub(rest['lowerarm01'+s]).normalize(),PALM[s].d)),.45)[0],16)}}
   B.root.position.copy(pos.root);for(const n in B){const p=par[n];lq[n]=p?W[p].clone().invert().multiply(W[n]):W[n];B[n].quaternion.copy(lq[n])}}

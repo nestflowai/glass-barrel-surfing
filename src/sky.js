@@ -5,6 +5,7 @@ export function makeSky(r,tx,day){
  const psun=new T.Vector3();const u={sun:{value:psun},zen:{value:day.zenith},hor:{value:day.horizon},warm:{value:day.warm},cov:{value:0},over:{value:0},glow:{value:1},aur:{value:0},storm:{value:0},ph:{value:null},on:{value:0},pq:{value:new T.Vector4()},gain:{value:new T.Vector3()},sat:{value:1},cl:{value:tx.cloud},sc:{value:day.sunColor}};
  const target=new T.WebGLRenderTarget(4096,1024,{type:T.HalfFloatType,wrapS:T.RepeatWrapping,wrapT:T.ClampToEdgeWrapping,minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter,generateMipmaps:true,depthBuffer:false});
  const du={sx:SX,t:{value:target.texture},sun:{value:day.sun},sc:{value:day.sunColor},night:{value:0},over:{value:0},cl:{value:tx.cloud}};
+ const one=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:false}),dq={skyT:{value:target.texture},sx:{value:1},sun:{value:psun}};
  const paint=()=>{psun.copy(day.sun);psun.x*=day.sx||1;u.cov.value=day.clouds;u.over.value=day.over;u.storm.value=day.storm||0;u.glow.value=day.glow;u.aur.value=day.aurora||0;du.night.value=day.night;du.over.value=day.over;const P=day.photo,on=P&&pic.k===P.k;u.on.value=on?1:0;u.ph.value=pic.t;if(on){u.pq.value.set(P.u,P.a/6.283185,Math.max(.02,P.h*Math.PI/180),P.el*Math.PI/180);u.gain.value.copy(P.gain);u.sat.value=P.sat}
   draw(r,[4096,1024],`uniform sampler2D ph;uniform float on,sat;uniform vec4 pq;uniform vec3 gain;uniform vec3 sun,zen,hor,warm,sc;uniform float cov,over,glow,aur,storm;uniform sampler2D cl;
  void main(){float az_=(v.x-.5)*6.28318,th=v.y*1.570796;vec3 d=vec3(cos(az_)*cos(th),sin(th),sin(az_)*cos(th));
@@ -36,7 +37,8 @@ export function makeSky(r,tx,day){
    float ci=smoothstep(.52,.86,texture2D(cl,vec2(p.x*.05+p.y*.03,p.y*.19)).r+.25*texture2D(cl,p*vec2(.22,.6)).a-.1);c=mix(c,c+mix(hor*.30,sc*.06+warm*.12,.6),ci*.5*smoothstep(.12,.5,d.y)*(1.-over));
    if(over>0.){float b=texture2D(cl,q*.42+.2).r*.6+texture2D(cl,q*1.3).g*.3+texture2D(cl,q*3.7).a*.12,b2=texture2D(cl,(q+sun.xz*.02)*.42+.2).r*.6+texture2D(cl,(q+sun.xz*.02)*1.3).g*.3;
     vec3 lo=mix(zen,hor,.25)*mix(.80,.42,storm),hi=mix(zen,hor,.8)*mix(1.22,1.55,storm)+sc*.20*pow(s,3.);vec3 o=mix(lo,hi,clamp((b-.42)*2.6+(b-b2-.06)*3.,0.,1.));o=mix(hor,o,smoothstep(.0,.28,d.y));c=mix(c,o,over);A=max(A,over);}}
-  gl_FragColor=vec4(max(c,0.),1.-A);}`,{uniforms:u,target})};
+  gl_FragColor=vec4(max(c,0.),1.-A);}`,{uniforms:u,target});
+  draw(r,1,SKYFN+`uniform vec3 sun;void main(){gl_FragColor=vec4(sky(vec3(0.,1.,0.),5.)*.6+sky(normalize(vec3(sun.x,.3,sun.z)),6.)*.25+sky(normalize(vec3(-sun.x,.3,-sun.z)),6.)*.25,1.);}`,{uniforms:dq,target:one})};
  const pic={k:'',t:null};let want='';
  // only the sky in use is unpacked; once it is painted into the shared picture its memory is given back
  const load=async()=>{const P=day.photo;want=P?P.k:'';if(!P)return paint();const t=await new T.TextureLoader().loadAsync(PIC[P.k]);if(want!==P.k){t.dispose();return}t.wrapS=T.RepeatWrapping;t.generateMipmaps=false;t.minFilter=T.LinearFilter;pic.k=P.k;pic.t=t;paint();t.dispose();return true};
@@ -50,7 +52,7 @@ export function makeSky(r,tx,day){
     c=mix(c,vec3(1.35,1.30,1.16)*mix(.55,1.05,smoothstep(.38,.62,mr))*1.5,mo*mix(1.,.2,over));c+=vec3(.5,.58,.75)*(.10*exp(-max(l-1.,0.)*.9)+.022*exp(-l*.16))*mix(1.,.5,over);
     if(n.y>0.){for(int i=0;i<2;i++){vec3 g=n*(i==0?95.:210.),c0=floor(g);float r=h(c0+float(i)*7.);if(r>.90){vec3 o=vec3(h(c0+1.),h(c0+2.),h(c0+3.))*.6+.2;float e=length(fract(g)-o);float b=pow(fract(r*91.7),5.);c+=mix(vec3(.75,.85,1.),vec3(1.,.86,.7),fract(r*37.))*smoothstep(.13,.0,e)*(i==0?.10+1.0*b:.05+.12*b)*op*op*smoothstep(.02,.25,n.y)*(1.-mo);}}}}
    gl_FragColor=vec4(c,1.);}`}));
- m.frustumCulled=false;m.renderOrder=-10;return{tex:target.texture,mesh:m,paint,load}}
+ m.frustumCulled=false;m.renderOrder=-10;return{tex:target.texture,day:one.texture,mesh:m,paint,load}}
 // the sky is painted once, for the way the beach is best known. Going the other way it is read back mirrored
 export const SX={value:1};
 export const SKYFN=`uniform sampler2D skyT;uniform float sx;vec3 sky(vec3 d,float lod){return textureLod(skyT,vec2(atan(d.z,d.x*sx)/6.28318+.5,asin(clamp(d.y,0.,1.))/1.570796),lod+1.).rgb;}`;

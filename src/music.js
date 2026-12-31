@@ -12,7 +12,9 @@ const PACKED=[
 const more=typeof MUSIC_FOLDER==='undefined'?[]:MUSIC_FOLDER; // written in by build.mjs
 export const TRACKS=more.length?more.map(m=>({...m,back:PACKED.find(p=>p.title===m.title)||PACKED[1]||PACKED[0]})):PACKED;
 // a copy without the music folder says how many of the songs it has
-export const FEW=more.length?0:PACKED.length,ALL=10;
+export const FEW=more.length?0:PACKED.length,ALL=typeof SONG_COUNT==='undefined'?10:SONG_COUNT; // SONG_COUNT: written in by build.mjs
+// the choice before the first song
+export const NONE='No music, just the waves';
 export const firstOf=use=>Math.max(0,TRACKS.findIndex(t=>t.use===use)),songBy=t=>`${t.title}${t.artist?' by '+t.artist:''}${t.lic?', '+t.lic:''}`;
 // a blink of silence, only used to open a player
 const HUSH='data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQgAAACAgICAgICAgA==';
@@ -35,5 +37,5 @@ export class Band{constructor(snd,onsong,onend){safe(this,['play','start','level
  hush(off){this.off=off;const a=this.a;if(!a)return;if(off)a.pause();else if(!a.ended)this.go(a)}
  stop(){const c=this.snd.c;if(this.g&&c){const t=c.currentTime;this.g.gain.cancelScheduledValues(t);this.g.gain.setTargetAtTime(0,t,.12);if(this.s)this.s.stop(t+.8)}if(this.a){const a=this.a;a.onended=a.onerror=a.oncanplay=null;if(a.solo)a.pause();else this.e.t=setTimeout(()=>a.pause(),600)}this.s=this.a=this.g=null;this.k=-1}
  // muffled under water, like the rest of the world
- level(v,under,tube=0){if(window.DETAILS&&window.DETAILS.music===0)tube=0;if(!this.out)return;const t=this.snd.c.currentTime;if(this.a&&this.a.solo){const w=v*(under?.35:1);this.a.volume+=(w-this.a.volume)*.12}if(v!==this.v){this.v=v;this.out.gain.setTargetAtTime(v,t,.35)}const k=Math.round(20*Math.min(1,Math.max(0,(tube-.25)/.6)))/20,f=under?420:18000*Math.pow(750/18000,k);if(f!==this.f){const up=f>(this.f||0);this.f=f;this.lp.frequency.setTargetAtTime(f,t,up?.12:.22)}}
+ level(v,under,tube=0,mixing=false){if(window.DETAILS&&window.DETAILS.music===0)tube=0;if(!this.out)return;const t=this.snd.c.currentTime;if(this.a&&this.a.solo){const w=Math.min(1,v*(under?.35:1));this.a.volume+=(w-this.a.volume)*.12}if(v!==this.v){this.v=v;this.out.gain.setTargetAtTime(v,t,mixing?.06:.35)}const k=Math.round(20*Math.min(1,Math.max(0,(tube-.25)/.6)))/20,f=under?420:18000*Math.pow(750/18000,k);if(f!==this.f){const up=f>(this.f||0);this.f=f;this.lp.frequency.setTargetAtTime(f,t,up?.12:.22)}}
 }
