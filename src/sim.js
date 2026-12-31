@@ -64,7 +64,7 @@ export class Ride{static at='pipeline';static size='big';static wind='light';sta
    // inside the break the current helps you out, and outside it the swell helps you in. In the spot itself you go exactly as far as you paddle. Far inside, paddling for the beach, the water running back out holds you where a wave can still take you
    const way=sp>0?mix(1,o.pool?2.5:1.7,ss(0,14,g))*mix(1,0,ss(-95,-125,g)):o.z>-30?0:mix(mix(1,1.6,Math.max(ss(-o.R,-o.R-14,g),ss(20,40,g))),.05,o.pool?0:ss(48,68,g)),a=o.pass==='hit'||o.dv>.3?0:this.v*sp*(way-1);o.adv+=(a-o.adv)*ex(3,dt);if(o.pool)o.z+=(.7*ss(-o.R*.5,-o.R,g)-o.adv)*dt;else if(Math.abs(o.adv)>1e-4)this.drift(-o.adv*dt); /* the pool stands still: only you are carried */
    if(g<-2&&!o.open&&o.inn){o.open=1;this.say('open')}if(g>12)o.inn=1;if(g<-o.R-3&&!o.farr){o.farr=1;this.say('far')}if(g>-o.R+8)o.farr=0}
-  this.phaseS+=dt*(.5+this.stroke*5.4);
+  this.phaseS+=dt*(.5+this.stroke*5.4*mix(.62,1,ss(0,.35,this.arms)));
   // the dive: hold to push the board under. You have about two and a half seconds of it
   const can=o.ph==='go'&&o.pass!=='hit'&&(Math.sin(this.psi)>.5||o.pass==='under'),want=can&&I.dive&&o.breath>0&&!o.gasp||o.pass==='under'&&rel>-4.2-.5*W.H?1:o.pass==='hit'&&o.pt<.9?.55:0;if(can&&I.dive&&o.dv<.05&&!o.down){o.down=1;this.say('down')}if(I.dive&&!can&&o.ph==='go'&&!o.pass&&!o.down){o.down=1;this.say('noface')}if(!I.dive)o.down=o.gasp=0;
   o.breath=cl(o.breath+(want&&o.dv>.3?-dt/4:dt/1.2));if(o.breath<=0)o.gasp=1;const v0=o.dv;o.dv+=(want-o.dv)*ex(want?6.5:4.2,dt);o.dvV=(o.dv-v0)/dt;
@@ -147,7 +147,7 @@ export class Ride{static at='pipeline';static size='big';static wind='light';sta
   if(this.state==='paddle'&&this.f>-.6){const push=.7*(this.wants||I.pump>.4||this.strokes&&(this.restT||0)<1.3?1:.25)*(this.weak?0:1)*ss(-.45,.35,this.f),aim=W.c*(this.easy?.84:.76);if(this.v<aim)this.v+=(aim-this.v)*ex(3.4*push,dt)} // the speed comes from the wave lifting the tail, not from your arms
   if(I.stroke&&this.state==='paddle'){I.stroke=0;if(this.age-(this.lastS||0)>.13){const pq=this.gearB.paddle,p=this.dig(this.age-(this.lastS||0));this.pull(p*pq);this.strokes++;this.stroke=1;this.lastS=this.age;this.say('stroke',this.hard)}}this.rest(dt);this.glide(dt);
   if(I.pump>.4&&this.state==='paddle'){this.v+=.6*dt*(1-this.v/(1.5*this.gearB.paddle*this.sea_));this.stroke=Math.max(this.stroke,.6)}
-  this.stroke*=Math.exp(-dt*1.6);this.phaseS+=dt*(1.6+this.stroke*4.6);
+  this.stroke*=Math.exp(-dt*1.6);this.phaseS+=dt*(1.6+this.stroke*4.6*mix(.68,1,ss(0,.35,this.arms)));
   const er=this.gearB.early,down=(this.weak?.22:1)*9.81*this.steep*(.50+.5*er)*ss(-.05-er,.3-er,this.f);this.v+=(down-.42*this.v*ss(.5,0,this.steep)-.10*this.v)*dt;this.v=cl(this.v,.4,Math.max(5.2,9.5*this.k));this.v=Math.min(this.v,W.c*mix(.80,mix(.915,1.1,ss(.7,1,this.k)),ss(.05,.6,this.f)));
   // lie there too long and it goes on without you: nobody is carried along on their stomach all the way in
   if(this.f>.1&&!this.wants)this.late_=(this.late_||0)+dt;const w_=this.easy?4:2.8;if(this.late_>w_)this.v=Math.min(this.v,W.c*(1-.22*ss(w_,w_+1,this.late_)));
