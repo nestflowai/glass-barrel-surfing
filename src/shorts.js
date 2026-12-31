@@ -6,14 +6,15 @@ export const SHORTS=`uniform vec4 so_;uniform vec3 ho_,ko_;float stop_(vec3 r){r
 export const makeCut=(U,arm)=>{const o=U.so_.value;return(x,y,z)=>arm(Math.abs(x),y,z)||Math.abs(x)>.27?-1:Math.min(o.x-o.z*ss(-.06,.09,z)-y,y-o.y)};
 const NB=48,NY=40;
 // where the cloth hangs: for every direction round the leg and every height, how far it is from the middle of the leg
-export function hang(g,U){const o=U.so_.value,h=U.ho_.value,k=U.ko_.value,p=g.attributes.position,y1=h.y+.05,y0=o.y-.04,dy=(y1-y0)/(NY-1),ax=y=>{const t=(h.y-y)/(h.y-k.y);return[mix(h.x,k.x,t)+.004,mix(h.z,k.z,t)+.018]};
+// close: a shorter pair that is cut closer and comes back in under the seat
+export function hang(g,U,close){const o=U.so_.value,h=U.ho_.value,k=U.ko_.value,p=g.attributes.position,y1=h.y+.05,y0=o.y-.04,dy=(y1-y0)/(NY-1),ax=y=>{const t=(h.y-y)/(h.y-k.y);return[mix(h.x,k.x,t)+.004,mix(h.z,k.z,t)+.018]};
  let R=new Float32Array(NB*NY);for(let i=0;i<p.count;i++){const x=Math.abs(p.getX(i)),y=p.getY(i),z=p.getZ(i);if(y<y0-dy||y>y1+dy||x>.25)continue;const[cx,cz]=ax(y),X=x-cx,Z=z-cz,r=Math.hypot(X,Z),q=Math.round((y1-y)/dy),a=Math.round((Math.atan2(Z,X)/6.28319+1)*NB)%NB;for(let u=-1;u<2;u++)for(let v=-1;v<2;v++){const n=q+u,w=(a+v+NB)%NB;if(n>=0&&n<NY)R[n*NB+w]=Math.max(R[n*NB+w],r)}}
  const at=(R,q,a)=>R[Math.max(0,Math.min(NY-1,q))*NB+(a+NB)%NB],blur=(R,n,keep)=>{for(let t=0;t<n;t++){const S=R.slice();for(let q=0;q<NY;q++)for(let a=0;a<NB;a++){let m=0,s=0;for(let u=-1;u<2;u++)for(let v=-1;v<2;v++){const r=at(R,q+u,a+v);if(r>0){m+=r;s++}}S[q*NB+a]=s?(keep&&R[q*NB+a]>0?R[q*NB+a]:m/s):0}R=S}return R};
  R=blur(R,6,true);R=blur(R,2);
  // cloth never follows the leg back in under a full part: it falls
- for(let q=1;q<NY;q++)for(let a=0;a<NB;a++){const i=q*NB+a;R[i]=Math.max(R[i],R[i-NB]-dy*.055)}
+ for(let q=1;q<NY;q++)for(let a=0;a<NB;a++){const i=q*NB+a;R[i]=Math.max(R[i],R[i-NB]-dy*(close?.42:.055))}
  // the opening is a soft round shape, not the outline of the muscles
- for(let q=0;q<NY;q++){const y=y1-q*dy,t=ss(o.w,o.y,y);let c0=0,c1=0,s1=0,c2=0,s2=0;for(let a=0;a<NB;a++){const r=R[q*NB+a],w=a/NB*6.28319;c0+=r;c1+=r*Math.cos(w)*2;s1+=r*Math.sin(w)*2;c2+=r*Math.cos(2*w)*2;s2+=r*Math.sin(2*w)*2}for(let a=0;a<NB;a++){const w=a/NB*6.28319,i=q*NB+a,f=(c0+c1*Math.cos(w)+s1*Math.sin(w)+c2*Math.cos(2*w)+s2*Math.sin(2*w))/NB;R[i]=Math.max(R[i]+.004,mix(R[i]+.004,f+.004,.45+.45*t))+.004+.013*t}}
+ for(let q=0;q<NY;q++){const y=y1-q*dy,t=ss(o.w,o.y,y);let c0=0,c1=0,s1=0,c2=0,s2=0;for(let a=0;a<NB;a++){const r=R[q*NB+a],w=a/NB*6.28319;c0+=r;c1+=r*Math.cos(w)*2;s1+=r*Math.sin(w)*2;c2+=r*Math.cos(2*w)*2;s2+=r*Math.sin(2*w)*2}for(let a=0;a<NB;a++){const w=a/NB*6.28319,i=q*NB+a,f=(c0+c1*Math.cos(w)+s1*Math.sin(w)+c2*Math.cos(2*w)+s2*Math.sin(2*w))/NB;R[i]=Math.max(R[i]+.004,mix(R[i]+.004,f+.004,close?.25+.45*t:.45+.45*t))+(close?.001+.007*t:.004+.013*t)}}
  R=blur(R,2);
  return(p,r)=>{const s=r[0]<0?-1:1,y=r[1],w=1-ss(o.w-.005,o.w+.105,y);if(w<=0)return p;const[cx,cz]=ax(y),X=Math.abs(p[0])-cx,Z=p[2]-cz,l=Math.hypot(X,Z)||1e-6,a=(Math.atan2(Z,X)/6.28319+1)*NB,b=Math.max(0,Math.min(NY-1.001,(y1-y)/dy)),q=Math.floor(b),e=b-q,a0=Math.floor(a),f=a-a0,g_=(q,a)=>R[Math.min(NY-1,q)*NB+a%NB],v=(g_(q,a0)*(1-f)+g_(q,a0+1)*f)*(1-e)+(g_(q+1,a0)*(1-f)+g_(q+1,a0+1)*f)*e,n=mix(l,Math.max(l,v),w);
   let x=cx+X/l*n;const lim=(.004+.010*ss(o.w,o.y,y))*(1-ss(o.w-.030,o.w+.004,y));if(x<lim)x=lim-(lim-x)*.08;return[s*x,p[1],cz+Z/l*n]}}

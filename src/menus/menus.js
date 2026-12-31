@@ -40,6 +40,10 @@ const daysAt=b=>{if(isPool(b))return POOL_DAYS;const o={};for(const k in DAYS){c
 const noBarrel=()=>BEACHES[S.beach].open?'Never at this beach':S.size==='waist'?'From head high up':'';
 const FIT=()=>S.kind==='roll'?'long':{waist:'long',head:'fish',over:'short',double:'step',triple:'step',small:'long',medium:'fish',big:'step',huge:'step'}[S.size];
 const fitBoard=()=>{if(!S.mineBoard)S.board=FIT()};
+// what is being surfed, in these pages' words: how big, what kind, which board
+const says=c=>{const b=BEACHES[c.at]?c.at:Object.keys(BEACHES).find(k=>BEACHES[k].two===c.at),L=sizesAt(b),z=Object.keys(L).find(k=>SIZE[k]===c.size),k=KINDS[c.kind==='open'?'peel':c.kind];return[(z?L[z][0]:'Big, soft rollers')+(k&&z?', '+k[1]:''),BOARDS[c.board][0]].join('. ')};
+// the beach you are at: the last one you were in the water at, dealt or picked
+const youAre=()=>{const c=S.back;return c&&G.open.includes(c.at)?c:null},homeOf=c=>BEACHES[c.at]?c.at:Object.keys(BEACHES).find(k=>BEACHES[k].two===c.at);
 // everything picked, in the game's own words
 const picked=()=>{const d=S.mode==='day'&&DAY_KIND[S.day]||[],[wind,sky]=SKY[S.weather]||SKY.clear,P=pool();return{at:spot(),size:S.mode==='day'&&d[2]||SIZE[S.size],kind:P?'':S.mode==='day'?d[0]||(S.kind==='peel'?'open':S.kind):S.kind,len:d[1]||'mix',wind:P?'light':wind,wx:sky,hour:S.time,who:S.who,set:S.set,ink:S.ink,board:S.board,paint:S.paint,foot:S.stance,contest:S.session,mine:S.mine}};
 
@@ -71,7 +75,7 @@ const films={i:0,timer:0,ready:false,el:[],sec:7,
   this.el[0].addEventListener('playing',()=>{this.el.slice(1).forEach(v=>v.preload='auto')},{once:true});this.go(0);this.stop()},
  see(){[...$('#films').children].forEach((e,k)=>{const i=k>>1,v=k&1;e.classList.toggle('on',i===this.i&&(!v||(!e.paused&&e.readyState>2)))})},
  go(i){this.i=mod(i,FILMS.length);const v=this.el[this.i],f=FILMS[this.i];clearTimeout(this.timer);if(S.page==='home'&&on){if(!calm){try{v.currentTime=0}catch{}v.play().catch(()=>{})}this.see();setTimeout(()=>this.el.forEach((x,k)=>k!==this.i&&x.pause()),1400);
-   $('#film-label').innerHTML=`<b>${f.place}</b><span>Real footage by ${f.by}</span><div>${FILMS.map((_,k)=>`<button aria-label="Clip ${k+1}" class="${k<this.i?'done':k===this.i?'on':''}"><i></i></button>`).join('')}</div>`;$('#film-label').style.setProperty('--sec',this.sec+'s');$('#film-label').querySelectorAll('button').forEach((b,k)=>b.onclick=()=>this.go(k));
+   $('#film-label').innerHTML=`<b>Filmed ${/^Pipe/.test(f.place)?'at':'in'} ${f.place.replace('The ','the ')}</b><span>Real footage by ${f.by}</span><div>${FILMS.map((_,k)=>`<button aria-label="Clip ${k+1}" class="${k<this.i?'done':k===this.i?'on':''}"><i></i></button>`).join('')}</div>`;$('#film-label').style.setProperty('--sec',this.sec+'s');$('#film-label').querySelectorAll('button').forEach((b,k)=>b.onclick=()=>this.go(k));
    if(!calm)this.timer=setTimeout(()=>on&&this.go(this.i+1),this.sec*1000)}},
  stop(){clearTimeout(this.timer);this.el.forEach(v=>v.pause())}};
 
@@ -182,7 +186,7 @@ const WAYS={
   last?buttons(['Paddle out',ride,1],['Choose the surfer',next]):buttons(['Next',()=>question(Q[n+1]),1],...(S.done>=Q.length?[['Paddle out',ride]]:[]));ask.size()}};
 const deck=makeDeck({el:$('#deck'),app,file,spare:n=>spare(n),views:VIEWS,xy,calm,step:i=>{if(!busy&&S.page==='waves'&&i!==cards.i()){snd.ev('ui');cards.set(i);put('deck')}}});
 const PAGES={
- home(){behind('');words(LOGO);drawTabs(null);buttons();const l=S.last;drawCards({doors:1,items:[{name:'Play now',sub:'3 minutes at a surprise beach',cls:'play main'},{name:'Free surf',sub:'Pick the beach, the waves and the board',cls:'play'},...(l?[{name:'Back to '+BEACHES[l.beach].name,sub:'The last beach you played',cls:'play pic',img:'b/'+l.beach}]:[])],i:()=>-1,set:i=>{at.door=i;[playNow,()=>{S.stage='globe';show('where')},playLast][i]()}});films.go(films.i)},
+ home(){behind('');const l=youAre();words(LOGO+(l?`<p class="here">You’re at <b>${G.place(l.at).name}</b><span>${G.where(l.at)}</span></p>`:''));drawTabs(null);buttons();drawCards({doors:1,items:[{name:'Play now',sub:'3 minutes at a surprise beach',cls:'play main'},{name:'Free surf',sub:'Pick the beach, the waves and the board',cls:'play'},...(l?[{name:'Go back out',sub:'At '+G.place(l.at).name,cls:'play pic',img:'b/'+homeOf(l)}]:[])],i:()=>-1,set:i=>{at.door=i;[playNow,()=>{S.stage='globe';show('where')},playLast][i]()}});films.go(films.i)},
  where(){const r=region();globe.wake();if(S.stage==='globe'){
    behind(globe.bad?r.pic:'');words(`<h1>${r.name}</h1><p>${r.line}</p>`);drawTabs(null);buttons([r.soon?'Coming later':r.beaches.length>1?'See the beaches':'Go to '+BEACHES[r.beaches[0]].name,next,1,r.soon]);
    drawCards({same:cards&&cards.id==='regions',id:'regions',items:REGIONS.map(x=>({name:x.name,sub:x.soon?'Coming next':x.beaches.length>1?x.beaches.length+' beaches':BEACHES[x.beaches[0]].name,img:x.pic,cls:x.soon?'soon':''})),i:()=>REGIONS.indexOf(region()),set:i=>pickRegion(REGIONS[i].k)})}
@@ -227,7 +231,7 @@ function ride(){if(busy||(S.page==='where'&&S.stage==='globe'&&region().soon))re
 const playNow=()=>{if(!busy)G.now()};
 // what you had last time, beach, waves, surfer and all
 function recall(l){for(const k of KEEP)if(l[k]!==undefined)S[k]=l[k];if(!BEACHES[S.beach]||!G.open.includes(S.beach)){S.beach='pipeline';S.half=0;S.mode='day';S.day='barrels'}if(!OUTFITS[S.who])S.who='man';if(!OUTFITS[S.who][S.set])S.set=Object.keys(OUTFITS[S.who])[0];if(!INKS[S.ink])S.ink='reef';if(!PAINTS[S.paint])S.paint='sunset';if(!BOARDS[S.board]){S.board='step';S.mineBoard=false}if(!SESSIONS[S.session])S.session='off';S.region=regionOf(S.beach);const b=S.board;if(S.mode==='day'||!sizes()[S.size]||!weathers()[S.weather]||!TIMES[S.time])setDay(S.day);else{set('kind',KINDS[S.kind]?S.kind:'peel');S.mode='build';S.own=own();S.done=4}S.said='';if(S.mineBoard)S.board=b}
-function playLast(){const l=S.last;if(!l||busy)return;recall({...l});ride()}
+function playLast(){const l=youAre();if(!l||busy)return;G.go(l)}
 // only the main button goes on
 function next(){if(busy)return;const r=region();if(S.page==='where'){if(S.stage==='globe'){if(!r.soon)flyDown('beaches')}else show('waves')}else if(S.page==='waves')show('surfer')}
 function back(){if(busy)return;snd.ev('ui');if(S.page==='where'){if(S.stage==='beaches'){S.stage='globe';cards=null;Object.assign(globe.V,globe.home());if(region().beaches.includes(S.beach)){globe.V.lat=BEACHES[S.beach].at[0];globe.V.lon=BEACHES[S.beach].at[1]}globe.V.r*=2.4;PAGES.where();steps();put('cards');globe.to(...region().look,1000)}else show('home')}
@@ -280,12 +284,12 @@ globe.pins();ver();films.start();
 films.el[0].addEventListener('playing',()=>setTimeout(()=>globe.wake(),1500),{once:true});
 return{
  // from the start, or back from one of the game's own pages to where you were
- open(){on=true;S.last=save.get('menu',null)||S.last;busy=false;cls('fly',false);grip();kindNow();song();show('home')},
+ open(){on=true;S.last=save.get('menu',null)||S.last;S.back=save.get('back',null);if(!S.back&&S.last)S.back=picked();busy=false;cls('fly',false);grip();kindNow();song();show('home')},
  again(){on=true;S.stance=G.foot();grip();kindNow();song();sign();ver();if(S.page==='home')films.go(films.i);else if(S.page==='surfer'){figure.enter();PAGES.surfer()}paint()},
  // one of the game's own pages is in front: hold still. close: into the water, nothing here may cost anything any more
  hold(){if(!on)return;on=false;films.stop();cls('held',true)},close(){on=false;films.stop();figure.leave();behind('');cls('held',false)},
  sign(){sign();ver()},get on(){return on},
  frame(dt){cls('held',!on);if(on)pad(dt);if(!on)return;if(S.page==='where'||app.classList.contains('fly'))globe.frame(performance.now());if(S.page==='surfer')figure.frame(dt);song()},
  // for the tests
- S,show,act,deck,ask,asked,answers,openWay,setOwn,films,globe,figure,next,setBeach,setDay,PAGES,rows,at:()=>at,put,busy:()=>busy,waveView,beachView,picked,roots,$,$$,data:{REGIONS,BEACHES,VIEWS,KINDS,SIZES,WEATHER,TIMES,OUTFITS,daysAt,sizesAt,set}};
+ says,S,show,act,deck,ask,asked,answers,openWay,setOwn,films,globe,figure,next,setBeach,setDay,PAGES,rows,at:()=>at,put,busy:()=>busy,waveView,beachView,picked,roots,$,$$,data:{REGIONS,BEACHES,VIEWS,KINDS,SIZES,WEATHER,TIMES,OUTFITS,daysAt,sizesAt,set}};
 function kindNow(){data('brand',inp.brand);if(inp.kind==='pad')kind('pad');else if(inp.kind==='touch')kind('touch');sym()}}

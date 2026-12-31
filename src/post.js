@@ -35,7 +35,7 @@ export class Post{constructor(r,samples=4){this.r=r;this.s=new T.Scene();this.c=
  // where the camera was one picture ago, so that the last pass knows what moved and how far
  move(cam,at,py,dt){const F=this.fin.uniforms,v=this.vp||(this.vp=new T.Matrix4()),q=this.v3||(this.v3=new T.Vector3());cam.updateMatrixWorld();const far=q.copy(cam.position).distanceTo(F.cp.value);F.pvp.value.copy(v);v.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);
   const e=cam.matrixWorld.elements,ty=Math.tan(cam.fov*Math.PI/360),tx=ty*cam.aspect;F.cp.value.copy(cam.position);F.cx.value.set(e[0],e[1],e[2]).multiplyScalar(tx);F.cy.value.set(e[4],e[5],e[6]).multiplyScalar(ty);F.cz.value.set(-e[8],-e[9],-e[10]);F.py.value=py;
-  const d=Math.max(1,at.distanceTo(cam.position));q.copy(at).project(cam);F.who.value.set(q.x*.5+.5,q.y*.5+.5,.95/(d*tx),1.15/(d*ty));F.mb.value=this.blur===false||far>1.5||dt<=0?0:.12*Math.min(1,.0167/dt)}
+  const d=Math.max(1,at.distanceTo(cam.position));q.copy(at).project(cam);F.who.value.set(q.x*.5+.5,q.y*.5+.5,.95/(d*tx),1.15/(d*ty));F.mb.value=this.blur===false||far>1.5||dt<=0?0:.05*Math.min(1,.0167/dt)}
  samples(n){if(this.main.samples!==n){this.main.samples=n;this.main.dispose()}}
  size(w,h){this.main.setSize(w,h);let a=w>>1,b=h>>1;for(const m of this.m){a=Math.max(2,a);b=Math.max(2,b);m[0].setSize(a,b);m[1].setSize(a,b);a>>=1;b>>=1}this.ry.setSize(this.m[2][0].width,this.m[2][0].height);this.ray.uniforms.ar.value.set(Math.min(1.6,w/h),1);this.fin.uniforms.asp.value.set(w/h*1.6,1.6)}
  // the mood of the hour: where the sun stands on the picture, and what it does to the colors

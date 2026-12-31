@@ -5,6 +5,7 @@
 // top, side, sand: [kind, share, 1 likes one half of the patches, -1 the other]. fill: how many spots have something on them. look: colors for a kind here [dark side, light side, how strong], size: from, to
 const CORAL={shape:[.16,.93,3,0],grain:[1,0,0,1],more:0,dunes:.22,rock:[[.085,.070,.045],[.50,.42,.30],[.10,.09,.025],[.33,.29,.10],[.46,.20,.27]],mix:[0,.80,.60,0],fill:[.74,.42,.028]};
 export const BOTTOM={
+ silverdragon:{...CORAL,share:0,deep:3.2,slope:0,shape:[.02,.1,3,0],dunes:.30,rock:[[.09,.07,.045],[.26,.20,.13],[.09,.07,.045],[.20,.16,.10],[.20,.16,.10]],mix:[0,0,0,0],fill:[0,0,0],top:[['cob',1]],side:[['cob',1]],sand:[['cob',1]],look:{cob:[[.13,.105,.07],[.28,.22,.15]]},size:{cob:[.3,.5]},fish:[]},
  trespalmas:{...CORAL,map:1},
  // old limestone, flat as a table, cut by cracks and channels full of sand. A dark brown fuzz of turf on it, pink crust, and only a few heads of cauliflower coral
  pipeline:{...CORAL,map:1,cap:3.9,shape:[.34,.52,4,.90],grain:[.8,.25,-.3,.55],more:.31,dunes:.16,rock:[[.050,.030,.018],[.42,.29,.17],[.075,.040,.014],[.300,.165,.060],[.56,.21,.26]],mix:[.26,.75,.15,.55],fill:[.30,.26,.012],

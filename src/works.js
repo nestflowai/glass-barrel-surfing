@@ -55,16 +55,17 @@ export function works(h){const{grp,mat,box,add,cap,sph,mm,rr,rnd,cols,spot,ang}=
    c=lit(c,normalize(n+(vec3(f,h,id)-.5)*.16),1.);
    if(gl>0.){ // tall panes of clear glass with bronze bars. Behind them a warm room with plants and lamps
     vec2 G=vec2(.925,1.55),q=p/G+vec2(.5,.26),u=abs(fract(q)-.5)*G;float bar=max(smoothstep(.030+px,.030,G.x*.5-u.x),smoothstep(.030+px,.030,G.y*.5-u.y))*min(1.,.06/px),wi=floor(vu.x/6.),fr=.05+.95*pow(1.-abs(dot(V,n)),5.);
-    vec2 pr=vec2(vu.x,p.y)-V.xy/max(abs(V.z),.25)*2.6*vec2(1.,.6);float lf=smoothstep(.47,.55,texture2D(cl,pr*vec2(.10,.085)).g*.6+texture2D(cl,pr*vec2(.31,.26)).a*.4+.20*smoothstep(4.2,.8,pr.y)-.10*smoothstep(3.,8.,pr.y));vec2 lg=vec2(fract(pr.x/3.1)-.5,fract((pr.y+hs(vec2(floor(pr.x/3.1),3.))*2.)/4.)-.5)*vec2(3.1,4.);float lp=smoothstep(.34,.20,length(lg))*step(4.2,pr.y);
-    vec3 room=mix(vec3(.62,.36,.16),vec3(.95,.66,.36),smoothstep(6.5,1.,pr.y))*(.55+.35*hs(vec2(wi,9.)));room=mix(room,vec3(.05,.075,.02),lf*.80);room+=vec3(1.4,.95,.5)*lp;
-    vec3 g_=room*mix(.34,.70,night)*(.5+.5*mix(1.,.5,arch))+mix(fogC,amb*1.3,.5)*fr*mix(.95,.4,night)+(amb*.10+sc*.01);c=mix(c,mix(g_,vec3(.060,.050,.040)*(amb+.3+night*.5),bar*.92),gl);}
+    vec2 pr=vec2(vu.x,p.y)-V.xy/max(abs(V.z),.25)*2.6*vec2(1.,.6);float lf=smoothstep(.42,.62,texture2D(cl,pr*vec2(.10,.085)).g*.6+texture2D(cl,pr*vec2(.31,.26)).a*.4+.20*smoothstep(4.2,.8,pr.y)-.10*smoothstep(3.,8.,pr.y));vec2 lg=vec2(fract(pr.x/3.1)-.5,fract((pr.y+hs(vec2(floor(pr.x/3.1),3.))*2.)/4.)-.5)*vec2(3.1,4.);float lp=smoothstep(.34,.20,length(lg))*step(4.2,pr.y);
+    vec3 room=mix(vec3(.62,.36,.16),vec3(.95,.66,.36),smoothstep(6.5,1.,pr.y))*(.55+.35*hs(vec2(wi,9.)));room=mix(room,vec3(.05,.075,.02),lf*.62);room+=vec3(1.4,.95,.5)*lp;room+=vec3(.55,.33,.14)*exp(-dot(lg,lg)*1.6)*step(3.6,pr.y);
+    {float cu=smoothstep(1.02,1.38,abs(p.x)+.06*sin(p.y*.9+wi)),fo=.5+.5*sin(p.x*38.+sin(p.y*.8+wi*3.)*1.2);room=mix(room,vec3(.60,.53,.43)*(.50+.42*fo)*(1.05-.03*p.y),cu*.86*step(k,.5));} // linen curtains, drawn back
+    // and in the glass the hall itself: bright roof above, palms, the ribs of the arches
+    vec3 Rw=reflect(-V,n);float pa_=texture2D(cl,vec2(Rw.x*1.1+wp.x*.012,Rw.y*1.5+.2)).g*.6+texture2D(cl,vec2(Rw.x*3.7+wp.x*.03,Rw.y*4.1)).a*.4,sky_=smoothstep(.02,.22,Rw.y+(pa_-.5)*.55);vec3 mir=mix(vec3(.035,.055,.028)*(amb*1.5+sc*.06),mix(fogC,amb*1.6,.35),sky_)*(1.-.8*night);room+=mir*(.10+.9*fr)*.9;
+    vec3 g_=room*mix(.34,.70,night)*(.5+.5*mix(1.,.5,arch))+mix(fogC,amb*1.3,.5)*fr*mix(.95,.4,night)+(amb*.10+sc*.01);c=mix(c,mix(g_,vec3(.060,.050,.040)*(amb+.3+night*.5)*(.75+1.5*smoothstep(.030,.012,min(G.x*.5-u.x,G.y*.5-u.y))*smoothstep(.02,.006,px)),bar*.92),gl);}
    if(k>2.5&&k<3.5&&vc.z>.5&&vc.z<1.5){float sn=smoothstep(1.1,1.5,vu.y+(h-.5)*.4);c=mix(c,vec3(.80,.84,.90)*(sc*.318*max(sun.y,0.)+amb)+night*vec3(.03,.05,.05),sn);}
    c+=em;if(night>0.&&k>4.5)c+=br*vec3(1.30,.70,.32)*night*(1.5*exp(-p.y*.22)+.10);if(night>0.&&k<1.5)c+=br*vec3(1.30,.74,.35)*night*(1.05*exp(-max(p.y-6.2,0.)*.30)*step(6.2,p.y)*(.55+.45*cos(vu.x*1.0472+3.1416))+.95*exp(-p.y*.42)*step(p.y,6.2)+.12)*mix(.62,1.,step(9.,vc.y))*(1.-gl);
    hz(c);gl_FragColor=vec4(c,1.);}`,{side:T.DoubleSide})),.3));
  const brick=[.42,.35,.265],stone=[.50,.43,.34],iron=[.075,.060,.048],cedar=[.30,.165,.075],bulb=[1,.93,.80];
  for(const[x,z,H,ry]of pier){box(x,D+H/2,z,.85,H,.5,brick,ry);box(x,D+H+.1,z,1.05,.22,.66,stone,ry)}
- // ---- where the waves come out: a row of low dark mouths in the wall at the water's edge
- for(let i=0;i<9;i++)box(CX-28+i*7,.05,P.back+.30,4.6,1.05,.2,[.012,.013,.014]);
  // ---- the gallery: a cedar balcony along the hall, with a string of lights
  const gy=D+w.gy,gz=w.z+1.7,runs=[[w.x0+1,w.x1-1]];
  for(const[a,b]of runs){const L=b-a,cx=CX+(a+b)/2;box(cx,gy,gz,L,.22,3.2,cedar);box(cx,gy+1.08,gz+1.55,L,.08,.13,cedar);box(cx,gy+.58,gz+1.55,L,.035,.035,iron);const n=Math.round(L/6);for(let i=0;i<=n;i++){const x=CX+a+i*L/n;box(x,D+w.gy/2,gz+1.45,.20,w.gy,.20,iron);box(x,gy+.55,gz+1.55,.09,1.1,.09,iron);box(x,gy-.75,gz+.7,.12,.12,2.1,iron,0,.62);if(i<n)for(let j=1;j<10;j++)box(x+j*L/n/10,gy+.55,gz+1.55,.028,1.05,.028,iron);

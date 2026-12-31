@@ -40,7 +40,7 @@ export class Sound{constructor(){this.on=true;this.vol=1;this.land=new Shore(thi
   else if(/Bottom/.test(n)){this.hit('lowpass',900,240,.38,.34,'brown');N(c,.02,.05)}
   else if(/takeoff|drop/i.test(n)){N(0,0,.05);N(2,.08,.05)}
   else N(c,0,.05)}
- ev(k,d){if(k==='wipe'){this.hit('lowpass',2400,120,1.7,.95);this.hit('lowpass',200,60,1.5,1.2,'brown')}
+ ev(k,d){if(k==='bump'){this.hit('lowpass',420,110,.16,.35+.35*d,'brown');this.hit('bandpass',1500,700,.10,.05+.08*d);return}if(k==='wipe'){this.hit('lowpass',2400,120,1.7,.95);this.hit('lowpass',200,60,1.5,1.2,'brown')}
   if(k==='pump')this.hit('bandpass',900,2600,.28,.16+.10*d);if(k==='down')this.hit('lowpass',1500,260,.45,.5);if(k==='under')this.hit('lowpass',260,70,1.5,1.3,'brown');if(k==='washed'){this.hit('lowpass',2200,140,1.6,.9);this.hit('lowpass',220,60,1.4,1.2,'brown')}if(k==='stroke')this.hit('bandpass',1100,500,.22,.07);if(k==='land'){this.hit('lowpass',3200,300,.5,.55);this.hit('lowpass',160,60,.3,1,'brown')}if(k==='launch')this.hit('bandpass',1400,4200,.5,.35);if(k==='lip')this.hit('bandpass',2600,900,.55,.5);
   if(k==='grab'){this.hit('lowpass',900,300,.09,.35,'brown');this.pluck(440,.05,0,.3)}
   if(k==='smack'){const q=.6+.4*d.q;this.hit('highpass',2600,1400,.07,.75*q,'white',.8);this.hit('lowpass',420,90,.24,.95*q,'brown');this.hit('bandpass',3400,1500,.85,.52*q,'white',.6);this.hit('highpass',5200,7600,1.25,.13*q)}

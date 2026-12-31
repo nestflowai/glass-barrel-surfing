@@ -9,9 +9,12 @@ export const BOARDS={
  long:{name:'Longboard 9\'2"',L:110,W:22.75,D:3,vol:70,n:18.2,t:14.8,wp:.51,rk:[4.4,3.2],tail:'square',fins:'single',p:2.1,rail:.72,fo:0.8341,turn:.60,loose:.30,note:'9\'2" x 22 3/4" x 3", 70 liters. Catches waves early and glides. Slow to turn, and the nose digs in if you stand up late.'}};
 // which one a surfer would take down to the beach
 export const FIT={small:'long',medium:'fish',roll:'long',over:'short',big:'step',huge:'step'};
-// How far outside the break each one still gets into a wave, in wave sizes (32 is a good usual one). A long board floats high and slides in early, on the softest rollers too.
-// A short one sits low in the water: it needs a wave with a steep face, so a small or a rolling one goes by underneath. 0: not on this wave
-export const reach=(ride,S)=>{const soft=S.set&&S.set.same?0:S.size==='roll'||S.kind==='roll'?2:S.size==='small'?1:0;return ride==='long'?soft?44:38:ride==='fish'?[30,24,14][soft]:soft?0:ride==='short'?26:32};
+// How far outside the break each one still gets into a wave, in wave sizes (32 is a good usual one). A long board floats high and slides in early, on anything from knee high up.
+// A short one sits low in the water: in small or rolling waves you have to be close to where they break
+const kindOf=S=>S.set&&S.set.same?'pool':S.size==='roll'||S.kind==='roll'?'roll':S.size;
+export const reach=(ride,S)=>{const s=kindOf(S),q=(a,b,c,d)=>s==='roll'?a:s==='small'?b:s==='medium'?c:d;return ride==='long'?q(62,62,56,56):ride==='fish'?q(22,26,30,30):ride==='short'?q(12,12,22,26):q(14,14,26,32)};
+// How hard it is to get into, 0 to 1. Nothing is out of reach, but a small wave barely moves a short board: you have to dig, in a rhythm, right up to the moment it lifts you
+export const effort=(ride,S)=>{const s=kindOf(S);return({short:{small:1,roll:.85,medium:.5},step:{small:1,roll:.85,medium:.45},fish:{small:.3,roll:.4}}[ride]||{})[s]||0};
 // Where a board floats with somebody on it. y: the board against the water in meters (minus is under), pitch: how far the nose lifts. Lying down it carries you flat.
 // Sitting puts all of you behind the middle: what the board can't carry, you sink into the water yourself. A short one goes under at the tail with the nose in the air, a lighter surfer stays higher, a longboard stays flat on top
 // Standing still, a board only carries you while it moves: 'stand' is how deep it would go in the end

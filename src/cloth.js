@@ -8,8 +8,8 @@ export const cutter=(U,t,b)=>{const sh=U.sh_.value,el=U.el_.value,wl=U.wl_.value
   const sl=t<1.5?-1:((t<2.5?.62:t<3.5?1.90:9)-s)*.26,k=m2.z,neck=m1.x+(b>1.5?.020:.008)*k+mix(.26,-.16,m2.w)*Math.max(Math.min(z,.085*k)-.02*k,0)-2.2*(1-m2.w)*Math.max(z-.085*k,0)-y;
   const leg=b<1.5?-1:b<2.5?y-(m1.z-.135*k):b<3.5?y-(m2.x+.042):1;if(b>1.5)return on&&s>.25?sl:Math.min(neck,leg);
   let c=-1;if(t>1.5)c=on&&s>.25?sl:Math.min(neck,y-(m1.y-HEM*k));
-  else if(t>.5){const f=ss(-.045,.045,z-.010),xs=mix(.0895,.0985,f);c=Math.min(y-bu.y+.080,oval(x,bu.y+mix(.095,.125,f)-y,xs-.0148,mix(.085,.088,f)),oval(.176-x,bu.y+mix(.088,.100,f)-y,.176-xs-.0148,mix(.092,.100,f)),.172-x,m1.x+.034-y)}
-  if(b>.5&&b<1.5&&!on){const zf=ss(-.05,.05,z),lo=m1.z-.012-.024*(1-ss(.030,.085,x))+mix(.056,.092,zf)*Math.pow(cl(x/.165,0,1),mix(1.5,1.05,zf));c=Math.max(c,Math.min(m1.z+.160-y,(y-lo)*.8))}
+  else if(t>.5){const f=ss(-.02,.045,z),u=(Math.sqrt(x*x+.0008)-.087)/.075,e=y-bu.y,T_=mix(-.034,.050-mix(.055,.095,ss(.06,.11,x))*u*u,f),cu=Math.min(e+.066,(T_-e)*.8),st=Math.min(.0085-Math.abs(x-mix(.066,.088,f)),m1.x+.034-y,e+.03),h=Math.max(.030-Math.abs(cu-st),0)/.030;c=Math.min(Math.max(cu,st)+h*h*.0075,e+.066,.172-x)}
+  if(b>.5&&b<1.5&&!on){const zf=ss(-.05,.05,z),lo=m1.z-.012-.024*(1-ss(.030,.085,x))+mix(.056,.092,zf)*Math.pow(cl(x/.165,0,1),mix(1.5,1.05,zf));c=Math.max(c,Math.min(m1.z+.114+.45*x*x+.026*(1-ss(-.05,.03,z))-y,(y-lo)*.8))}
   return c}};
 export const HEM=.075; // how far a shirt comes down over the waistband
 // The folds a bent joint makes, in meters. r: resting point. The same lines move the cloth and shade it

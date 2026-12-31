@@ -194,7 +194,7 @@ These pictures and clips keep their own licenses and are not covered by the lice
 | Teahupo'o | Olivier Dugornay (Ifremer) | https://commons.wikimedia.org/wiki/File:Vague_de_Teahupoo_(Tahiti)_(Ifremer_00783-89469_-_49360).jpg | CC BY 4.0 |
 | Teahupo'o | Olivier Dugornay (Ifremer) | https://commons.wikimedia.org/wiki/File:Vague_de_Teahupoo_(Tahiti)_(Ifremer_00783-89469_-_49370).jpg | CC BY 4.0 |
 
-The map outlines from Overture and OpenStreetMap are in `src/bellsdata.js`, `src/chicamadata.js`, `src/glanddata.js`, `src/jbtown.js`, `src/lobosdata.js`, `src/lowersdata.js`, `src/ninedata.js`, `src/noronhadata.js`, `src/pipedata.js`, `src/rincondata.js`, `src/sebastiandata.js`, `src/snapdata.js`, `src/teahouses.js` and `src/uluwatudata.js`. That data is shared under the [ODbL](https://opendatacommons.org/licenses/odbl/).
+The map outlines from Overture and OpenStreetMap are in `src/bellsdata.js`, `src/chicamadata.js`, `src/dragondata.js`, `src/glanddata.js`, `src/jbtown.js`, `src/lobosdata.js`, `src/lowersdata.js`, `src/ninedata.js`, `src/noronhadata.js`, `src/pipedata.js`, `src/rincondata.js`, `src/sebastiandata.js`, `src/snapdata.js`, `src/teahouses.js` and `src/uluwatudata.js`. That data is shared under the [ODbL](https://opendatacommons.org/licenses/odbl/).
 
 ## The menus
 The pictures and clips of the menus are files in the folder called `menus`. They keep their own licenses and are not covered by the license of the code. Photos were cropped and resized. The photos of waves, weather and times of day show real waves from around the world, not always the beach you picked.
@@ -306,3 +306,5 @@ In the folder called `beaches`. The game shows them on the beach pages, with the
 | Shape of the reef at Rincón | NOAA | Laser depth survey | Public domain |
 | Shape of the reef at Pipeline | U.S. Army Corps of Engineers | Depth survey | Public domain |
 | Outline of the reef at Teahupo'o (the depths are estimated) | Contains modified Copernicus Sentinel data 2025 | Drawn from satellite pictures | Copernicus free and open data |
+
+The Silver Dragon (Qiantang River, Hangzhou): building outlines and heights from the Overture Maps Foundation, with data © OpenStreetMap contributors ([ODbL](https://opendatacommons.org/licenses/odbl/)), Microsoft and Esri Community Maps. Riverbanks: contains modified Copernicus Sentinel data. Menu photo: via Pexels, https://www.pexels.com/photo/illuminated-skyline-of-hangzhou-zhejiang-china-20438291/ (Pexels License).

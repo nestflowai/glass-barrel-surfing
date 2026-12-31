@@ -3,7 +3,7 @@
 // The wave you are dealing with is one of them. The others are drawn from here, so nothing changes when the next one becomes yours.
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},ex=(k,dt)=>1-Math.exp(-k*dt);
 // how far apart (in wave sizes, 88 is about ten seconds), how many stand behind yours while you ride, how tall and how wide those look. Long points hold the most
-export const SETS={riyue:{n:4,gap:80,tall:.84,wide:160},sebastian:{n:3,gap:80,tall:.85,wide:200},lobos:{n:4,gap:92,tall:.88,wide:280},chicama:{n:4,gap:86,tall:.88,wide:330},uluwatu:{n:3,gap:92,tall:.86,wide:260},kumari:{n:3,gap:92,tall:.86,wide:260},cloud9:{n:3,gap:84,tall:.84,wide:150},cloudbreak:{n:3,gap:96,tall:.83,wide:190},tsurigasaki:{n:3,gap:88,tall:.84,wide:260},nazare:{n:3,gap:120,tall:.84,wide:300},noronha:{n:3,gap:88,tall:.83,wide:190},skeletonbay:{n:3,gap:92,tall:.86,wide:340},gland:{n:3,gap:92,tall:.86,wide:260},pipeline:{n:2,gap:90,tall:.80,wide:150},trestles:{n:3,gap:82,tall:.86,wide:230},jbay:{n:3,gap:86,tall:.88,wide:320},macaronis:{n:3,gap:82,tall:.84,wide:230},teahupoo:{n:1,gap:98,tall:.78,wide:130},bells:{n:3,gap:88,tall:.85,wide:260},trespalmas:{n:3,gap:92,tall:.82,wide:220},devereux:{n:3,gap:84,tall:.84,wide:170},snapper:{n:3,gap:80,tall:.86,wide:300},unstad:{n:2,gap:88,tall:.84,wide:200}};
+export const SETS={silverdragon:{n:0,gap:88,tall:1,wide:1,alone:1},riyue:{n:4,gap:80,tall:.84,wide:160},sebastian:{n:3,gap:80,tall:.85,wide:200},lobos:{n:4,gap:92,tall:.88,wide:280},chicama:{n:4,gap:86,tall:.88,wide:330},uluwatu:{n:3,gap:92,tall:.86,wide:260},kumari:{n:3,gap:92,tall:.86,wide:260},cloud9:{n:3,gap:84,tall:.84,wide:150},cloudbreak:{n:3,gap:96,tall:.83,wide:190},tsurigasaki:{n:3,gap:88,tall:.84,wide:260},nazare:{n:3,gap:120,tall:.84,wide:300},noronha:{n:3,gap:88,tall:.83,wide:190},skeletonbay:{n:3,gap:92,tall:.86,wide:340},gland:{n:3,gap:92,tall:.86,wide:260},pipeline:{n:2,gap:90,tall:.80,wide:150},trestles:{n:3,gap:82,tall:.86,wide:230},jbay:{n:3,gap:86,tall:.88,wide:320},macaronis:{n:3,gap:82,tall:.84,wide:230},teahupoo:{n:1,gap:98,tall:.78,wide:130},bells:{n:3,gap:88,tall:.85,wide:260},trespalmas:{n:3,gap:92,tall:.82,wide:220},devereux:{n:3,gap:84,tall:.84,wide:170},snapper:{n:3,gap:80,tall:.86,wide:300},unstad:{n:2,gap:88,tall:.84,wide:200}};
 export const MACHINE={n:1,gap:115,tall:1,wide:400}; // the wave pool: one every thirteen seconds, each the same as the last, breaking at the same spot in the middle
 export const ALONE={n:0,gap:88,tall:1,wide:1,alone:1}; // a place that is not in the list, or one with same set in PLACES, has no neighbors at all
 export const BACK=32,FRONT=2; // you can catch them from this far outside the break to this far inside it
@@ -18,14 +18,14 @@ export class Train{
  z(i,zc){let z=zc;for(let j=this.i;j<i;j++)z-=this.gap(j);for(let j=this.i;j>i;j--)z+=this.gap(j-1);return z}
  pos(i){const n=this.S.set.n+1;return(((this.s0+i)%n)+n)%n}
  lull(i){return!this.S.set.same&&this.pos(i)===this.S.set.n}
- size(i){return this.S.set.same?1:this.lull(i)?.34:[.95,1.03,1.07,1][this.pos(i)%4]}
+ size(i){return this.S.set.same?1:this.lull(i)?this.low||.34:[.95,1.03,1.07,1][this.pos(i)%4]}
  brk(i){return this.zl+(this.lull(i)?34:0)*this.S.k-(this.S.set.same?0:(this.rn(i,1)-.5)*7*this.S.k)} // a small one breaks closer in, and no two on exactly the same spot
  // how far along a wave is at its peak, by where it stands: under zero it is still green
  // It stands up little by little over many seconds, not all in the last two: q/8.87 is the seconds left
  age(i,z){const S=this.S,q=(z-this.brk(i))/S.k,s=q/8.87;return q<0?-.7*(1-Math.exp(s/.7))-3.9*(1-Math.exp(s/6.5)):Math.min(this.pool?60:13,q*S.k*6.6*S.k/(this.u*S.c))}
  tall(i,z){const S=this.S,q=(z-this.brk(i))/S.k;return S.h[0]*this.size(i)*(q<0?mix(.58,.86,ss(-95,-6,q)):.86*mix(1,.60,ss(8,80,q)))*(this.pool?this.sh(z):mix(.25,1,ss(-14,-80,z)))}
  // how it goes down on the last meters. At the end of the pool there is nothing left of it
- sh(z){return this.pool?mix(.03,1,ss(-15,-66,z)):mix(.3,1,ss(-14,-80,z))}
+ sh(z){return this.pool?mix(.03,1,ss(-15,-66,z))*mix(.22,1,ss(-238-EX,-220-EX,z)):mix(.3,1,ss(-14,-80,z))}
  // the same at a spot beside the peak
  side(a,d,u){return a-(Math.sqrt(d*d+this.xs*this.xs)-this.xs)/(u||this.u)}
  get(i,z){let e=this.w.get(i);if(!e){e={i,a:0,H:0,x:this.x,z,b:this.ride?0:1,o:0,oh:0,n:this.rn(i,2)*40,gr:0,new:1};this.w.set(i,e)}return e}
@@ -42,7 +42,7 @@ export class Train{
    if(this.pool){a=this.age(i,z);h=this.tall(i,z);if(e.a<-1.5&&d>=0||e.new)e.xt=this.x0+cl(x-this.x0,-9,9);e.b=1}
    else if(out){a=this.age(i,z);h=this.tall(i,z);if(e.a<-1.5&&d>=0||e.new)e.xt=x-mix(0,(4+11*this.rn(i,3))*k,ss(6,24,g));e.b=Math.min(1,e.b+dt*.7)}
    else if(d<0){a=4.5;h=H*.66*ss(-14,-62,z);e.xt=x;e.b=Math.max(0,e.b-dt*.5);ra=.7}
-   else{a=-1.35-.55*d;h=H*c.tall*mix(1,.78,cl((d-1)/2))*(.86+.28*this.rn(i,4))*(this.lull(i)?.36:1);if(z>this.zl)a=Math.max(a,-1.9);e.xt=x;e.b=Math.max(0,e.b-dt*.5);ra=.8;rh=.7}
+   else{a=-1.35-.55*d;h=H*c.tall*mix(1,.78,cl((d-1)/2))*(.86+.28*this.rn(i,4))*(this.lull(i)?(this.low||.34)+.02:1);if(z>this.zl)a=Math.max(a,-1.9);e.xt=x;e.b=Math.max(0,e.b-dt*.5);ra=.8;rh=.7}
    // at a point break every wave does what yours does: it opens up at the same rocks and peels along the same sandbar, each one as far along as it has come in
    if(PT.on&&!out&&!this.pool){const[sx_,sz_]=PT.start(),q=(z-sz_)/S.c;a=Math.max(-6.4,Math.min(60,q/Math.sqrt(Math.max(.2,h)/9.81)));e.xt=q>0||d<0?sx_:x+(sx_-x)*ss(-14,-2,q);e.b=Math.min(1,e.b+dt);ra=q>0?6:.8}
    if(e.new){e.new=0;e.a=a;e.H=h;e.x=e.xt;if(d<=0||this.w.size<3||this.pool)e.gr=1}

@@ -1,6 +1,6 @@
 # Glass Barrel
 
-**A surfing game that runs in your browser.** Twenty-two real beaches and counting, plus a wave pool, on a computer or a phone, with nothing to install.
+**A surfing game that runs in your browser.** Twenty-three real beaches and counting, plus a wave pool, on a computer or a phone, with nothing to install.
 
 ### [Play it here](https://nestflowai.github.io/glass-barrel-surfing/)
 
@@ -12,7 +12,7 @@ Paddle out, catch the wave early, drop in and try to stay in the barrel. Judges 
 
 ![Real photos of the places you can surf](media/beaches.jpg)
 
-These are real photos. Four were taken nearby and not at the wave itself: the Mentawais one is from the same islands as Macaronis, the G-Land one is from a beach in the same national park, the Kumari Point one is from another beach in the Andaman Islands, and the Skeleton Bay one is from the same desert coast. The clip at the top is the game.
+These are real photos. Four were taken nearby and not at the wave itself: the Mentawais one is from the same islands as Macaronis, the G-Land one is from a beach in the same national park, the Kumari Point one is from another beach in the Andaman Islands, and the Skeleton Bay one is from the same desert coast. The Silver Dragon photo is the river on a calm night, without the wave. The clip at the top is the game.
 
 | Wave | Where | What it's like |
 | --- | --- | --- |
@@ -35,6 +35,7 @@ These are real photos. Four were taken nearby and not at the wave itself: the Me
 | Kumari Point | Little Andaman, India | A fast right on a reef that earthquakes lifted out of the sea. Forest and no houses |
 | Cloud 9 | Siargao, Philippines | A short, thick, hollow right in front of the tower at the end of the boardwalk |
 | Riyue Bay | Hainan, China | A long left off a green headland, over boulders and into the bay |
+| The Silver Dragon | Hangzhou, China | A tidal wave that runs up a brown river through the middle of a city. It comes alone, with no set behind it. Surfing the real one is mostly forbidden |
 | Tsurigasaki | Japan | Short, punchy peaks at the beach where surfing was first in the Olympics |
 | Snapper Rocks | Gold Coast, Australia | A quick right over sand |
 | Bells Beach | Victoria, Australia | Long, powerful walls under the cliffs, and now and then a barrel |
@@ -100,9 +101,11 @@ After a wave, press **Watch it again** on the score card, or T on a keyboard. Yo
 
 **Slash it** by riding up the wave and pressing the slash button near the top. The board whips round from straight up to straight down and throws spray.
 
-**Launch off it** by holding the crouch button on the way up and letting go. The longer you crouch and the faster you climb, the higher you go. When you land, the board slides for about half a second before it grips again.
+**Launch off it** by holding the crouch button on the way up and letting go at the top. Without the crouch, you ride over the back of the wave and stay low. The longer you crouch and the faster you climb, the higher you go. When you land, the board slides for about half a second before it grips again.
 
 **Get off the wave** by holding up until you ride out over the back. Near the end of the wave, pushing the stick toward the wave takes you over too. Your board slows down and sinks, and you paddle back out from there.
+
+**Pick the board for the wave.** A longboard gets into almost anything, even small waves, and from farther out. On a short board, small waves take fast tapping to catch.
 
 **Pump for speed** by timing it. Each push takes about half a second to build back up, so tapping fast won't help. It pays the most when you're low on the wave, coming off a turn. It works on small waves too.
 
@@ -138,11 +141,11 @@ Click the green **Code** button at the top, then **Download ZIP**. Unzip it, kee
 
 I'm not an engineer. Claude wrote the code.
 
-It started as one sentence, and what came back looked like a toy. So I played it, told Claude what was wrong, and played the next one. The first version I could play had no speed. Then the water looked fake, so we put our wave next to photos of the real Pipeline and fixed whatever looked the most fake. This is try 68.
+It started as one sentence, and what came back looked like a toy. So I played it, told Claude what was wrong, and played the next one. The first version I could play had no speed. Then the water looked fake, so we put our wave next to photos of the real Pipeline and fixed whatever looked the most fake. This is try 70.
 
 The code is Claude's. The surfers' faces, the controller pictures and every picture of The Glass House were made with Higgsfield. So were the big menu pictures of Pipeline, Lower Trestles, Jeffreys Bay, Macaronis and Snapper Rocks, and the game says so under each one. For some beaches, AI set a real photo in motion. The rest of the photos and video are real, and the people who shot them are in the credits.
 
-**The prompt is in [PROMPT.md](PROMPT.md).** It won't give you this exact game, because this one took 68 tries. It's one prompt with what we learned along the way, so you can skip the bad versions. [Here's what it gave a brand new Claude](https://nestflowai.github.io/glass-barrel-surfing/example/) on the first try, with nothing changed.
+**The prompt is in [PROMPT.md](PROMPT.md).** It won't give you this exact game, because this one took 70 tries. It's one prompt with what we learned along the way, so you can skip the bad versions. [Here's what it gave a brand new Claude](https://nestflowai.github.io/glass-barrel-surfing/example/) on the first try, with nothing changed.
 
 ## Change it
 
@@ -151,13 +154,13 @@ npm install
 node build.mjs
 ```
 
-That builds `index.html` and the `files` folder again. The code is in `src`, and the pictures for the menus are in `menus`. Fourteen of the beaches, the newer ones, each load from their own small file in `beaches` when you pick them. It uses [three.js](https://threejs.org) to draw everything. Each beach is one entry in `src/days.js` plus its pictures, so adding your local spot is a good first change.
+That builds `index.html` and the `files` folder again. The code is in `src`, and the pictures for the menus are in `menus`. Fifteen of the beaches, the newer ones, each load from their own small file in `beaches` when you pick them. It uses [three.js](https://threejs.org) to draw everything. Each beach is one entry in `src/days.js` plus its pictures, so adding your local spot is a good first change.
 
 Found a bug, or want a wave added? [Open an issue](../../issues) and say which browser you're on.
 
 ## Credits
 
-Photos on this page, cropped with the names added: Matt Paul Catalano (Pipeline, also the picture you see when this page is shared), Olivier Dugornay, Ifremer (Teahupo'o), Reed Naliboff (Lower Trestles), Shawn Harrison, U.S. Geological Survey (Rincón), Luke Cromwell (the Mentawais), William Veitch (Jeffreys Bay), City of Gold Coast (Snapper Rocks), Doug Bagg (Bells Beach), Fajar Raihan (G-Land), Bruno Almeida (Skeleton Bay), Arthur Gau (Nazaré), Chumz Añarol (Cloud 9), Jayanth Muppaneni (Kumari Point), İnci Çınaroğlu (Uluwatu), Russell Smith (Devereux Beach), dave.fin (Cloudbreak, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), Leonard J. DeFrancisci (Sebastian Inlet, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)), Zhangmoon618 (Riyue Bay, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)), Xser21 (Tsurigasaki, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)) and photographers on Pexels (Cacimba do Padre, Chicama and Punta de Lobos). The cropped pictures of Sebastian Inlet, Riyue Bay and Tsurigasaki stay under those same licenses.
+Photos on this page, cropped with the names added: Matt Paul Catalano (Pipeline, also the picture you see when this page is shared), Olivier Dugornay, Ifremer (Teahupo'o), Reed Naliboff (Lower Trestles), Shawn Harrison, U.S. Geological Survey (Rincón), Luke Cromwell (the Mentawais), William Veitch (Jeffreys Bay), City of Gold Coast (Snapper Rocks), Doug Bagg (Bells Beach), Fajar Raihan (G-Land), Bruno Almeida (Skeleton Bay), Arthur Gau (Nazaré), Chumz Añarol (Cloud 9), Jayanth Muppaneni (Kumari Point), İnci Çınaroğlu (Uluwatu), Russell Smith (Devereux Beach), dave.fin (Cloudbreak, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), Leonard J. DeFrancisci (Sebastian Inlet, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)), Zhangmoon618 (Riyue Bay, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)), Xser21 (Tsurigasaki, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)) and photographers on Pexels (Cacimba do Padre, Chicama, Punta de Lobos and the Silver Dragon). The cropped pictures of Sebastian Inlet, Riyue Bay and Tsurigasaki stay under those same licenses.
 
 In the game: surf video on the home screen by Luke Cromwell, Sean Johnston and Lukas Rodriguez. The globe is made from NASA pictures of the earth. Teahupo'o photos by Olivier Dugornay (Ifremer), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), resized, one set in motion with AI. Maps contain modified Copernicus Sentinel data 2024-2026. The land around the beaches comes from real height measurements by Copernicus, NOAA, the U.S. Geological Survey, the U.S. Army Corps of Engineers and Geoscience Australia ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed for the game). The buildings, paths and roofs at most of the beaches use Overture Maps data, © OpenStreetMap contributors ([ODbL](https://opendatacommons.org/licenses/odbl/)). Many of the plants, rocks, buildings and sand were made from free models and photos by [Poly Haven](https://polyhaven.com). The surfers' skin comes from [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), used under the MIT License. Every photographer, song, sound recording and license is in [CREDITS.md](CREDITS.md).
 
@@ -165,4 +168,4 @@ In the game: surf video on the home screen by Luke Cromwell, Sean Johnston and L
 
 The code is [MIT](LICENSE), so you can use it, change it and share it. The photos, video, maps, faces and songs are not part of that. Each keeps its own license, listed in [CREDITS.md](CREDITS.md).
 
-The twenty-two beaches are real places, and the wave pool isn't. This game isn't connected to any of them, or to any surf brand or contest.
+The twenty-three beaches are real places, and the wave pool isn't. This game isn't connected to any of them, or to any surf brand or contest.

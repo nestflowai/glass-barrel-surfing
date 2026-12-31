@@ -23,6 +23,7 @@ export const REAL={
  jbay:[{src:jbay_1,by:'William Veitch',o:'62% 44%',a:1.06,b:1.24,p:'70% 50%'},{src:jbay_1,by:'William Veitch',o:'100% 46%',a:1.74,b:1.52,p:'76% 46%'}],
  snapper:[{src:snapper_1,by:'City of Gold Coast',o:'0% 0%',a:1.18,b:1.32,p:'30% 0%'},{src:snapper_2,by:'Lukas Spirig',o:'0% 58%',a:1.40,b:1.26,p:'30% 50%'}]};
 export const SPOTS={
+ silverdragon:{photo:'menus/v/b-silverdragon.webp',map:'',marks:'',by:'Pexels',wave:'A tidal wave that runs up a river',type:'River bore',size:'3 to 11 ft',months:'Biggest in September and October'},
  riyue:{photo:'menus/v/b-riyue.webp',map:'',marks:'',by:'Photo by Zhangmoon618, CC BY-SA 3.0',wave:'Long left off a headland',type:'Boulders and sand',size:'1 to 10 ft',months:'Late October to early March'},
  sebastian:{photo:'menus/v/b-sebastian.webp',map:'',marks:'',by:'Leonard J. DeFrancisci, CC BY-SA 3.0',wave:'Right, a wedge off the jetty',type:'Sand',size:'2 to 10 ft',months:'August to March'},
  lobos:{photo:'menus/v/b-lobos.webp',map:'',marks:'',by:'Photo via Pexels',wave:'Long left point break',type:'Rock, then sand',size:'3 to 30 ft',months:'April to October'},

@@ -66,7 +66,7 @@ export function makeBeach(tx,day,env){
    // the real photo lies on the real land. Up close the fine grain of the sand and the leaves is added to it
    vec3 ph=texture2D(photoT,pq).rgb;ph=mix(ph,vec3(dot(ph,vec3(.3,.5,.2)))*vec3(1.05,1.02,.80),smoothstep(-.01,.03,ph.b-ph.r)*smoothstep(1.2,2.5,wp.y));float gr=smoothstep(.02,-.04,ph.b-ph.g*.9)*smoothstep(.35,.1,ph.g),nr=smoothstep(160.,15.,d);ph*=1.+(dq.g*(.55+gr)+dw.g*(.35+gr*.8))*nr;ph*=mix(1.,.93+.14*h,nr);
    ph=mix(ph,ph*vec3(.60,.53,.46),smoothstep(1.05,.15,wp.y+(g-.5)*.5+.12*sin(vu.x*.09+t*.5)));c=mix(c,lit(ph,normalize(mix(vec3(0.,1.,0.),n,.7)+vec3(dq.r,0.,dq.g)*.35*nr),1.),pe);}}`:''}
-  ${c.bounce?'c+=bc;':''}if(wet>.05)c+=fogC*.55*smoothstep(.4,.95,wet)*pow(1.-max(dot(n,normalize(cameraPosition-wp)),0.),4.);hz(c);gl_FragColor=vec4(c,1.);}`)))};
+  ${c.bounce?'c+=bc;':''}if(wet>.05)c+=fogC*.55*smoothstep(.4,.95,wet)*pow(1.-max(dot(n,normalize(cameraPosition-wp)),0.),4.);hz(c);gl_FragColor=vec4(c,1.);}`)));grp.children[grp.children.length-1].userData.ground=true};
  // ---- coconut palms, instanced
  const palm3d=()=>{const P=[],N=[],C=[],I=[];const H=rr(9,14),lx=rr(-3.2,3.2),lz=-rr(1.,4.5);const sp=f=>[lx*f*f,H*f,lz*Math.pow(f,1.7)];
   for(let j=0;j<=10;j++){const f=j/10,p=sp(f),r=.21-.09*f+(j===0?.14:0);for(let i=0;i<=7;i++){const a=i/7*6.2832;P.push(p[0]+Math.cos(a)*r,p[1],p[2]+Math.sin(a)*r);N.push(Math.cos(a),.1,Math.sin(a));const q=.8+.2*Math.sin(j*4.);C.push(.30*q,.235*q,.165*q,0)}}
@@ -173,4 +173,4 @@ export function makeBeach(tx,day,env){
   grp=made[k]=new T.Group();top_.add(grp);sd=11;sp=5;spot=[];BL.start();ground=P?(x,z)=>P.height(x,z,nz,fb):gnd[k];GR[k]=P&&P.over?(x,z)=>Math.max(P.height(x,z,nz,fb),P.over(x,z,nz)):ground;if(P){COASTS[k]=P.line||P.coast;if(P.back)BACKS[k]=P.back}wl=P?P.coast:coast[k];HP=[];HN=[];HC=[];PP=[];PN=[];PC=[];P?P.build({terrain,inst,put,leafy,plm,mat,rockM,rockG,box,add,crowd,shade,quiver,GL,rnd,rr,ground,nz,fb,wl,mm,cap,sph,cone,cols,marina,palm,pine,block,bld,br,of,BL,grp}):SC[k]();
   for(const[p,n,c]of[[HP,HN,HC],[PP,PN,PC]]){if(!p.length)continue;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));grp.add(new T.Mesh(g,solid))}
   BL.end(grp);{const f=farRing(k,U,HAZE,P&&P.ring);if(f)grp.add(f)}grp.traverse(o=>{o.frustumCulled=!!o.userData.cull})};
- return{group:top_,line:()=>wl,U,high:(x,z)=>(GR[on_]||ground)(x,z),go,tick:(t,lv)=>{const g=made[on_];g&&g.userData.tick&&g.userData.tick(t,lv)}}}
+ return{group:top_,line:()=>wl,U,high:(x,z)=>(GR[on_]||ground)(x,z),go,solid:()=>[on_,made[on_],(x,z)=>(GR[on_]||ground)(x,z)],tick:(t,lv)=>{const g=made[on_];g&&g.userData.tick&&g.userData.tick(t,lv)}}}
