@@ -3,17 +3,17 @@
 import * as T from 'three';
 const quad=(n,seed)=>{let s=seed;const r=()=>(s=(s*16807)%2147483647)/2147483647,g=new T.InstancedBufferGeometry(),a=new Float32Array(n*4);for(let i=0;i<n*4;i++)a[i]=r();
  g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3]);g.setAttribute('r',new T.InstancedBufferAttribute(a,4));g.instanceCount=n;return g};
-const COMMON=`precision highp float;attribute vec4 r;uniform float t,xp,xm,xs,zc,H,Vp,g,c,pv,land,fat,throwK,plume,wall;uniform vec2 wind;uniform vec3 sfr;varying vec2 q,u;varying vec4 k;varying vec3 wp;varying vec2 vz;
+const COMMON=`precision highp float;attribute vec4 r;uniform vec4 PO;uniform float t,xp,xm,xs,zc,H,Vp,g,c,pv,land,fat,throwK,plume,wall;uniform vec2 wind;uniform vec3 sfr;varying vec2 q,u;varying vec4 k;varying vec3 wp;varying vec2 vz;
  vec4 h4(vec4 p){p=fract(p*vec4(.1031,.1030,.0973,.1099)*vec4(91.7,83.3,97.1,79.9));p+=dot(p,p.wzxy+33.33);return fract((p.xxyz+p.yzzw)*p.zywx);}
  float wob(float x){return (.16*sin(x*.21)+.10*sin(x*.47+1.3))*(1.-wall);}
  float fold(float x){float q=x-xm;return q>200.?x:xm+sqrt(q*q+xs*xs);}
- float bend(float x){float d=fold(x)-xp;return d>0.?-.010*d*d/(1.+d/45.):.002*d*d/(1.-d/30.);}
+ float bend(float x){float d=fold(x)-xp;float s=PO.x>.5?max(0.,-d-30.):0.;return(d>0.?-.010*d*d/(1.+d/45.):.002*d*d/(1.-d/30.))-.24*s*s/(s+40.);}
  float crest(float a){return mix(mix(.30,1.,smoothstep(-6.5,-.25,a)),mix(.88,1.,smoothstep(-7.,-2.6,a)),wall);}
  void put(vec3 w,float size,float rot,vec2 st){size*=smoothstep(xm-2.5,xm+.5,w.x);vec4 e=viewMatrix*vec4(w,1.);q=position.xy;vz=vec2(-e.z,size);float ca=cos(rot),sa=sin(rot);vec2 p=mat2(ca,sa,-sa,ca)*(position.xy*st);e.xy+=p*size;wp=w+(vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0])*p.x+vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1])*p.y)*size;gl_Position=projectionMatrix*e;}`;
 const LIGHT=`uniform vec3 sun,sc,fogC,sky0,tint;uniform float fogK,fw;varying vec2 q,u;varying vec4 k;varying vec3 wp;
  /* under a gray sky white water is gray, not sky blue */ vec3 haze(vec3 c){{float fm=max(fogC.r,max(fogC.g,fogC.b)),fs=(fm-min(fogC.r,min(fogC.g,fogC.b)))/max(fm,1e-4);c=mix(vec3(dot(c,vec3(.25,.55,.2))),c,mix(.12,1.,smoothstep(.11,.20,fs)));}return mix(c,fogC,1.-exp(-length(cameraPosition-wp)*fogK));}`;
 export function makeFoam(tx,day,n={}){
- const U={wall:{value:0},lamp:{value:0},t:{value:0},xp:{value:0},xm:{value:-4e3},xs:{value:1},zc:{value:0},H:{value:4},Vp:{value:8.4},g:{value:.6},c:{value:8.8},pv:{value:8},land:{value:1.6},fat:{value:0},throwK:{value:1},plume:{value:.7},rough:{value:.5},cl:{value:tx.cloud},mass:{value:tx.mass},heap:{value:tx.heap},foamT:{value:tx.foam},wind:{value:new T.Vector2(0,-3)},
+ const U={PO:{value:new T.Vector4()},wall:{value:0},lamp:{value:0},t:{value:0},xp:{value:0},xm:{value:-4e3},xs:{value:1},zc:{value:0},H:{value:4},Vp:{value:8.4},g:{value:.6},c:{value:8.8},pv:{value:8},land:{value:1.6},fat:{value:0},throwK:{value:1},plume:{value:.7},rough:{value:.5},cl:{value:tx.cloud},mass:{value:tx.mass},heap:{value:tx.heap},foamT:{value:tx.foam},wind:{value:new T.Vector2(0,-3)},
   sun:{value:day.sun},sc:{value:day.sunColor},fogC:{value:day.fog},sky0:{value:day.amb},tint:{value:day.shallow},fogK:{value:day.fogK},puff:{value:tx.puff},mist:{value:tx.mist},burst:{value:tx.burst},sfr:{value:new T.Vector3(0,-99,0)},fw:{value:1},bf:{value:new T.Vector3(1,0,0)},bu:{value:new T.Vector3(0,1,0)},bs:{value:new T.Vector3(.245,1.98,0)}};
  const grp=new T.Group(),mk=(g,vs,fs,o,ord)=>{const m=new T.Mesh(g,new T.ShaderMaterial({uniforms:U,vertexShader:COMMON+vs,fragmentShader:LIGHT+fs,...o}));m.frustumCulled=false;m.renderOrder=ord;grp.add(m);return m};
  // ---- the pile. Whitewater is one mass of water, so it is drawn as one: every billow, clump and lump only says how near its surface is.

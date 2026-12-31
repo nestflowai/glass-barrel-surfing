@@ -1,7 +1,7 @@
 // The real land behind Teahupo'o, and the real far skyline of every beach. Heights are measured, in metres, in the beach's own axes:
 // x along the ride, z in to the shore. Nothing here is scaled, so distance, height and outline are right from the water.
 import * as T from 'three';
-import {TEA,TEA_COAST,FAR} from './landdata.js';import {DRING} from './devdata.js';FAR.devereux=DRING;import {TRING} from './tresdata.js';FAR.trespalmas=TRING;
+import {TEA,TEA_COAST,FAR} from './landdata.js';import {DRING} from './devdata.js';FAR.devereux=DRING;import {TRING} from './tresdata.js';FAR.trespalmas=TRING;import {PRING} from './pipedata.js';FAR.pipeline=PRING;
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 let H=null;const cub=(a,b,c,d,t)=>b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a)));
 const raw=(x,z)=>{if(!H)H=new Uint16Array(bytes(TEA.h).buffer);const u=(x-TEA.x0)/TEA.st,v=(z-TEA.z0)/TEA.st,i=Math.floor(u),j=Math.floor(v),f=u-i,g=v-j,n=TEA.nx,m=TEA.nz;if(i<1||j<1||i>n-3||j>m-3)return 0;const r=k=>{const o=(j+k)*n+i;return cub(H[o-1],H[o],H[o+1],H[o+2],f)};return Math.max(0,cub(r(-1),r(0),r(1),r(2),g)/20)};

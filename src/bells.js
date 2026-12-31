@@ -20,6 +20,8 @@ export const bellsHeight=(x,z,nz,fb)=>{const w=line(BL.w,x),wl=z-w,rock=Math.max
  if(wl>0)y+=(nz(x*.35,z*.35)-.5)*.14*ss(0,8,wl)+(fb(x*.05,z*.05)-.5)*1.1*ss(30,60,wl);
  if(x<-56&&x>-690){const c=cliff(x),s=z-c.f;if(s<14){const under=Math.min(y,mix(3.4,1.2,cl(-s/14)));y=mix(y,under,ss(0,.3,c.k)*ss(-14,-4,s))}if(s>-1)y=mix(y,Math.min(y,lidar(x,z)-3),ss(0,.3,c.k)*ss(-1,2,s)*(1-ss(c.t+1,c.t+7,z)))}
  return y};
+// the brown reef shelf in front of the cliffs (drawn below, `shelf`): how high it stands, for keeping surfers off it
+export const bellsOver=(x,z,nz)=>{const W=(x>-690&&x<-62?58*ss(-66,-190,x)+4:x>296&&x<985?34*ss(296,340,x):0)*(.72+.56*nz(x*.024,8)),w=bellsCoast(x),s=z-w+W;return W<3||s<0||z>w+8?-99:mix(-2.6,.5,ss(0,.09*W+1,s))};
 const hash=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)};
 export function bells(K){const{terrain,inst,put,leafy,plm,mat,rockM,rockG,box,add,crowd,GL,rnd,rr,ground,nz,fb,wl,mm,cap,sph}=K;
  // rows follow the real waterline: fine by the water, coarse up in the hills

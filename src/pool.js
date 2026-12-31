@@ -11,7 +11,7 @@ export const POOL={
  z0:-196,w0:40,k:.80, // half as wide as this where the wave breaks, and how fast the sides open up toward the beach
  min:34,max:176,
  run:150,          // meters a wave rolls after it breaks. The same for every size, so every size ends at the same beach
- deck:.95,deep:2.3};
+ deck:.95,deep:3.2};
 const P=POOL,cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
 export const CX=-200; // the peak, on the beach's own map
 export const half=z=>cl(P.w0+(z-P.z0)*P.k,P.min,P.max);
@@ -24,7 +24,6 @@ export const POOLFN=`uniform vec4 pool; // x: the peak in the world, z: 1 when t
  float pin(vec2 p){return min((phw(p.y)-abs(p.x-pool.x))*.78,p.y-${F(P.back)});}
  float pdep(float z){return clamp(-z*.052+.02,.0,${F(P.deep)});}
  float pl_(float x,float w,float a){return 1.-smoothstep(w,w+a,abs(x));}
- // the floor: pale plaster in big slabs, two dark lines that fan out under the ride, and a band of small tiles along the walls. s: how much floor one pixel covers
  // the lines on the floor. After dark they are strips of light
  float plines(vec2 p,float aa){float ax=abs(p.x-pool.x),q=(p.y-${F(P.z0)})*${F(P.k)},ln=0.;for(int i=0;i<3;i++){float o=(ax-q-${F(4)}+float(i)*13.)*.78;ln=max(ln,pl_(o,.16+.10*step(float(i),.5),aa)*min(1.,.34/aa));}ln*=smoothstep(${F(P.z0-6)},${F(P.z0+4)},p.y)*smoothstep(-16.,-22.,p.y);
   ln=max(ln,pl_(p.y-${F(P.z0-14)},.22,aa)*step(ax,26.));{float r=length(vec2(ax,p.y-${F(P.z0-14)}));ln=max(ln,pl_(r-7.,.12,aa));}return ln;}
@@ -32,23 +31,38 @@ export const POOLFN=`uniform vec4 pool; // x: the peak in the world, z: 1 when t
  vec3 pglow(vec2 p,float s){float in_=max(pin(p),0.),l=abs(fract(p.y/9.)-.5)*9.,lobe=exp(-l*l/(1.2+in_*in_*.30)),w=1.15*exp(-in_/4.2)*lobe+.20*exp(-in_/26.);float ln=plines(p,s+.05),hz_=plines(p,s+1.7);float hue=smoothstep(-.35,.75,sin(p.y*.034+1.1)+.45*sin((p.x-pool.x)*.026));vec3 lc=mix(vec3(.05,.80,.86),vec3(.34,.20,1.10),hue);
    vec2 sc_=p/3.1,si=floor(sc_);float sh=fract(sin(dot(si,vec2(12.98,78.23)))*43758.5);vec2 so=fract(sc_)-.5-.34*vec2(fract(sh*17.)-.5,fract(sh*31.)-.5);float sr=length(so)*3.1,st=step(.45,sh)*(smoothstep(.16+s,.05,sr)*min(1.,.16/(s+.02))*2.6+.10*exp(-sr*1.7));
    return lc*w*1.5+mix(vec3(.60,1.,.95),lc*1.5,.45)*ln*1.5+lc*hz_*.34+vec3(.85,.95,1.)*st*step(.6,in_)+mix(vec3(.004,.085,.125),vec3(.030,.045,.150),hue);}
- vec3 pfloor(vec2 p,float s,vec3 base,sampler2D n){float ax=abs(p.x-pool.x),in_=pin(p),aa=s+.01;
-  vec3 c=base*(.90+.20*textureLod(n,p*.05,2.).r+.06*(textureLod(n,p*.4,1.+log2(1.+s*20.)).g-.5));
-  vec2 g=abs(fract(p/5.+.5)-.5)*5.;float jn=max(pl_(g.x,.03,aa),pl_(g.y,.03,aa))*min(1.,.06/aa*1.6);c*=1.-.05*jn;
-  float ln=plines(p,aa);
-  c=mix(c,vec3(.012,.095,.20),ln*.46);
-  float bd=smoothstep(2.2+aa,2.2,in_);vec2 tq=abs(fract(p/.34)-.5);float tl=smoothstep(.40,.47,max(tq.x,tq.y))*smoothstep(.10,.02,s);float th=fract(sin(dot(floor(p/.34),vec2(12.98,78.23)))*43758.5);c=mix(c,mix(vec3(.03,.22,.33),vec3(.08,.42,.50),mix(.5,th,smoothstep(.25,.05,s)))*(1.-.35*tl),bd*.85);
-  return c;}
+ // the floor: glass mosaic in fish scales (mosaic() below draws it once), two dark lines that fan out under the ride, and a deep blue border along the walls.
+ // s: how much floor one pixel covers. gx, gy: the same, with its direction
+ vec3 pfloor(vec2 p,float s,vec3 base,sampler2D mos,vec2 gx,vec2 gy){float in_=pin(p),aa=s+.01;vec3 m=textureGrad(mos,p*(1./9.6),gx*(1./9.6),gy*(1./9.6)).rgb,c=base*m;
+  c=mix(c,vec3(.012,.095,.20)*(.55+.6*m.g),plines(p,aa)*.55);float bd=smoothstep(2.2+aa,2.2,in_);
+  return mix(c,vec3(.045,.27,.40)*(.30+.95*m.g),bd*.85);}
+ // how far a ray runs from o before it meets a wall. The basin is a narrow box that opens into a fan. k: 0 a side, 1 the engine wall
+ float pexit(vec2 o,vec2 d,out float k){o.x-=pool.x;float tb=d.y<-1e-5?(${F(P.back)}-o.y)/d.y:1e4,ta=(${F(P.min)}*sign(d.x)-o.x)/(abs(d.x)<1e-5?1e-5:d.x),c=${F(P.w0)}-${F(P.z0)}*${F(P.k)},n1=c-o.x+${F(P.k)}*o.y,n2=c+o.x+${F(P.k)}*o.y,d1=d.x-${F(P.k)}*d.y,d2=-d.x-${F(P.k)}*d.y,t0=0.,t1=1e4;
+  if(d1>1e-5)t1=min(t1,n1/d1);else if(d1<-1e-5)t0=max(t0,n1/d1);if(d2>1e-5)t1=min(t1,n2/d2);else if(d2<-1e-5)t0=max(t0,n2/d2);
+  float e;if(abs(o.x)<${F(P.min)}){e=ta;if(t0<=e)e=max(e,t1);}else{e=t1;if(abs(o.x+d.x*e)<${F(P.min)})e=max(e,ta);}
+  k=step(tb,e);return max(min(e,tb),.01);}
+ // the walls under water: the same small glass tiles, darker toward the top, a white line at the edge, round lamps, and the gates of the engine at the narrow end
+ vec3 pwall(vec3 p,float k,float s,vec3 base,sampler2D mos,vec2 gx,vec2 gy,out float lamp){float u=mix(p.z*1.28,p.x-pool.x,k),y=p.y;vec3 m=textureGrad(mos,vec2(u,y)*(1./9.6)+vec2(0.,.31),gx*(1./9.6),gy*(1./9.6)).rgb;float aa=s+.01;
+  vec3 c=mix(base*vec3(1.02,1.05,1.02),vec3(.03,.20,.36),smoothstep(-1.05-aa,-1.05+aa,y)*.88)*(.42+.66*m);c=mix(c,vec3(.80,.86,.84)*(.6+.4*m.g),pl_(y+1.05,.06,aa)*min(1.,.1/aa));c=mix(c,vec3(.015,.075,.17)*(.5+.6*m.g),smoothstep(-.42-aa,-.42+aa,y)*.9);
+  float g=(1.-smoothstep(.95,.95+aa,abs(fract(u/3.2)-.5)*3.2))*(1.-smoothstep(-.62-aa,-.62+aa,y))*k;c=mix(c,vec3(.006,.022,.035)*(1.+1.5*pl_(fract(y*4.)-.5,.12,aa*4.)),g*.94);
+  vec2 q=vec2((fract(p.z/9.)-.5)*9.*1.28,y+1.55);c*=1.-.45*(1.-k)*pl_(abs(q.x)-5.76,.16,aa)*min(1.,.3/aa);float r=length(q);lamp=(1.-k)*(1.-smoothstep(.11,.11+aa,r))*min(1.,.14/aa);c=mix(c,vec3(.55,.62,.64),(1.-k)*pl_(r-.14,.025,aa)*min(1.,.05/aa));return c;}
 `;
+// the mosaic, 9.6 metres of it that repeat: tiles of ten centimetres laid in fish scales. Every tile has one color, picked by where its middle falls in the pattern and by a little chance
+export const MOSAIC=`vec3 tile(vec2 p){vec2 i=floor(p*96.),c=(i+.5)/96.,q=c*vec2(4.,16.);vec2 hh=h2(i+3.);float h=hh.x,h_=hh.y,row=floor(q.y),r=9.,id=0.;
+ for(int k=1;k>=0;k--){float y=row-float(k),o=mod(y,2.)*.5,x=floor(q.x-o+.5);vec2 d=vec2(q.x-o-x,(q.y-y)*.25);float l=length(d)*2.;if(l<=1.02&&l<r){r=l;id=h2(vec2(mod(x,4.),mod(y,16.))+9.).x;break;}}
+ r+=(h-.5)*.05;vec3 w=vec3(1.00,1.02,1.00),a=vec3(.82,.98,.98),t=vec3(.60,.90,.92),b=vec3(.17,.52,.66),g=vec3(1.02,.90,.62);
+ vec3 c_=r>.91?b:r>.80?t:r>.62?a:r>.54?t:r>.36?w:r>.27?a:mix(t,g,step(.6,id));c_=mix(c_,a,step(.90,h_)*.6);c_*=.88+.22*h;
+ vec2 f=abs(fract(p*96.)-.5);return mix(c_,vec3(.66,.74,.74),smoothstep(.425,.47,max(f.x,f.y))*.75);}
+void main(){vec3 c=vec3(0.);for(int y=0;y<3;y++)for(int x=0;x<3;x++)c+=tile(v+(vec2(x,y)-1.)/3072.);gl_FragColor=vec4(c/9.*.93,1.);}`;
 // ---- the land around it. h gives the building blocks that every beach is made of
 export const ground=(x,z)=>{const i=inside(x,z);
- const shore=z>-20&&Math.abs(x-CX)<P.max+8?-1.35+ss(-30,24,z)*2.45:P.deck;
+ const shore=z>-24&&Math.abs(x-CX)<P.max+8?-1.35+ss(-30,24,z)*2.45:P.deck;
  if(z>-24&&Math.abs(x-CX)<P.max)return shore;
  return i>0?-4:P.deck};
 // everything built of straight pieces in the house: loungers, posts, beams, stone. Warm light finds it after dark
 const boxes=({grp,mat})=>{const bx=new T.BoxGeometry(1,1,1).toNonIndexed(),P_=[],N_=[],C_=[],v=new T.Vector3(),m=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),nm=new T.Matrix3();return{box:(cx,cy,cz,w,h,d,c,ry=0,rx=0)=>{m.compose(new T.Vector3(cx,cy,cz),q.setFromEuler(e.set(rx,ry,0,'YXZ')),new T.Vector3(w,h,d));nm.getNormalMatrix(m);const p=bx.attributes.position,n=bx.attributes.normal;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m);P_.push(v.x,v.y,v.z);v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize();N_.push(v.x,v.y,v.z);C_.push(...c)}},
- done:()=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P_,3));g.setAttribute('normal',new T.Float32BufferAttribute(N_,3));g.setAttribute('color',new T.Float32BufferAttribute(C_,3));grp.add(new T.Mesh(g,mat('attribute vec3 color;void main(){vc=color;nn=normal*vec3(sign(modelMatrix[0][0]),1.,1.);vec4 w=modelMatrix*vec4(position,1.);wp=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}','uniform vec4 pool;'+DAP+`void main(){vec3 n=normalize(nn);float g=texture2D(cl,vec2(wp.x+wp.z*.7,wp.y*3.)*.31).g,h=texture2D(cl,wp.xz*.9+wp.y*.7).a,ins=step(abs(wp.x-pool.x),236.)*step(wp.z,119.);vec3 b=vc*(.84+.32*mix(g,h,.4));vec3 c=lit(b,n,mix(1.,dap(wp),ins));
-  if(night>0.){c+=b*night*vec3(1.20,.72,.36)*mix(.05,.30+.75*exp(-max(wp.y-1.2,0.)*.22),max(ins,step(abs(wp.x-pool.x),9.)*step(wp.z,134.5)))*(.72+.38*n.y);if(vc.b>vc.r*1.5&&wp.y<.9)c+=b*night*vec3(.9,2.2,2.3)*.9;}
+ done:()=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P_,3));g.setAttribute('normal',new T.Float32BufferAttribute(N_,3));g.setAttribute('color',new T.Float32BufferAttribute(C_,3));grp.add(new T.Mesh(g,mat('attribute vec3 color;void main(){vc=color;nn=normal*vec3(sign(modelMatrix[0][0]),1.,1.);vec4 w=modelMatrix*vec4(position,1.);wp=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}','uniform vec4 pool;'+DAP+`void main(){vec3 n=normalize(nn);float g=texture2D(cl,vec2(wp.x+wp.z*.7,wp.y*3.)*.31).g,h=texture2D(cl,wp.xz*.9+wp.y*.7).a,ins=step(abs(wp.x-pool.x),236.)*step(wp.z,119.);vec3 b=vc*(.84+.32*mix(g,h,.4));if(vc.b>vc.r*3.&&wp.y<.94){float u=dot(wp.xz,vec2(n.z,-n.x)),px=length(cameraPosition-wp)*.0012;vec2 e=abs(fract(vec2(u,wp.y-.93)/.18)-.5);b*=1.-.38*smoothstep(.43,.47,max(e.x,e.y))*smoothstep(.09,.03,px);b*=.86+.28*fract(sin(dot(floor(vec2(u,wp.y-.93)/.18),vec2(12.98,78.23)))*43758.5);}vec3 c=lit(b,n,mix(1.,dap(wp),ins));
+  if(night>0.){c+=b*night*vec3(1.20,.72,.36)*mix(.05,.30+.75*exp(-max(wp.y-1.2,0.)*.22),max(ins,step(abs(wp.x-pool.x),9.)*step(wp.z,134.5)))*(.72+.38*n.y);if(vc.b>vc.r*1.5&&wp.y<.94)c+=b*night*vec3(.5,1.5,1.6)*.8;}
   if(vc.r>.985)c=mix(c,vec3(1.,.70,.38)*1.7,mix(.0,1.,night));hz(c);gl_FragColor=vec4(c,1.);}`)))}}};
 // Only what the camera can see is drawn. Plants, trees and lamps are sorted into view one by one, the nearest first so they hide what is behind them,
 // and again when the camera has moved a little. It hangs on a LOD because three.js hands that the camera just before it looks at the rest of the group
@@ -123,9 +137,9 @@ export function land(h){const parts=[];const{grp,mat,box,add,inst,put,palm,leafy
    {vec3 V=normalize(cameraPosition-wp);float fr=pow(1.-max(dot(n,V),0.),4.),k2=texture2D(cl,vu*vec2(.09,.21)).g;c+=(fogC*.55+amb*.4+vec3(.55,.32,.14)*night*.6)*fr*glo*1.6*(.6+.8*k2);}
    hz(c);gl_FragColor=vec4(c,1.);}`
    .replace('void main()',HALLFN()+DAP+HUE+'float h1_(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n   void main()'));for(const[i,c]of cut.entries())if(c.length){const q=new T.BufferGeometry();for(const k in g.attributes)q.setAttribute(k,g.attributes[k]);q.setIndex(c);const b=new T.Box3(),v=new T.Vector3();for(const e of c)b.expandByPoint(v.fromArray(pos,e*3));q.boundingSphere=new T.Sphere();b.getCenter(q.boundingSphere.center);let r=0;for(const e of c)r=Math.max(r,v.fromArray(pos,e*3).distanceTo(q.boundingSphere.center));q.boundingSphere.radius=r;const o=new T.Mesh(q,gm);o.renderOrder=.5+i*.001;grp.add(o);parts.push(o)}}
- // ---- the walls: blue tile at the waterline, white stone on top
- const W0=[.15,.155,.158],TL=[.062,.21,.30],zs=P.z0+(P.min-P.w0)/P.k,ze=P.z0+(P.max-P.w0)/P.k;
- for(const s of[-1,1]){const run=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),ry=-Math.atan2(z1-z0,x1-x0),nx=(z1-z0)/L,nz_=-(x1-x0)/L,k=Math.sign(nx*s)||1,ox=nx*k*.25,oz=nz_*k*.25,cx=(x0+x1)/2+ox,cz=(z0+z1)/2+oz;box(cx,-1.35,cz,L,3.5,.5,TL,ry);box(cx,.66,cz,L,.54,.5,W0,ry);box(cx+ox*.5,P.deck+.03,cz+oz*.5,L+.4,.12,.95,[.105,.110,.112],ry)};
+ // ---- the walls: glass tile, dark at the waterline and light above it, under a curb of dark stone
+ const own=boxes(h),W0=[.115,.40,.47],TL=[.05,.20,.30],zs=P.z0+(P.min-P.w0)/P.k,ze=P.z0+(P.max-P.w0)/P.k;
+ for(const s of[-1,1]){const run=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),ry=-Math.atan2(z1-z0,x1-x0),nx=(z1-z0)/L,nz_=-(x1-x0)/L,k=Math.sign(nx*s)||1,ox=nx*k*.25,oz=nz_*k*.25,cx=(x0+x1)/2+ox,cz=(z0+z1)/2+oz;own.box(cx,-1.35,cz,L,3.5,.5,TL,ry);own.box(cx,.66,cz,L,.54,.5,W0,ry);own.box(cx+ox*.5,P.deck+.03,cz+oz*.5,L+.4,.12,.95,[.105,.110,.112],ry)};
   run(CX+s*P.min,P.back,CX+s*P.min,zs);run(CX+s*P.min,zs,CX+s*P.max,ze);run(CX+s*P.max,ze,CX+s*P.max,23)}
- const own=boxes(h);h={...h,box:own.box};works({...h,spot,ang});hall({...h,gy});spa({...h,spot,ang});own.done();for(const q of grp.children){if(q.userData.ro)q.renderOrder=q.userData.ro;if(q.isMesh)weld(q.geometry)}seen(grp,parts);
+ h={...h,box:own.box};works({...h,spot,ang});hall({...h,gy});spa({...h,spot,ang});own.done();for(const q of grp.children){if(q.userData.ro)q.renderOrder=q.userData.ro;if(q.isMesh)weld(q.geometry)}seen(grp,parts);
  setWl(x=>P.z0+(Math.min(P.max-6,Math.max(P.min+1,Math.abs(x-CX)))-P.w0)/P.k);}

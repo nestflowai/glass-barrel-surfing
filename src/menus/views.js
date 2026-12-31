@@ -1,5 +1,8 @@
 // the pictures behind the pages and on the cards: height of the middle in percent, credit. Made by cards3.py
-export const VIEWS={"b/pipeline":[50,"Picture made with AI"],
+export const VIEWS={"b/noronha":[50,"Photo via Pexels"],
+"b/skeletonbay":[50,"Photo by Bruno Almeida"],
+"b/gland":[50,""],
+"b/pipeline":[50,"Picture made with AI"],
 "b/teahupoo":[55,"Photo by Olivier Dugornay (Ifremer), CC BY 4.0, cropped"],
 "b/trestles":[50,"Picture made with AI"],
 "b/devereux":[52,"Photo by Russell Smith"],

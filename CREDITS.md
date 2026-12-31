@@ -19,6 +19,10 @@ A production by Nestflow AI.
 
 **Buildings on the shore.** Our own models, no real business names or logos. Surface photos from [Poly Haven](https://polyhaven.com), CC0: roof_slates_02, corrugated_iron_02, worn_corrugated_iron, clay_roof_tiles_02, grey_roof_tiles_02, thatch_roof_angled, painted_plaster_wall, weathered_planks, wood_planks_grey, wood_plank_wall, blue_painted_planks, white_planks_clean, concrete_wall_004 and brick_wall_006.
 
+**Snapper Rocks, laid out from real maps.** Buildings, roads, trees and shoreline: [Overture Maps Foundation](https://overturemaps.org), © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, Microsoft, Esri Community Maps, under the ODbL. Hills: Copernicus DEM GLO-30, © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA. The rocks, trees and boulders were placed from an aerial photo by City of Gold Coast (https://unsplash.com/photos/v3v1pDT9KBc, Unsplash License). The same photo gave the color of the ground, the rocks and the sea, and where the water breaks white. Rock surface: cliff_side from [Poly Haven](https://polyhaven.com), CC0.
+
+**Pipeline, laid out from a laser scan.** The sand bank, the bluff, the trees and the houses were placed from the NOAA laser survey of Maui and Oahu (USGS 3D Elevation Program, public domain). House outlines: [Overture Maps Foundation](https://overturemaps.org), © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, Microsoft, Esri Community Maps, under the ODbL. The far mountains: Copernicus DEM GLO-30, the wording is below. The people on every beach are pictures of the game's own surfers.
+
 **Surfers.** Bodies from MakeHuman data in the npm package `ara3d-data`, CC0. The man and the woman are not real people: their heads were made with AI (photos with Seedream 5.5, 3D with Hunyuan3D 3.1, on Higgsfield), then rebuilt and fitted to the bodies by code. The board shorts were cut, sewn and draped by a cloth simulation written for this game.
 
 **Skin.** Body skin derived from Microsoft Rocketbox (https://github.com/microsoft/Microsoft-Rocketbox), used under the MIT License:
@@ -91,9 +95,21 @@ The land and reef at Tres Palmas use heights and depths from a NOAA laser survey
 
 The Bells Beach menu photo: Doug Bagg, https://unsplash.com/photos/a-view-of-a-beach-with-a-cliff-in-the-background-Qphgjl48i2o, Unsplash License, cropped and resized.
 
-The land at Bells Beach uses the 5 metre laser survey of Australia, © Commonwealth of Australia (Geoscience Australia) 2015, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed for the game. The hills farther away are Copernicus WorldDEM-30 (the wording and the liability sentence are already below). The roads, paths, stairs and roofs come from the Overture Maps Foundation, with data © OpenStreetMap contributors ([ODbL](https://opendatacommons.org/licenses/odbl/)), Microsoft and Esri Community Maps. The map data for them in `src/bellsdata.js` is shared under the ODbL. Where the waves break and the edge of the reef were measured on pictures that contain modified Copernicus Sentinel data.
+The land at Bells Beach uses the 5 metre laser survey of Australia, © Commonwealth of Australia (Geoscience Australia) 2015, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed for the game. The hills farther away are Copernicus WorldDEM-30 (the wording and the liability sentence are already below). The roads, paths, stairs and roofs come from the Overture Maps Foundation, with data © OpenStreetMap contributors ([ODbL](https://opendatacommons.org/licenses/odbl/)), Microsoft and Esri Community Maps. The map data for them, in `src/bellsdata.js`, `src/snapdata.js`, `src/pipedata.js`, `src/noronhadata.js` and `src/glanddata.js`, is shared under the ODbL. Where the waves break and the edge of the reef were measured on pictures that contain modified Copernicus Sentinel data.
 
 Teahupo'o photos: Olivier Dugornay (Ifremer), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), resized, one set in motion with AI.
+
+G-Land: the beach and the edge of the jungle were measured from Copernicus Sentinel-2 pictures ("Contains modified Copernicus Sentinel data 2024 to 2026"). Tree and land heights and the skyline: Copernicus DEM GLO-30 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved. Roofs: Overture Maps Foundation, (c) OpenStreetMap contributors, ODbL. Menu photo: Fajar Raihan on Unsplash, a beach the photographer tagged at Alas Purwo National Park, the park G-Land is in. Unsplash License.
+
+Skeleton Bay, Namibia: waterline, sand, scrub and lagoon, and where the waves break, read from Copernicus Sentinel-2. Contains modified Copernicus Sentinel data 2024 to 2026. Skyline heights: Copernicus DEM GLO-30 (the wording is below).
+
+The Skeleton Bay menu photo: Bruno Almeida on Pexels (photo 27237912), the Namib dunes where they meet the Atlantic in Namibia, the same desert coast but not Skeleton Bay itself. Pexels License.
+
+Cacimba do Padre, Fernando de Noronha, Brazil: break line and ground color measured from Copernicus Sentinel-2. Contains modified Copernicus Sentinel data 2019 to 2026. Heights and skyline: Copernicus DEM GLO-30 (the wording is below).
+
+Coast, rocks, sand, paths and roofs: Overture Maps Foundation and OpenStreetMap contributors, ODbL (the wording is below).
+
+The Cacimba do Padre menu photo: https://www.pexels.com/photo/20358931/ , Pexels License, cropped.
 
 The maps contain modified Copernicus Sentinel data 2024-2026.
 

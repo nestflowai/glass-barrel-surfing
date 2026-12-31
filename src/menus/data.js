@@ -2,14 +2,18 @@
 // The beaches come from the game's own list (PLACES in days.js). One that isn't described here still shows up, with the game's own words and photo.
 // To describe a new one fully: REGIONS and BEACHES here, its credit in views.js, and its two pictures in menus/v and menus/c.
 export const REGIONS=[
+ {k:'southamerica',name:'South America',look:[-16,-58],beaches:['noronha'],pic:'b/noronha',line:'Warm, hollow waves beside the two rocks of Fernando de Noronha.'},
  {k:'pacific',name:'Pacific Islands',look:[2,-152],beaches:['pipeline','teahupoo'],pic:'r/pacific',line:'Hawaii and Tahiti. Warm water, shallow reef and the heaviest waves in the game.'},
  {k:'alaska',name:'Alaska',look:[54,-146],beaches:['glassworks'],pic:'b/glassworks',line:'A warm wave under a glass roof, with snow for miles around it.'},
  {k:'namerica',name:'North America',look:[37,-95],beaches:['trestles','devereux'],pic:'r/namerica',line:'A long, easy point in California and a cold reef in Massachusetts.'},
  {k:'caribbean',name:'Caribbean',look:[20,-68],beaches:['trespalmas'],soon:{name:'Rincón',at:[18.3497,-67.2684]},pic:'r/caribbean',line:'Rincón, Puerto Rico. A long open right that wakes up when the big swells come.',later:'Rincón in Puerto Rico is next. It is not built yet.'},
- {k:'africa',name:'Africa',look:[-14,22],beaches:['jbay'],pic:'r/africa',line:'One of the longest, fastest rights on earth.'},
- {k:'asia',name:'Asia',look:[6,104],beaches:['macaronis'],pic:'r/asia',line:'A perfect left in the Mentawai Islands of Indonesia.'},
+ {k:'africa',name:'Africa',look:[-14,22],beaches:['skeletonbay','jbay'],pic:'r/africa',line:'A long, fast right in South Africa and an even longer left in Namibia.'},
+ {k:'asia',name:'Asia',look:[6,104],beaches:['gland','macaronis'],pic:'r/asia',line:'Two of the best lefts in the world, on the reefs of Indonesia.'},
  {k:'australia',name:'Australia',look:[-22,143],beaches:['bells','snapper'],pic:'r/australia',line:'A big, powerful right under the cliffs of Victoria, and a quick one over sand on the Gold Coast.'}];
 export const BEACHES={
+ noronha:{name:'Cacimba do Padre',place:'Fernando de Noronha, Brazil',at:[-3.849,-32.441],home:'rash',best:'barrels',note:'A hollow left beside the two rocks called Dois Irmãos, on an island far off the coast of Brazil.',f:['Left','Sand over rock','3 to 12 ft','Nov to Mar']},
+ skeletonbay:{name:'Skeleton Bay',place:'Walvis Bay, Namibia',at:[-22.941,14.416],home:'suit',best:'long',note:'A left that peels down two kilometers of empty desert sand, right beside the beach.',f:['Left','Sand point','3 to 15 ft','May to Sep']},
+ gland:{name:'G-Land',place:'Java, Indonesia',at:[-8.7324,114.3408],home:'rash',best:'long',note:'A long, fast left on a coral reef at the edge of the jungle, with the barrels at Speedies near the end.',f:['Left','Coral reef','2 to 12 ft','Apr to Oct']},
  pipeline:{name:'Pipeline',place:'Oahu, Hawaii',at:[21.66,-158.05],home:'rash',best:'barrels',note:'Heavy, hollow left over a shallow reef, very close to the sand.',f:['Left','Reef','4 to 15 ft','Oct to Mar']},
  teahupoo:{name:"Teahupo'o",place:'Tahiti, French Polynesia',at:[-17.87,-149.25],home:'rash',best:'barrels',note:'The heaviest wave of them all. The whole ocean folds over the reef.',f:['Left','Reef','4 to 12 ft','Apr to Oct']},
  trestles:{name:'Lower Trestles',place:'San Clemente, California',at:[33.38,-117.59],home:'suit',best:'long',open:1,note:'A clean peak with a long, easy right and a quicker left. Built for turns, not barrels.',f:['Both ways','Cobbles','4 to 10 ft','Jun to Sep']},

@@ -1,6 +1,6 @@
 // The rest of the set, drawn: the waves behind yours, already rolling in, and the ones before it, broken and running up to the beach.
 // They are only there to look at. Where they are and what they do comes from train.js
-import * as T from 'three';import {W} from './water.js';import {NU,R} from './profile.js';
+import * as T from 'three';import {W} from './water.js';import {NU,R} from './profile.js';import {PT} from './point.js';
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
 export class Sets{constructor(water){this.wa=water;this.list=[];this.q=1;this.fd=new Map();
   // far away nobody can count the points: a quarter of them along the wave, every second one up it, and none where the sheet runs out to the horizon
@@ -18,4 +18,4 @@ export class Sets{constructor(water){this.wa=water;this.list=[];this.q=1;this.fd
    const s=L[n++],U=s.U,H=Math.max(.05,e.H*(e.gr*e.gr*(3-2*e.gr))*f*f*(3-2*f));s.on=1;s.i=j+d;s.z=e.z;s.H=H;s.kind=e.a>1?2:1;s.m.visible=true;U.zc.value=e.z;U.H.value=H;U.g.value=Math.sqrt(H/9.81);U.xm.value=e.x;U.xp.value=e.x+W.xs+(e.a-e.o)*W.Vp*U.g.value;U.ex.value.set(1+ss(.4,2.4,e.a),Math.max(-7,Math.min(13,e.a)),e.x,c.wide*k);U.exm.value.set(e.b*e.b*(3-2*e.b),e.n)}
   for(;n<6;n++){L[n].on=0;L[n].m.visible=false}
   // the white water the last one left behind it
-  const p=t.w.get(j-1);if(p&&!c.alone&&p.z<-14)l.set(p.z,Math.max(.1,p.H),ss(.15,.8,p.H)*ss(.8,3,p.a),1);else l.w=l.z=0}}
+  const p=t.w.get(j-1);if(p&&!c.alone&&p.z<-14)l.set(p.z,Math.max(.1,p.H),ss(.15,.8,p.H)*ss(.8,3,p.a),1);else l.w=l.z=0;if(PT.on&&p)this.wa.U.POk.value.y=p.x+W.xs+p.a*W.Vp*Math.sqrt(p.H/9.81)}}

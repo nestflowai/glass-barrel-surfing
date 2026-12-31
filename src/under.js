@@ -21,38 +21,46 @@ void main(){vec4 a=texture2D(cl,v+.3),b=texture2D(cl,v*2.+.1),c=texture2D(cl,v*5
  else{vec3 q=hd(v*8.+.12*vec2(b.g,c.r),8.),s=hd(v*27.,27.);float r=.40+.22*q.y,d=min(dome(q.x+.05*(c.g-.5),r)*(.45+.55*q.z),.70),e=dome(s.x,.46)*(.08+.16*s.y),u=max(d*step(.25,q.y+m*.5),e*step(.35,s.z));h=m*(u+.05*c.r+.03*fine)+(1.-m)*(rip+e*step(.86,s.z));k=max(m*smoothstep(-.01,.05,u),(1.-m)*step(.86,s.z)*smoothstep(.01,.05,e));id=d>e?q.z:s.y;op=mix(1.,smoothstep(-.03,.22,u),m);}
  gl_FragColor=vec4(h,k,id,op);}`;
 export function makeUnder(day,tx,r,wa){let made='',rt=null;const sh_=new T.Color(),dp_=new T.Color(),M=new T.Color();
- const U={t:{value:0},hs:{value:1},over:{value:0},bub:{value:0},clr:{value:0},wd:{value:new T.Vector2(0,1)},shal:{value:sh_},deep:{value:dp_},vk:{value:.05},mud:{value:0},kd:{value:0},nu:{value:0},ab_:{value:1},ts:{value:0},pool:wa.U.pool,sunc:{value:day.sunColor},amb:{value:day.amb},sun:{value:day.sun},rs:{value:new T.Vector2(1,1)},bedT:{value:null},cl:{value:tx.cloud},rip:{value:tx.ripple},foamT:{value:tx.foam},sand:{value:day.sand},fd:{value:2.5},fy:{value:-3},lit:{value:1},absb:{value:day.absorb},uwS:LU.uwS,cauT:LU.cauT,shT:LU.shT,shM:LU.shM,shK:LU.shK};
+ const U={t:{value:0},hs:{value:1},over:{value:0},bub:{value:0},clr:{value:0},wd:{value:new T.Vector2(0,1)},shal:{value:sh_},deep:{value:dp_},vk:{value:.05},mud:{value:0},kd:{value:0},nu:{value:0},ab_:{value:1},ts:{value:0},pool:wa.U.pool,mos:wa.U.tintT,sunc:{value:day.sunColor},amb:{value:day.amb},sun:{value:day.sun},rs:{value:new T.Vector2(1,1)},bedT:{value:null},cl:{value:tx.cloud},rip:{value:tx.ripple},foamT:{value:tx.foam},sand:{value:day.sand},fd:{value:2.5},fy:{value:-3},lit:{value:1},absb:{value:day.absorb},uwS:LU.uwS,cauT:LU.cauT,shT:LU.shT,shM:LU.shM,shK:LU.shK};
  // the color of the water itself in every direction: whatever is far away sinks into it
  const LIT=`uniform float t,hs,over,bub,clr,vk,mud,kd,nu,ts;uniform vec2 wd,rs;uniform vec3 shal,deep,sunc,amb,sun;float lum(){return dot(amb,vec3(.33))*.9+sunc.g*.085*max(sun.y,.25);}
   vec3 sunr(){return normalize(vec3(sun.x*.7,max(sun.y,.35)+.45,sun.z*.7));}
-  vec3 blu(vec3 r){float L=lum();vec3 b=mix(deep*mix(vec3(1.,1.15,1.7),vec3(1.),mud)+shal*vec3(.02,.05,.09),shal*mix(vec3(.42,.50,.62),vec3(.62,.62,.58),mud)+vec3(.0,.03,.075)*(1.-mud),smoothstep(-.55,.85,r.y))*L*2.0;float g=max(dot(r,sunr()),0.);return b+sunc*mix(vec3(.07,.15,.16),vec3(.12,.14,.09),mud)*(pow(g,4.)*.30+pow(g,30.)*.35);}`;const SHAFT=`vec3 shaft(vec3 r){vec3 sr=sunr();float g=max(dot(r,sr),0.);vec3 sx=normalize(cross(sr,vec3(0.,1.,.01))),sy=cross(sx,sr);vec2 q=vec2(dot(r,sx),dot(r,sy));float an=atan(q.x,q.y)*.159155+.5,rd=length(q);
+  vec3 blu(vec3 r){float L=lum();vec3 b=mix(deep*mix(vec3(1.,1.15,1.7),vec3(1.),mud)+shal*vec3(.02,.05,.09),shal*mix(vec3(.42,.50,.62),vec3(.62,.62,.58),mud)+vec3(.0,.03,.075)*(1.-mud),smoothstep(-.55,.85,r.y))*L*2.0;float g=max(dot(r,sunr()),0.);return b+sunc*mix(vec3(.07,.15,.16),vec3(.12,.14,.09),mud)*(pow(g,4.)*.30+pow(g,30.)*.35);}`;const SHAFT=`vec3 shaft(vec3 r){vec3 sr=sunr();float g=max(dot(r,sr),0.);if(g<=.0||r.y<=-.75)return vec3(0.);vec3 sx=normalize(cross(sr,vec3(0.,1.,.01))),sy=cross(sx,sr);vec2 q=vec2(dot(r,sx),dot(r,sy));float an=atan(q.x,q.y)*.159155+.5,rd=length(q);
    float s1=nw(vec2(an*57.,ts*.30),57.),s2=nw(vec2(an*132.,ts*.45+rd*.6),132.),s3=nw(vec2(an*22.,ts*.12),22.);float sh=smoothstep(.42,.92,s1*.55+s2*.30+s3*.30)*smoothstep(.05,.30,rd);
    return sunc*mix(vec3(.085,.17,.165),vec3(.12,.14,.09),mud)*sh*pow(max(g,0.),1.6)*mix(.18,.85,clr)*smoothstep(-.75,.35,r.y)*(1.-over*.5);}`;
  const FLOOR=`uniform sampler2D bedT;uniform vec3 sand;vec4 bed(vec2 p,float l){return textureLod(bedT,p*.0555556,l);}
-  vec3 stuff(vec2 p,vec4 b,float l){float g1=textureLod(foamT,p*.55,l+1.).b,g2=textureLod(cl,p*.6,l+.5).a,g3=textureLod(cl,p*.09+.6,l).r,i=b.z,j=fract(i*7.31);
+  vec3 stuff(vec2 p,vec4 b,float l){float g1=textureLod(foamT,p*.55,l+1.).b,g2=textureLod(cl,p*.6,l+.5).a,i=b.z,j=fract(i*7.31);
    vec3 cs=sand*(.86+.22*(g2-.5)+.18*(g1-.5)),cr;
    if(kd<1.5){cr=mix(vec3(.20,.13,.075),vec3(.44,.31,.16),j);cr=mix(cr,vec3(.40,.20,.27),smoothstep(.62,.66,i)*.85);cr=mix(cr,vec3(.16,.24,.13),smoothstep(.22,.18,i)*.8);cr=mix(cr,vec3(.50,.45,.30),smoothstep(.45,.75,g1)*.35);cr*=.72+.55*smoothstep(.1,.6,b.x);}
-   else if(kd<2.5){cr=mix(vec3(.075,.068,.062),vec3(.21,.18,.145),smoothstep(.25,.75,g1*.5+g2*.5));cr=mix(cr,vec3(.17,.19,.085),smoothstep(.46,.62,g3)*.75);cr=mix(cr,vec3(.36,.20,.20),smoothstep(.60,.72,g2*.5+j*.45)*.55);}
-   else if(kd<3.5){cr=mix(vec3(.19,.185,.18),vec3(.40,.36,.30),j);cr=mix(cr,vec3(.33,.22,.16),step(.78,i)*.7);cr*=.85+.3*g2;cr=mix(cr,vec3(.17,.17,.07),smoothstep(.50,.66,g3)*.6);}
-   else{cr=mix(vec3(.13,.115,.10),vec3(.30,.265,.22),j*.6+g1*.4);float w=smoothstep(.42,.60,g3+.25*(g2-.5));cr=mix(cr,mix(vec3(.10,.095,.028),vec3(.26,.19,.055),g1),w*.85);}
+   else if(kd<2.5){cr=mix(vec3(.075,.068,.062),vec3(.21,.18,.145),smoothstep(.25,.75,g1*.5+g2*.5));cr=mix(cr,vec3(.17,.19,.085),smoothstep(.46,.62,textureLod(cl,p*.09+.6,l).r)*.75);cr=mix(cr,vec3(.36,.20,.20),smoothstep(.60,.72,g2*.5+j*.45)*.55);}
+   else if(kd<3.5){cr=mix(vec3(.19,.185,.18),vec3(.40,.36,.30),j);cr=mix(cr,vec3(.33,.22,.16),step(.78,i)*.7);cr*=.85+.3*g2;cr=mix(cr,vec3(.17,.17,.07),smoothstep(.50,.66,textureLod(cl,p*.09+.6,l).r)*.6);}
+   else{cr=mix(vec3(.13,.115,.10),vec3(.30,.265,.22),j*.6+g1*.4);float w=smoothstep(.42,.60,textureLod(cl,p*.09+.6,l).r+.25*(g2-.5));cr=mix(cr,mix(vec3(.10,.095,.028),vec3(.26,.19,.055),g1),w*.85);}
    return mix(cs,cr*(.45+.55*b.w),b.y);}`;
- const back=new T.Mesh(new T.SphereGeometry(40,32,20),new T.ShaderMaterial({uniforms:U,side:T.BackSide,depthTest:false,depthWrite:false,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);}',
-  fragmentShader:`varying vec3 d;uniform sampler2D cl,foamT,rip;${LIT}${NO}${SHAFT}${CAU}${SHW}${FLOOR}${POOLFN}uniform vec3 absb,uwS;uniform float fd,lit;
+ const back=new T.Mesh(new T.SphereGeometry(40,32,20),new T.ShaderMaterial({uniforms:U,side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 d;void main(){d=position;vec4 q=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);gl_Position=vec4(q.xy,q.w*.9999999,q.w);}',
+  fragmentShader:`varying vec3 d;uniform sampler2D cl,foamT,rip;${LIT}${NO}${SHAFT}${CAU}${SHW}${FLOOR}${POOLFN}uniform vec3 absb,uwS;uniform float fd,lit;uniform sampler2D mos;
   void main(){vec3 r=normalize(d);float L=lum();vec3 c=blu(r),sr=sunr();float g=max(dot(r,sr),0.);
+  // the pool: a closed basin. Every ray ends on its tiled floor or on one of its walls, and the walls stay in sight all the way across
+  if(kd>4.5){vec3 o=cameraPosition,p;float k,hit=pexit(o.xz,r.xz,k),wl=1.,w=.0024;{float zs=max(o.z,-44.),q=.052*r.z-r.y,tf=r.y<-1e-3?fd/-r.y:1e4;if(q>1e-3)tf=min(tf,max(fd-.052*(o.z-zs),.1)/q);if(tf<hit){hit=tf;wl=0.;}}p=o+r*hit;
+   float px=hit*w,lamp=0.;vec2 h_=normalize(r.xz+1e-5);vec3 al,n,net;float sh=1.;
+   if(wl>.5){float sx=sign(p.x-pool.x);n=k>.5?vec3(0.,0.,1.):normalize(vec3(-sx,0.,step(${f(35)},abs(p.x-pool.x))*.8));float cs=max(abs(dot(r,n)),.06);al=pwall(p,k,px*1.3,sand,mos,vec2(px/cs,0.),vec2(0.,px),lamp);net=cau(vec2(mix(p.z*1.28,p.x,k)*.9,p.y*1.6+t*.05),t,max(0.,log2(hit*.22)));net=mix(vec3(1.),net,smoothstep(-2.6,-.2,p.y));al*=.62+.38*smoothstep(0.,.5,p.y-o.y+fd);}
+   else{n=vec3(0.,1.,0.);float ry=max(-r.y,.02);al=pfloor(p.xz,px*1.1/max(ry,.12),sand,mos,h_*px/ry,vec2(-h_.y,h_.x)*px);al*=.62+.38*smoothstep(0.,.6,pin(p.xz));vec3 en=p+uwS*((o.y+hs-p.y)/uwS.y);float sh2=shw(p,.10,ign_());sh=mix(min(shw(en,.08+.05*(o.y-p.y),ign_()),sh2),1.,over*.6);net=cau(p.xz+uwS.xz/uwS.y*(o.y+hs-p.y),t,max(0.,log2(hit*.22)+1.1*(1.-clamp(-r.y*2.,0.,1.))));}
+   vec3 li=sunc*.36*mix(max(dot(n,uwS),0.),.72,wl)*mix(vec3(1.),net,lit*.68)*sh*(1.-over*.6)+amb*(.9+.6*n.y+.25*wl)*(.55+.45*sh);if(pool.w>0.)li+=pglow(p.xz,.02+px)*pool.w*2.2;
+   float path=(o.y+hs-p.y)*(1.-wl*.5)+hit;vec3 f_=al*li*exp(-absb*min(path,70.)*.10)*1.7+lamp*vec3(.75,1.,1.)*pool.w*9.*exp(-hit*.012);c=mix(c,f_,exp(-hit*vk*mix(.80,.45,wl)));}
+  else
   // looking down: the floor, with the sun's net sliding over it and your own shadow in the middle
   if(r.y<.02&&nu<.5){float D0=(fd-.85)/max(-r.y,.02),D1=fd/max(-r.y,.02),st=(D1-D0)/18.,T_=D0+st*(fract(ign_()*.159155)-.5),hit=D1;vec3 o=cameraPosition;float l=clamp(log2(D0*.30)+1.,1.,5.);
    if(D0<34.&&D1*vk<9.){if(kd<4.5)for(int i=0;i<19;i++){vec3 p=o+r*T_;float g=p.y-(o.y-fd)-bed(p.xz,l).x;if(g<0.){float a=T_-st,b=T_;for(int j=0;j<4;j++){float m=(a+b)*.5;vec3 q=o+r*m;if(q.y-(o.y-fd)-bed(q.xz,l).x<0.)b=m;else a=m;}hit=b;break;}T_+=st;}
    vec3 p=o+r*hit;vec4 b=bed(p.xz,l);float e=.05+hit*.006;vec3 n=normalize(vec3(b.x-bed(p.xz+vec2(e,0.),l).x,e*.9,b.x-bed(p.xz+vec2(0.,e),l).x));
-   vec3 al=kd>4.5?pfloor(p.xz,hit*.0025/max(-r.y,.12),sand,cl):stuff(p.xz,b,l),en=p+uwS*((o.y+hs-p.y)/uwS.y);
+   vec3 al=stuff(p.xz,b,l),en=p+uwS*((o.y+hs-p.y)/uwS.y);
    float sh=shw(en*1.,.08+.05*(o.y-p.y),ign_());float sh2=shw(p,.10,ign_());sh=mix(min(sh,sh2),1.,over*.6);
    vec3 net=cau(p.xz+uwS.xz/uwS.y*(o.y+hs-p.y),t,max(0.,log2(hit*.22)+1.1*(1.-clamp(-r.y*2.,0.,1.))));
    vec3 li=sunc*.36*max(dot(n,uwS),0.)*mix(vec3(1.),net,lit)*sh*(1.-over*.6)+amb*(.9+.6*n.y)*(.55+.45*sh)*mix(1.,.62+.5*smoothstep(.1,.6,b.x),b.y);
-   if(kd>4.5&&pool.w>0.)li+=pglow(p.xz,.02)*pool.w*2.2;float path=(o.y+hs-p.y)+hit;vec3 f=al*li*mix(exp(-absb*path*.13),vec3(.62,.60,.45),mud*.7)*1.7;float vis=exp(-hit*vk);
+   float path=(o.y+hs-p.y)+hit;vec3 f=al*li*mix(exp(-absb*path*.13),vec3(.62,.60,.45),mud*.7)*1.7;float vis=exp(-hit*vk);
    c=mix(c,f,vis*smoothstep(34.,18.,D0));}}
   c+=shaft(r);gl_FragColor=vec4(c,1.);}`}));
  // the wave: the very same sheet of water you ride, only looked at from the other side. Steep enough you look out through it at the sky, flatter than that it is a mirror
  const WF=`precision highp float;precision highp sampler2D;varying vec3 wp,nn,tx_,bt;varying vec4 q0;varying vec4 q1;varying float vfoam;flat varying vec3 day;uniform sampler2D foamT,rip,cl;uniform float land,fy,H;uniform vec4 pool;${LIT}${NO.replace(/\bh2\b/g,'hh2').replace(/float fb\(/,'float fbu_(')}${SHAFT}${SKYFN}${CAU}${FLOOR}${POOLFN.replace('uniform vec4 pool;','')}
-  void main(){vec3 r=wp-cameraPosition;float D=length(r);r/=D;float a=q0.x,u=q0.y,M=q0.z,L=lum(),ld=log2(1.+D*.18);
+  uniform sampler2D tintT;void main(){if(kd>4.5&&pin(wp.xz)<0.)discard;vec3 r=wp-cameraPosition;float D=length(r);r/=D;float a=q0.x,u=q0.y,M=q0.z,L=lum(),ld=log2(1.+D*.18);
    vec3 N=normalize(nn);if(dot(N,r)<0.)N=-N;vec3 Tx=normalize(tx_),B=normalize(bt);
    float fc=smoothstep(${f(R[1])},${f(R[1]+.12)},u)*(1.-smoothstep(${f(R[5]-.02)},${f(R[5]+.04)},u))*smoothstep(-2.2,-.2,a);
    vec2 m=vec2(wp.x,M*mix(1.,.45,fc));
@@ -63,7 +71,7 @@ export function makeUnder(day,tx,r,wa){let made='',rt=null;const sh_=new T.Color
    float tube=smoothstep(.12,.75,a)*(1.-smoothstep(land+1.3,land+2.8,a))*smoothstep(${f(R[1]*.45)},${f(R[1])},u)*(1.-smoothstep(${f(R[4])},${f(R[4]+.02)},u));
    out_=mix(out_,(shal*2.1+vec3(.10,.22,.23))*L*(2.1+1.1*smoothstep(-.2,.9,o.y)),tube*.85);}
    // the mirror: it shows the floor again, upside down and far away
-   vec3 rm=reflect(r,-n);float fl=(wp.y-fy)/max(-rm.y,.06);vec2 q=wp.xz+rm.xz*fl;vec3 fb_=(kd>4.5?pfloor(q,.05+fl*.01,sand,cl):stuff(q,bed(q,ld+1.5),ld+1.5))*(sunc*.30*cau(q,t,1.8+ld*.6)+amb*1.4)*vec3(.35,.80,.82);vec3 mir=mix(blu(rm)*1.08,fb_,exp(-(fl+D*.3)*(vk+.02))*.9);
+   vec3 rm=reflect(r,-n);float fl=(wp.y-fy)/max(-rm.y,.06),k=0.,tw=1e9;vec2 q=wp.xz+rm.xz*fl;if(kd>4.5)tw=pexit(wp.xz,rm.xz,k);bool wl=tw<fl;fl=min(fl,tw);float fw=exp(-(fl+D*.3)*(vk+.02))*.9;vec3 mir=blu(rm)*1.08;if(fw*(1.-win*.94)>.02){vec3 fb_;if(kd>4.5){float s_=.05+fl*.01,lm;if(wl)fb_=pwall(vec3(wp.x,wp.y,wp.z)+rm*tw,k,s_,sand,tintT,vec2(s_,0.),vec2(0.,s_),lm);else fb_=pfloor(q,s_,sand,tintT,vec2(s_,0.),vec2(0.,s_));}else fb_=stuff(q,bed(q,ld+1.5),ld+1.5);fb_*=(sunc*.30*cau(q,t,1.8+ld*.6)+amb*1.4)*vec3(.35,.80,.82);mir=mix(mir,fb_,fw);}
    float gl=pow(max(1.-abs(s.x*.6+s.y*.8)*1.15,0.),10.);mir+=vec3(.50,.80,.82)*L*gl*.50*textureLod(cl,m*.13-t*.02,ld+1.).g;
    vec3 c=mix(mir,out_,win*.94);
    // white water seen from underneath: bright where it is thin, gray where it is thick, always churning
@@ -74,7 +82,9 @@ export function makeUnder(day,tx,r,wa){let made='',rt=null;const sh_=new T.Color
    c=mix(c,vec3(.80,.95,.97)*L*(1.05+2.3*k1*k1+.9*k2),fo*.94*mix(.10,1.,smoothstep(.35,2.4,D)));
    }
    c=mix(blu(r),c,exp(-D*(vk*.85+.01)))+shaft(r)*(1.-exp(-D*.16));gl_FragColor=vec4(clamp(c,0.,30.),1.);}`;
- const WU={...U,...wa.U,sand:{value:day.sand},clr:U.clr,shal:U.shal,deep:U.deep};const roof=new T.Mesh(wa.mesh.geometry,new T.ShaderMaterial({uniforms:WU,vertexShader:wa.mesh.material.vertexShader,fragmentShader:WF,side:T.DoubleSide}));roof.frustumCulled=false;roof.renderOrder=-5;
+ const WU={...U,...wa.U,sand:{value:day.sand},clr:U.clr,shal:U.shal,deep:U.deep};// seen from below every second row and column of the sea's mesh is enough: a quarter of the triangles, and most were smaller than a pixel
+ const rg=new T.BufferGeometry();{const pa=wa.mesh.geometry.attributes.position,P=pa.array;let n=1;while(P[n*3]===P[0])n++;const m=pa.count/n-1,I=[];for(let i=0;i<m;i+=2)for(let j=0;j<n-1;j+=2){const i2=Math.min(m,i+2),j2=Math.min(n-1,j+2),a=i*n+j,b=i2*n+j,c=i*n+j2,d=i2*n+j2;I.push(a,b,c,b,d,c)}rg.setAttribute('position',pa);rg.setIndex(I)}
+ const roof=new T.Mesh(rg,new T.ShaderMaterial({uniforms:WU,vertexShader:wa.mesh.material.vertexShader,fragmentShader:WF,side:T.DoubleSide}));roof.frustumCulled=false;roof.renderOrder=-5;
  // clouds of white water: where the lip hits, it drives air down in front of it, and that boils up again behind the wave
  const grp0=[],N=150,pg=new T.InstancedBufferGeometry(),qd=new T.PlaneGeometry(2,2);pg.index=qd.index;pg.setAttribute('position',qd.attributes.position);const ip=new Float32Array(N*4),ia=new Float32Array(N*2),AP=new T.InstancedBufferAttribute(ip,4),AA=new T.InstancedBufferAttribute(ia,2);AP.setUsage(T.DynamicDrawUsage);AA.setUsage(T.DynamicDrawUsage);pg.setAttribute('ip',AP);pg.setAttribute('ia',AA);pg.instanceCount=N;
  const puff=new T.Mesh(pg,new T.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,vertexShader:'attribute vec4 ip;attribute vec2 ia;varying vec2 v;varying vec2 w;varying vec3 r;varying float up;void main(){v=position.xy;w=ia;vec4 p=viewMatrix*vec4(ip.xyz,1.);r=ip.xyz-cameraPosition;float a=ia.y*6.28,c=cos(a),s=sin(a);vec2 o=mat2(c,s,-s,c)*position.xy;up=o.y;p.xy+=o*ip.w;p.z+=ip.w*.3;gl_Position=projectionMatrix*p;}',
@@ -110,7 +120,7 @@ export function makeUnder(day,tx,r,wa){let made='',rt=null;const sh_=new T.Color
  const front=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:U,transparent:true,depthTest:false,depthWrite:false,vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader:`varying vec2 v;${LIT}${NO}void main(){float L=lum();vec3 c=(shal*.55+deep*.6+vec3(0.,.03,.045))*L*1.8;float a=.03;float B=0.;for(int k=0;k<3;k++){float s=7.+float(k)*8.;vec2 g=(v+vec2(sin(t*2.+v.y*9.)*.006,-t*(.10+.05*float(k))))*rs*s,i=floor(g),f=fract(g)-.5;float r=h2(i+float(k)*17.);vec2 o=(vec2(h2(i+3.),h2(i+5.))-.5)*.7;float l=length(f-o),R=.025+.20*pow(h2(i+9.),4.);B=max(B,step(1.-.20*bub,r)*(smoothstep(R,R*.3,l)*.22+smoothstep(R*.45,0.,abs(l-R*.7))*.22));}
   float k=fb(v*rs*3.+vec2(t*.3,-t*1.6));float m=smoothstep(.40,.78,k)*over*.26*smoothstep(-.1,.7,v.y);c=mix(c,vec3(.72,.88,.90)*L*(.8+k),m);a=max(a,m);c=mix(c,vec3(.75,.92,.94)*L*1.7,B);a=max(a,B);gl_FragColor=vec4(c,a);}`}));
- back.frustumCulled=front.frustumCulled=false;back.renderOrder=-9;front.renderOrder=9;const grp=new T.Group();grp.add(back,roof,puff,front,...grp0);grp.visible=false;return{grp,U,tick,
+ back.frustumCulled=front.frustumCulled=false;back.renderOrder=2;/* behind everything and drawn last, so that only what you see of it is worked out */front.renderOrder=9;const grp=new T.Group();grp.add(back,roof,puff,front,...grp0);grp.visible=false;return{grp,U,tick,
  // how far you can see down there: the place, and what the weather and the swell have stirred up. rough: 0 glassy to 1
  see(rough,big){const p=day.place,[k0,m0]=p.see||[.12,.2],w=day.storm?1:day.rain?.42:day.snow?.35:0,cv=(day.over||0)*.10,st=p.pool?0:Math.min(1,Math.max(w,cv)+Math.max(0,rough-.55)*.5+(p.sand_?big*.12:0)),fine=p.pool||day.over>.3?0:Math.max(0,1-rough*2.2);
   const k=(p.murk?k0*(1-.42*fine):k0)+st*(p.murk?.62:.50);U.vk.value=k;U.clr.value=Math.exp(-k*3.2);const m=Math.min(1,m0+st*.95);U.mud.value=m;

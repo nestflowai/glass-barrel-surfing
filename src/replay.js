@@ -9,6 +9,7 @@ export const copy=(v,m,k)=>{if(v===null||typeof v!=='object'||k!==undefined&&REF
  if(Array.isArray(v)){const c=[];m.set(v,c);for(const x of v)c.push(copy(x,m));return c}
  const c=Object.create(Object.getPrototypeOf(v));m.set(v,c);for(const a of Object.keys(v))c[a]=copy(v[a],m,a);return c};
 const put=(o,c)=>{for(const k of Object.keys(o))if(!(k in c))delete o[k];for(const k of Object.keys(c))o[k]=c[k]};
+import {PT} from './point.js';
 export class Replay{constructor(Ride,W,wd){this.R=Ride;this.W=W;this.wd=wd;this.buf=[new Float64Array(N*MAX),new Float64Array(N*MAX)];this.b=0;this.n=0;this.on=false;this.last=null}
  // everything the ride and the picture of it need
  snap(r){const m=new Map([[r.trail,r.trail]]),sw=[...new Set([r.swell,r.o&&r.o.S,this.wd.shaped])].filter(Boolean);
@@ -26,8 +27,8 @@ export class Replay{constructor(Ride,W,wd){this.R=Ride;this.W=W;this.wd=wd;this.
  read(i,I){const b=this.buf[this.last.b],o=i*N;for(let j=1;j<N;j++)I[HAND[j-1]]=b[o+j];return b[o]}
  h(i){return this.buf[this.last.b][i*N]}
  // a look a little further on than the last step, and back again
- peek(r){const W={};for(const k in this.W)if(k!=='g')W[k]=this.W[k];return{r:copy(r,new Map([[r.trail,r.trail]])),W}}
- unpeek(r,k){put(r,k.r);for(const a in k.W)this.W[a]=k.W[a]}
+ peek(r){const W={};for(const k in this.W)if(k!=='g')W[k]=this.W[k];return{r:copy(r,new Map([[r.trail,r.trail]])),W,pt:PT.keep()}}
+ unpeek(r,k){put(r,k.r);Object.assign(PT,k.pt);for(const a in k.W)this.W[a]=k.W[a]}
  // one step of the last wave, just as it was
  step(r,i,I){for(const[n,ph,seed]of this.last.marks)if(n===i)r.out(ph,seed);r.step(this.read(i,I),I)}
  // looks through the whole last wave without showing it: when you stood up, flew, were in the barrel, hit the lip and how it ended. Seconds from the first stroke

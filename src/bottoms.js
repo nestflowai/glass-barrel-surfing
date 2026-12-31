@@ -1,11 +1,14 @@
 // What the sea floor is made of at each beach, and what lives on it. Sources are in tools/reef/BOTTOMS.md.
 // map: a measured reef (reefmap.js). Without one, share: how much is rock, deep: metres under the wave, slope: metres deeper for each metre out.
-// near: how far out the wave breaks, as in days.js. edge: the same, but as a line of points [x, how far out]. shape: [lowest rock, how much its lumps add, ledges in that height, how sharp the ledges are], grain: which way ledges and cracks run (2 by 2), more: less or more rock than the map says, dunes: height of the sand, cap: no deeper than this where you dive, tint: how strongly the water colors the floor
+// near: how far out the wave breaks, as in days.js. edge: the same, but as a line of points [x, how far out]. at: how far in the made up map goes, for a reef with a lagoon. shape: [lowest rock, how much its lumps add, ledges in that height, how sharp the ledges are], grain: which way ledges and cracks run (2 by 2), more: less or more rock than the map says, dunes: height of the sand, cap: no deeper than this where you dive, tint: how strongly the water colors the floor
 // rock: hollows, worn tops, two turf colors, crust. mix: [turf, crust, yellow growth, stones drawn into the ground]
 // top, side, sand: [kind, share, 1 likes one half of the patches, -1 the other]. fill: how many spots have something on them. look: colors for a kind here [dark side, light side, how strong], size: from, to
 const CORAL={shape:[.16,.93,3,0],grain:[1,0,0,1],more:0,dunes:.22,rock:[[.085,.070,.045],[.50,.42,.30],[.10,.09,.025],[.33,.29,.10],[.46,.20,.27]],mix:[0,.80,.60,0],fill:[.74,.42,.028]};
 export const BOTTOM={
  trespalmas:{...CORAL,map:1},
+ // Skeleton Bay: nothing but sand, raked into ripples by the current that runs along the spit. No rock, no weed
+ skeletonbay:{...CORAL,near:58,share:0,deep:3.0,slope:.030,shape:[.02,.1,3,0],dunes:.36,rock:[[.10,.08,.05],[.40,.30,.19],[.10,.08,.05],[.30,.22,.13],[.30,.22,.13]],mix:[0,0,0,0],fill:[0,0,0],top:[['cob',1]],side:[['cob',1]],sand:[['cob',1]],look:{cob:[[.20,.16,.11],[.44,.35,.24]]},size:{cob:[.4,.7]},
+  fish:[['slim',6,.40,.75,.26,.30,'steenbras']],turtle:0},
  // old limestone, flat as a table, cut by cracks and channels full of sand. A dark brown fuzz of turf on it, pink crust, and only a few heads of cauliflower coral
  pipeline:{...CORAL,map:1,cap:3.9,shape:[.34,.52,4,.90],grain:[.8,.25,-.3,.55],more:.31,dunes:.16,rock:[[.050,.030,.018],[.42,.29,.17],[.075,.040,.014],[.300,.165,.060],[.56,.21,.26]],mix:[.26,.75,.15,.55],fill:[.30,.26,.012],
   top:[['caul',.50],['bush',.24,1],['star',.12,-1],['plate',.14,-1]],side:[['rock',.45],['caul',.25],['slab',.30]],sand:[['rock',.6],['slab',.4]],
@@ -27,7 +30,7 @@ export const BOTTOM={
   look:{kelp:[[.20,.125,.030],[.33,.23,.055]],bush:[[.26,.070,.055],[.21,.155,.040]],slab:[[.075,.068,.062],[.27,.24,.21]],boulder:[[.09,.08,.07],[.30,.27,.23]]},size:{kelp:[.6,1.15],bush:[.7,1.5],slab:[.6,1.8]},
   fish:[['slim',34,.20,.34,.46,.62,'strepie'],['serg',9,.27,.62,.30,.34,'blacktail'],['slim',26,.17,.32,.60,.66,'strepie']],turtle:0},
  // the Superbank: clean pumped sand in long ripples, with a low rock here and there that has kelp on it
- snapper:{...CORAL,near:60,share:.22,deep:4.1,slope:.012,shape:[.10,.80,3,.3],dunes:.34,rock:[[.055,.050,.042],[.30,.265,.21],[.075,.065,.022],[.24,.19,.065],[.42,.20,.22]],mix:[.10,.55,.15,0],fill:[.86,.50,.0015],
+ snapper:{...CORAL,near:60,share:.22,deep:4.1,slope:.012,cap:4.6,shape:[.10,.80,3,.3],dunes:.34,rock:[[.055,.050,.042],[.30,.265,.21],[.075,.065,.022],[.24,.19,.065],[.42,.20,.22]],mix:[.10,.55,.15,0],fill:[.86,.50,.0015],
   top:[['kelp',.52],['bush',.28],['slab',.20]],side:[['slab',.5],['kelp',.3],['bush',.2]],sand:[['slab',1]],tint:2.6,
   look:{kelp:[[.22,.150,.035],[.36,.26,.065]],bush:[[.30,.17,.045],[.24,.22,.06]],slab:[[.09,.08,.07],[.32,.28,.23]]},size:{kelp:[.55,1.0],bush:[.7,1.3],slab:[.7,1.7]},
   fish:[['slim',40,.18,.32,.50,.62,'yellowtail'],['slim',12,.24,.46,.12,.30,'whiting'],['serg',12,.16,.42,.42,.40,'serg']],turtle:.45,ray:1},
@@ -46,10 +49,15 @@ export const BOTTOM={
   top:[['boulder',.4],['bush',.3],['cob',.3]],side:[['cob',.8],['boulder',.2]],sand:[['cob',1]],look:{bush:[[.20,.045,.055],[.15,.135,.035]],boulder:[[.10,.095,.09],[.34,.31,.28]],cob:[[.13,.125,.12],[.38,.35,.32]]},size:{cob:[.6,1.1]},
   fish:[['slim',5,.62,1.1,.46,.55,'striper']],turtle:0},
  // the foot of the headland: a worn brown limestone reef that steps down in ledges, thick with kelp and red and olive weed, and sea grass where sand lies between
- bells:{...CORAL,edge:[[-430,245],[-130,260],[20,55]],share:.72,more:.15,deep:3.5,slope:.014,shape:[.12,.92,4,.65],grain:[.7,.45,-.4,.6],dunes:.14,rock:[[.062,.044,.028],[.33,.255,.165],[.060,.046,.016],[.23,.165,.050],[.44,.17,.19]],mix:[.10,.70,.10,.35],fill:[.90,.56,.05],
+ bells:{...CORAL,edge:[[-430,245],[-130,260],[20,55]],share:.72,more:.15,deep:3.5,slope:.014,shape:[.12,.92,4,.65],grain:[.7,.45,-.4,.6],dunes:.14,rock:[[.062,.044,.028],[.33,.255,.165],[.060,.046,.016],[.23,.165,.050],[.44,.17,.19]],mix:[.10,.70,.10,0],fill:[.90,.56,.05],
   top:[['kelp',.42,1],['bush',.44],['slab',.14,-1]],side:[['slab',.40],['bush',.36],['kelp',.24]],sand:[['grass',.7],['slab',.3]],
   look:{kelp:[[.21,.125,.028],[.35,.235,.052]],bush:[[.25,.060,.050],[.20,.150,.036]],slab:[[.095,.074,.052],[.32,.26,.18]],grass:[[.09,.13,.030],[.16,.21,.050]]},size:{kelp:[.7,1.35],bush:[.7,1.5],slab:[.6,1.8],grass:[.8,1.3]},
   fish:[['surg',14,.20,.50,.42,.38,'perch'],['slim',8,.20,.60,.28,.28,'cunner'],['slim',22,.16,.32,.60,.60,'strepie']],turtle:0},
+ // under the Dois Irmaos: golden sand in long ripples over flat black lava, brown and olive weed and pink crust on the rock, a low head of coral here and there
+ noronha:{...CORAL,near:75,share:.34,more:.06,deep:3.3,slope:.020,cap:4.4,shape:[.09,.72,3,.75],grain:[.7,.35,-.3,.5],dunes:.26,rock:[[.026,.023,.021],[.150,.125,.100],[.075,.058,.018],[.23,.165,.050],[.50,.21,.25]],mix:[.16,.62,.12,0],fill:[.72,.46,.006],
+  top:[['bush',.50,1],['slab',.18],['star',.20,-1],['caul',.05],['brain',.07,-1]],side:[['slab',.50],['bush',.30],['star',.20]],sand:[['slab',.7],['rock',.3]],
+  look:{bush:[[.21,.135,.035],[.26,.215,.060]],slab:[[.030,.027,.025],[.165,.140,.115]],star:[[.42,.27,.13],[.36,.33,.12],.9],caul:[[.62,.40,.12],[.60,.46,.16],1],brain:[[.36,.28,.12],[.40,.36,.16],.9],rock:[[.030,.027,.025],[.17,.145,.12]]},size:{bush:[.5,1.1],slab:[.6,1.7],star:[.4,.95],caul:[.35,.6],brain:[.4,.9]},
+  fish:[['serg',22,.15,.40,.60,.42,'serg'],['chromis',46,.10,.28,.46,.14,'dusk'],['parrot',12,.13,.60,.34,.44,'wrasse'],['surg',14,.22,.62,.28,.32,'brown'],['parrot',4,.34,.95,.30,.38,'teal']],turtle:.55,ray:1},
  // north of the Arctic Circle: big smooth stones under a forest of low kelp
  unstad:{...CORAL,near:150,share:.76,more:.14,deep:3.8,slope:.016,shape:[.10,.80,3,0],dunes:.12,rock:[[.075,.072,.070],[.33,.31,.29],[.055,.050,.018],[.19,.150,.045],[.55,.27,.33]],mix:[-.05,.95,.05,.6],fill:[.88,.6,.06],
   top:[['kelp',.55],['boulder',.25],['cob',.20]],side:[['boulder',.5],['cob',.35],['kelp',.15]],sand:[['cob',.6],['boulder',.4]],look:{kelp:[[.24,.145,.030],[.38,.25,.055]],boulder:[[.11,.105,.10],[.36,.34,.32]],cob:[[.14,.135,.13],[.40,.38,.36]]},size:{kelp:[.8,1.5],boulder:[.7,2.0],cob:[.8,1.5]},
