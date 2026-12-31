@@ -28,9 +28,11 @@ These are real photos. The Mentawais one shows a wave in the same islands as Mac
 
 **Play Now** picks the place, the swell and the sky for you, and gives you three minutes. Every trick adds points, and they add up from wave to wave. Fall and you lose half of what that wave was worth. The first two waves you ever surf are practice, with some help. After that, the clock starts on your first wave, and if you're on one when time runs out, it still counts. Your five best scores at each place are saved on your device.
 
-**Free Surf** has no clock. It lets you pick the beach, then a ready-made day like Big barrels or Sunset, then the surfer and the board. Press Customize to set the size, the wind, the time of day and the weather yourself. Offshore wind holds the wave up and opens the barrel. Onshore wind makes it crumble.
+**Free Surf** has no clock. Spin the globe, pick a part of the world, then a beach. Next, pick a ready-made day like Big barrels or Sunset, or press **Build your own** to set the size, the kind of wave, the weather and the time of day. Wind off the land holds the wave up and opens the barrel. Wind off the sea makes it crumble.
 
-Want to compete? Set Session to Contest heats under Customize in Free Surf. Three waves a heat, your best two count, and four heats wins the title.
+Then pick the surfer, what they wear, the board and which foot goes in front. You can turn the surfer around to see them from every side. In a hurry? Press **Paddle out** on any of those pages and go.
+
+Want to compete? On the surfer page, set Session to Contest heats. Three waves a heat, your best two count, and four heats wins the title.
 
 ## How to play
 
@@ -54,7 +56,7 @@ Want to compete? Set Session to Contest heats under Customize in Free Surf. Thre
 | Skip ahead to the next wave | J | X | Square |
 | Watch your last wave | T | Press the right stick | Press the right stick |
 
-V, Y or Triangle changes the camera. N and comma change the song, or right and left on the D-pad. Esc, Menu or Options pauses. G goes full screen. On the home page, L, View or Create opens your high scores.
+V, Y or Triangle changes the camera. In the water, N and comma change the song, or right and left on the D-pad. Esc, Menu or Options pauses. G goes full screen. High scores are under the trophy on the home page, or press L.
 
 ### On a phone
 
@@ -83,6 +85,8 @@ After a wave, press **Watch it again** on the score card, or T on a keyboard. Yo
 
 **Grabs.** In the air, hold the grab button and pick a direction. On a phone, hold Grab and drag your left thumb. No direction is an Indy, up is a nose grab, down is a tail grab, left is a Stalefish, and right is a Slob, or a Mute on your back side.
 
+**Save your arms.** Paddling hard tires you out, and rough water does it faster. Hold the paddle button to go easy, or lie still, and your arms come back. In the wave pool they hardly tire at all.
+
 **Skip ahead** puts you as far out as you can be and still catch the next wave, already facing the beach. All you have to do is paddle. If you drift too far out to catch anything, the game tells you, and you paddle back in.
 
 **Three tips for your first wave**
@@ -107,11 +111,11 @@ Click the green **Code** button at the top, then **Download ZIP**. Unzip it, kee
 
 I'm not an engineer. Claude wrote the code.
 
-It started as one sentence, and what came back looked like a toy. So I played it, told Claude what was wrong, and played the next one. The first version I could play had no speed. Then the water looked fake, so we put our wave next to photos of the real Pipeline and fixed whatever looked the most fake. This is try 55.
+It started as one sentence, and what came back looked like a toy. So I played it, told Claude what was wrong, and played the next one. The first version I could play had no speed. Then the water looked fake, so we put our wave next to photos of the real Pipeline and fixed whatever looked the most fake. This is try 57.
 
-The code is Claude's. The surfers' faces, the controller pictures and the picture of The Glass House from the air were made with Higgsfield. For some beaches, AI set a real photo in motion. The rest of the photos and video are real, and the people who shot them are in the credits.
+The code is Claude's. The surfers' faces, the controller pictures and every picture of The Glass House were made with Higgsfield. So were the big menu pictures of Pipeline, Lower Trestles, Jeffreys Bay, Macaronis and Snapper Rocks, and the game says so under each one. For some beaches, AI set a real photo in motion. The rest of the photos and video are real, and the people who shot them are in the credits.
 
-**The prompt is in [PROMPT.md](PROMPT.md).** It won't give you this exact game, because this one took 55 tries. It's one prompt with what we learned along the way, so you can skip the bad versions. [Here's what it gave a brand new Claude](https://nestflowai.github.io/glass-barrel-surfing/example/) on the first try, with nothing changed.
+**The prompt is in [PROMPT.md](PROMPT.md).** It won't give you this exact game, because this one took 57 tries. It's one prompt with what we learned along the way, so you can skip the bad versions. [Here's what it gave a brand new Claude](https://nestflowai.github.io/glass-barrel-surfing/example/) on the first try, with nothing changed.
 
 ## Change it
 
@@ -120,7 +124,7 @@ npm install
 node build.mjs
 ```
 
-That builds `index.html` and the `files` folder again. The code is in `src`. It uses [three.js](https://threejs.org) to draw everything. Each beach is one entry in `src/days.js` plus its pictures, so adding your local spot is a good first change.
+That builds `index.html` and the `files` folder again. The code is in `src`, and the pictures for the menus are in `menus`. It uses [three.js](https://threejs.org) to draw everything. Each beach is one entry in `src/days.js` plus its pictures, so adding your local spot is a good first change.
 
 Found a bug, or want a wave added? [Open an issue](../../issues) and say which browser you're on.
 
@@ -128,7 +132,7 @@ Found a bug, or want a wave added? [Open an issue](../../issues) and say which b
 
 Photos on this page, cropped with the names added: Matt Paul Catalano (Pipeline, also the picture you see when this page is shared), Olivier Dugornay, Ifremer (Teahupo'o), Reed Naliboff (Lower Trestles), Shawn Harrison, U.S. Geological Survey (Rincón), Luke Cromwell (the Mentawais), William Veitch (Jeffreys Bay), City of Gold Coast (Snapper Rocks) and Russell Smith (Devereux Beach).
 
-In the game: surf video on the home screen by Luke Cromwell and Daniel Torobekov. Teahupo'o photos by Olivier Dugornay (Ifremer), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), resized, one set in motion with AI. Maps contain modified Copernicus Sentinel data 2024-2026. The land around the beaches comes from real height measurements by Copernicus, NOAA and the U.S. Army Corps of Engineers. Many of the plants, rocks and sand on the land were made from free models and photos by [Poly Haven](https://polyhaven.com). The surfers' skin comes from [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), used under the MIT License. Every photographer, song, sound recording and license is in [CREDITS.md](CREDITS.md).
+In the game: surf video on the home screen by Luke Cromwell, Sean Johnston and Lukas Rodriguez. The globe is made from NASA pictures of the earth. Teahupo'o photos by Olivier Dugornay (Ifremer), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), resized, one set in motion with AI. Maps contain modified Copernicus Sentinel data 2024-2026. The land around the beaches comes from real height measurements by Copernicus, NOAA and the U.S. Army Corps of Engineers. Many of the plants, rocks and sand on the land were made from free models and photos by [Poly Haven](https://polyhaven.com). The surfers' skin comes from [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), used under the MIT License. Every photographer, song, sound recording and license is in [CREDITS.md](CREDITS.md).
 
 ## License
 

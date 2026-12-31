@@ -8,10 +8,10 @@ export const BOARDS={
  fish:{name:'Fish 5\'8"',L:68,W:21,D:2.5,vol:34.5,n:16.2,t:16.4,wp:.54,rk:[3.4,1.5],tail:'swallow',fins:'keel',p:1.6,rail:.66,turn:.98,loose:.45,note:'5\'8" x 21" x 2 1/2", 35 liters. Flat and wide, so it flies in small waves and slides in big ones.'},
  long:{name:'Longboard 9\'2"',L:110,W:22.75,D:3,vol:70,n:18.2,t:14.8,wp:.51,rk:[4.4,3.2],tail:'square',fins:'single',p:2.1,rail:.72,turn:.60,loose:.30,note:'9\'2" x 22 3/4" x 3", 70 liters. Catches waves early and glides. Slow to turn, and the nose digs in if you stand up late.'}};
 // which one a surfer would take down to the beach
-export const FIT={small:'long',medium:'fish',roll:'long',big:'step',huge:'step'};
+export const FIT={small:'long',medium:'fish',roll:'long',over:'short',big:'step',huge:'step'};
 // How far outside the break each one still gets into a wave, in wave sizes (32 is a good usual one). A long board floats high and slides in early, on the softest rollers too.
 // A short one sits low in the water: it needs a wave with a steep face, so a small or a rolling one goes by underneath. 0: not on this wave
-export const reach=(ride,S)=>{const soft=S.set&&S.set.same?0:S.size==='roll'?2:S.size==='small'?1:0;return ride==='long'?soft?44:38:ride==='fish'?[30,24,14][soft]:soft?0:ride==='short'?26:32};
+export const reach=(ride,S)=>{const soft=S.set&&S.set.same?0:S.size==='roll'||S.kind==='roll'?2:S.size==='small'?1:0;return ride==='long'?soft?44:38:ride==='fish'?[30,24,14][soft]:soft?0:ride==='short'?26:32};
 // Where a board floats with somebody on it. y: the board against the water in meters (minus is under), pitch: how far the nose lifts. Lying down it carries you flat.
 // Sitting puts all of you behind the middle: what the board can't carry, you sink into the water yourself. A short one goes under at the tail with the nose in the air, a lighter surfer stays higher, a longboard stays flat on top
 // Standing still, a board only carries you while it moves: 'stand' is how deep it would go in the end

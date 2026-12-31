@@ -12,7 +12,7 @@ export function build(J,k){const L=J.y-k.y;return(x,y,z)=>{const s=x<0?-1:1,X=Ma
 const mix=(a,b,t)=>a+(b-a)*t;
 export function reshape(g,f){const p=g.attributes.position,q=p.clone();for(let i=0;i<p.count;i++){const d=f(p.getX(i),p.getY(i),p.getZ(i));q.setXYZ(i,p.getX(i)+d[0],p.getY(i)+d[1],p.getZ(i)+d[2])}g.setAttribute('position',q);return q}
 // returns, for every point, where it belongs with the thigh raised to a right angle, as a step from where the bones alone would leave it
-export function bent(g,skel,J,{lo,hi,deg=92,out=16,n=46,even=36}){const p=g.attributes.position,I=g.attributes.skinIndex,S=g.attributes.skinWeight,ix=g.index.array,id=new Map(),of=new Int32Array(p.count).fill(-1),src=[];
+export function bent(g,skel,J,{lo,hi,deg=92,out=16,n=46,even=36,most=.05,add=false}){const p=g.attributes.position,I=g.attributes.skinIndex,S=g.attributes.skinWeight,ix=g.index.array,id=new Map(),of=new Int32Array(p.count).fill(-1),src=[];
  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);if(y<lo-.12||y>hi+.10||Math.abs(x)>.27)continue;const k=Math.round(x*2e4)+'_'+Math.round(y*2e4)+'_'+Math.round(z*2e4);let v=id.get(k);if(v===undefined){v=src.length;id.set(k,v);src.push(i)}of[i]=v}
  const N=src.length,F=[],nb=Array.from({length:N},()=>new Set());for(let f=0;f<ix.length;f+=3){const a=of[ix[f]],b=of[ix[f+1]],c=of[ix[f+2]];if(a<0||b<0||c<0||a===b||b===c||a===c)continue;F.push(a,b,c);nb[a].add(b).add(c);nb[b].add(a).add(c);nb[c].add(a).add(b)}
  const nbs=nb.map(s=>[...s]),leg=skel.bones.map(b=>/leg|foot|toe/.test(b.name)?/_L/.test(b.name)?1:2:0),sg=skel.bones.map((b,i)=>0),R=[1,2].map(q=>{const s=Math.sign(J[q-1].x),m=new T.Matrix4().makeRotationZ(s*out/57.3).multiply(new T.Matrix4().makeRotationX(-deg/57.3)),c=J[q-1];return new T.Matrix4().makeTranslation(c.x,c.y,c.z).multiply(m).multiply(new T.Matrix4().makeTranslation(-c.x,-c.y,-c.z)).elements});
@@ -25,7 +25,7 @@ export function bent(g,skel,J,{lo,hi,deg=92,out=16,n=46,even=36}){const p=g.attr
  const inv=(m,d)=>{const[a,b,c,e,f,g_,h,i,j]=m,A_=f*j-g_*i,B_=-(e*j-g_*h),C_=e*i-f*h,t=a*A_+b*B_+c*C_;if(Math.abs(t)<.08)return[0,0,0];return[(A_*d[0]-(b*j-c*i)*d[1]+(b*g_-c*f)*d[2])/t,(B_*d[0]+(a*j-c*h)*d[1]-(a*g_-c*e)*d[2])/t,(C_*d[0]-(a*i-b*h)*d[1]+(a*f-b*e)*d[2])/t]};
  for(let v=0;v<N;v++){if(mk[v]<=.001)continue;const a=f0(v),b=f1(v),d=[0,1,2].map(c=>A[v*3+c]-s0[v*3+c]),l=[0,1,2].map(r=>a[r*3]*d[0]+a[r*3+1]*d[1]+a[r*3+2]*d[2]);for(let c=0;c<3;c++)Q[v*3+c]=s1[v*3+c]+b[c]*l[0]+b[3+c]*l[1]+b[6+c]*l[2]}
  // the step is a slow change over the skin, never a bump of its own
- let big=0,a_=new Float64Array(N*3);for(let v=0;v<N;v++)a_.set(inv(M.subarray(v*9,v*9+9),[Q[v*3]-P[v*3],Q[v*3+1]-P[v*3+1],Q[v*3+2]-P[v*3+2]]).map(x=>Math.max(-.05,Math.min(.05,x))),v*3);
+ let big=0,a_=new Float64Array(N*3);for(let v=0;v<N;v++)a_.set(inv(M.subarray(v*9,v*9+9),[Q[v*3]-P[v*3],Q[v*3+1]-P[v*3+1],Q[v*3+2]-P[v*3+2]]).map(x=>Math.max(-most,Math.min(most,x))),v*3);
  const calm=(a,n)=>{let b=new Float64Array(N*3);for(let t=0;t<n;t++){for(let v=0;v<N;v++){const l=nbs[v];for(let c=0;c<3;c++){let q=0;for(const w of l)q+=a[w*3+c];b[v*3+c]=l.length?a[v*3+c]*.3+.7*q/l.length:a[v*3+c]}}[a,b]=[b,a]}return a};a_=calm(a_,even);
  // the seam down the middle is never pulled in between the two sides
  {const nA=frame(A);for(let v=0;v<N;v++){if(A[v*3+2]>.03)continue;const k=1-ss(.02,.085,Math.abs(A[v*3]));if(k<=0)continue;const q=nA(v),d=a_[v*3]*q[3]+a_[v*3+1]*q[4]+a_[v*3+2]*q[5];if(d<0)for(let c=0;c<3;c++)a_[v*3+c]-=q[3+c]*d*k}a_=calm(a_,8)}
@@ -34,7 +34,9 @@ export function bent(g,skel,J,{lo,hi,deg=92,out=16,n=46,even=36}){const p=g.attr
  for(let v=0;v<N;v++){const a=nP(v),b=nQ(v),w=inv(M.subarray(v*9,v*9+9),[b[3]-a[3],b[4]-a[4],b[5]-a[5]]);DN_.set(w.map(x=>Math.max(-1,Math.min(1,x))),v*3)}const DN=calm(DN_,10);for(let v=0;v<N;v++){const k=A[v*3+2]<.03?ss(.0,.055,Math.abs(A[v*3])):1;for(let c=0;c<3;c++)DN[v*3+c]*=k}
  if(window.TK)console.log('bent',N,'largest step',big.toFixed(4));
  const X=new Float32Array(p.count*3),Y=new Float32Array(p.count*3);for(let i=0;i<p.count;i++)if(of[i]>=0)for(let c=0;c<3;c++){X[i*3+c]=D[of[i]*3+c];Y[i*3+c]=DN[of[i]*3+c]}
- g.setAttribute('_bend',new T.BufferAttribute(X,3));g.setAttribute('_bendn',new T.BufferAttribute(Y,3))}
+ for(const[k,a]of[['_bend',X],['_bendn',Y]]){const o=add&&g.attributes[k];if(!o){g.setAttribute(k,new T.BufferAttribute(a,3));continue}const s=o.itemSize,r=new Float32Array(p.count*(s+3));for(let i=0;i<p.count;i++){for(let c=0;c<s;c++)r[i*(s+3)+c]=o.array[i*s+c];for(let c=0;c<3;c++)r[i*(s+3)+s+c]=a[i*3+c]}g.setAttribute(k,new T.BufferAttribute(r,s+3))}}
+// a knee can come up past a right angle, so the shape is worked out for two heights of the thigh
+export const DEEP=136;export function bentBoth(g,skel,J,o){bent(g,skel,J,o);bent(g,skel,J,{...o,deg:DEEP,most:.10,add:true})}
 // one shape for each thigh, so one knee can be up while the other leg is straight
-export function split(g,P,X,Y,left){const n=X.length/3,mk=()=>new Float32Array(n*3),a=[mk(),mk()],b=[mk(),mk()];for(let i=0;i<n;i++){const l=ss(-.035,.035,P(i)*left);for(let c=0;c<3;c++){a[0][i*3+c]=X[i*3+c]*l;a[1][i*3+c]=X[i*3+c]*(1-l);b[0][i*3+c]=Y[i*3+c]*l;b[1][i*3+c]=Y[i*3+c]*(1-l)}}
+export function split(g,P,X,Y,left){const n=g.attributes.position.count,q=X.length/n/3,a=[],b=[];for(let h=0;h<q*2;h++){a.push(new Float32Array(n*3));b.push(new Float32Array(n*3))}for(let i=0;i<n;i++){const l=ss(-.035,.035,P(i)*left);for(let h=0;h<q;h++)for(let c=0;c<3;c++){const x=X[(i*q+h)*3+c],y=Y[(i*q+h)*3+c];a[h*2][i*3+c]=x*l;a[h*2+1][i*3+c]=x*(1-l);b[h*2][i*3+c]=y*l;b[h*2+1][i*3+c]=y*(1-l)}}
  g.morphAttributes.position=a.map(q=>new T.BufferAttribute(q,3));g.morphAttributes.normal=b.map(q=>new T.BufferAttribute(q,3));g.morphTargetsRelative=true}

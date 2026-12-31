@@ -1,0 +1,71 @@
+// Everything the menus show: places, days, clothes, boards.
+// The beaches come from the game's own list (PLACES in days.js). One that isn't described here still shows up, with the game's own words and photo.
+// To describe a new one fully: REGIONS and BEACHES here, its credit in views.js, and its two pictures in menus/v and menus/c.
+export const REGIONS=[
+ {k:'pacific',name:'Pacific Islands',look:[2,-152],beaches:['pipeline','teahupoo'],pic:'r/pacific',line:'Hawaii and Tahiti. Warm water, shallow reef and the heaviest waves in the game.'},
+ {k:'alaska',name:'Alaska',look:[54,-146],beaches:['glassworks'],pic:'b/glassworks',line:'A warm wave under a glass roof, with snow for miles around it.'},
+ {k:'namerica',name:'North America',look:[37,-95],beaches:['trestles','devereux'],pic:'r/namerica',line:'A long, easy point in California and a cold reef in Massachusetts.'},
+ {k:'caribbean',name:'Caribbean',look:[20,-68],beaches:['trespalmas'],soon:{name:'Rincón',at:[18.3497,-67.2684]},pic:'r/caribbean',line:'Rincón, Puerto Rico. A long open right that wakes up when the big swells come.',later:'Rincón in Puerto Rico is next. It is not built yet.'},
+ {k:'africa',name:'Africa',look:[-14,22],beaches:['jbay'],pic:'r/africa',line:'One of the longest, fastest rights on earth.'},
+ {k:'asia',name:'Asia',look:[6,104],beaches:['macaronis'],pic:'r/asia',line:'A perfect left in the Mentawai Islands of Indonesia.'},
+ {k:'australia',name:'Australia',look:[-22,143],beaches:['snapper'],pic:'r/australia',line:'A quick right over sand that can run for a very long way.'}];
+export const BEACHES={
+ pipeline:{name:'Pipeline',place:'Oahu, Hawaii',at:[21.66,-158.05],home:'rash',best:'barrels',note:'Heavy, hollow left over a shallow reef, very close to the sand.',f:['Left','Reef','4 to 15 ft','Oct to Mar']},
+ teahupoo:{name:"Teahupo'o",place:'Tahiti, French Polynesia',at:[-17.87,-149.25],home:'rash',best:'barrels',note:'The heaviest wave of them all. The whole ocean folds over the reef.',f:['Left','Reef','4 to 12 ft','Apr to Oct']},
+ trestles:{name:'Lower Trestles',place:'San Clemente, California',at:[33.38,-117.59],home:'suit',best:'long',open:1,note:'A clean peak with a long, easy right and a quicker left. Built for turns, not barrels.',f:['Both ways','Cobbles','4 to 10 ft','Jun to Sep']},
+ devereux:{name:'Devereux Beach',place:'Marblehead, Massachusetts',at:[42.49,-70.85],home:'suit',best:'clean',max:'double',two:'devsand',note:'The reef off the causeway. The right is the long one.',f:['Both ways','Rock reef','3 to 12 ft','Fall, winter']},
+ trespalmas:{name:'Rincón',place:'Puerto Rico',at:[18.3497,-67.2684],home:'shorts',best:'barrels',note:"Tres Palmas is Puerto Rico's big wave. It only wakes up at double overhead, then a long open right runs down the outer reef.",f:['Right','Outer reef','8 to 20 ft','Nov to Mar']},
+ jbay:{name:'Jeffreys Bay',place:'Supertubes, South Africa',at:[-34.03,24.93],home:'suit',best:'long',note:'Hold your line and it keeps going.',f:['Right','Rock point','5 to 15 ft','May to Sep']},
+ macaronis:{name:'Macaronis',place:'Mentawais, Indonesia',at:[-2.78,99.98],home:'rash',best:'sunset',note:'Barrel off the takeoff, then a clean wall into a calm channel.',f:['Left','Coral reef','3 to 12 ft','Apr to Oct']},
+ snapper:{name:'Snapper Rocks',place:'Gold Coast, Australia',at:[-28.16,153.55],home:'shorty',best:'long',note:'The start of the Superbank.',f:['Right','Sand','4 to 6 ft','Dec to Aug']},
+ glassworks:{name:'The Glass House',place:'Moose Creek, Alaska',at:[64.71,-147.16],home:'shorts',best:'p_glass',pool:1,note:'Palm trees and warm water under glass. The same perfect wave every time.',f:['Same wave','Pool floor','To head high','Any day']}};
+// Devereux has two breaks. This is the second one
+export const SAND={name:'Devereux Beach',note:'Sand in front of the long wooden shelter. It goes both ways.',f:['Both ways','Sand','2 to 6 ft','Fall, winter']};
+// name, height, wave type, weather, time, note
+export const DAYS={
+ clean:['Clean morning','head','peel','clear','morning','Smooth and friendly. A good first one.'],
+ barrels:['Big barrels','triple','barrel','windy','midday','The heavy one. Take off late and hold your line.'],
+ rollers:['Gentle rollers','over','roll','cloudy','morning','Tall, soft and slow. Bring the longboard.'],
+ long:['Long rides','head','peel','clear','afternoon','It breaks way outside and keeps going.'],
+ sunset:['Sunset','double','barrel','clear','dusk','The last good ones before dark.'],
+ storm:['Storm','double','barrel','storm','midday','Rain and a torn up sea. Hang on.'],
+ moon:['Moonlight','double','barrel','glassy','night','Nobody out but you.']};
+export const POOL_DAYS={
+ p_glass:['Perfect ten','big','barrel','clear','afternoon','The full size wave. It barrels, and the next one is exactly the same.'],
+ p_blue:['Midday blue','medium','barrel','clear','midday','Chest high, and you can see every line on the floor.'],
+ p_first:['First wave','small','peel','clear','morning','Waist high and slow. The place to learn.'],
+ p_gold:['Golden hour','medium','barrel','clear','dusk','Chest high, with the sun going down behind the mountains.'],
+ p_lights:['Northern lights','big','barrel','clear','night','Lit from below, with the northern lights over the glass.'],
+ p_snow:['Snow day','big','barrel','snow','midday','Snow on the roof, warm water inside. All the waves are yours.']};
+// which picture stands for each choice at The Glass House
+export const POOL_VIEWS={day:{p_glass:'pool/glass',p_blue:'pool/blue',p_first:'pool/first',p_gold:'pool/gold',p_lights:'pool/lights',p_snow:'pool/snow'},size:{small:'pool/first',medium:'pool/chest',big:'pool/glass'},weather:{clear:'pool/blue',cloudy:'pool/cloudy',snow:'pool/snow'},time:{morning:'pool/first',midday:'pool/blue',afternoon:'pool/glass',dusk:'pool/gold',night:'pool/lights'}};
+export const AI_PLACES='Pipeline, Lower Trestles, Jeffreys Bay, Macaronis and Snapper Rocks';
+// only the height of the wave, in meters for the drawing
+export const SIZES={waist:['Waist high',.95],head:['Head high',1.65],over:['Overhead',2.35],double:['Double overhead',3.5],triple:['Triple overhead',5.5]};
+export const POOL_SIZES={small:['Waist high',1],medium:['Chest high',1.35],big:['Head high',1.78]};
+// how it breaks
+export const KINDS={barrel:['Barreling','barreling','Hollow. You can ride inside it'],peel:['Long and peeling','peeling','A long open wall for turns'],roll:['Rolling','rolling','Soft and slow, easy to catch']};
+// sky and wind in one: name, sentence, which pictures, the short line on the card
+export const WEATHER={glassy:['Glassy','Clear sky, no wind, water like a mirror','clear','No wind'],clear:['Clear','Clear sky, a light breeze off the land','clear','Light breeze'],windy:['Windy','Clear sky, strong wind off the land that holds the wave up','clear','Strong, off the land'],cloudy:['Cloudy','Gray sky, a light breeze','gray','Light breeze'],choppy:['Choppy','Gray sky, wind off the sea, a bumpy surface','gray','Wind off the sea'],rain:['Rain','Steady rain that calms the water down','gray','No wind'],storm:['Storm','Hard rain, strong wind and a torn up sea','storm','Hard rain and wind']};
+export const POOL_WEATHER={clear:['Clear','Clear sky over the glass roof','clear',''],cloudy:['Cloudy','Clouds over the mountains','gray',''],snow:['Snow','Snow on the roof, warm water inside','snow','']};export const WEATHERS={...WEATHER,snow:POOL_WEATHER.snow};
+export const TIMES={morning:'Early morning',midday:'Midday',afternoon:'Afternoon',dusk:'Sunset',night:'Night'};
+export const SESSIONS={off:['Just surf','No clock. Surf as long as you like.'],timed:['3 minutes','As many waves as you can. Beat your high score.'],on:['Contest heats','Three waves a heat, best two count.']};
+export const WHO={man:'Man',woman:'Woman'};
+export const OUTFITS={man:{shorts:'Boardshorts',rash:'Rash guard',shorty:'Shorty wetsuit',suit:'Full wetsuit',hood:'Hooded wetsuit'},woman:{swim:'Bikini',mix:'Bikini top and boardshorts',rash:'Rash guard',shorty:'Shorty wetsuit',suit:'Full wetsuit',hood:'Hooded wetsuit'}};
+export const INKS={black:'Black',reef:'Reef red',lagoon:'Lagoon',sun:'Sunburst',ink:'Midnight',palm:'Palm'};
+export const BOARDS={short:["Shortboard 6'0\"",'Quick and loose. At home from waist high to double overhead.'],step:["Step-up 6'6\"",'Longer, for early drops and holding on in big barrels.'],fish:["Fish 5'8\"",'Flat and wide, so it flies in small waves and slides in big ones.'],long:["Longboard 9'2\"",'Catches waves early and glides. Slow to turn.']};
+export const PAINTS={sunset:'Sunset fade',lagoon:'Lagoon tint',classic:'Clear and pinline',night:'Black carbon'};
+export const STANCES={regular:['Regular','Your left foot is in front. You face the wave on rights.'],goofy:['Goofy','Your right foot is in front. You face the wave on lefts.']};
+export const FILMS=[
+ {place:'The Mentawais, Indonesia',by:'Luke Cromwell'},
+ {place:'Tahiti, French Polynesia',by:'Sean Johnston'},
+ {place:'Pipeline, Hawaii',by:'Lukas Rodriguez'},
+ {place:'Indonesia',by:'Luke Cromwell'}];
+// how the light falls on the surfer on each kind of day
+export const LIGHT={
+ morning:{sky:[.22,.32,.46],low:[.80,.66,.52],sun:'#ffd3a0',rim:'#cfe4ff',k:1,exp:1},
+ midday:{sky:[.16,.36,.62],low:[.60,.74,.82],sun:'#fff3e0',rim:'#bfe6ff',k:1.1,exp:1},
+ afternoon:{sky:[.18,.36,.58],low:[.72,.72,.68],sun:'#ffe9c8',rim:'#c8e8ff',k:1.05,exp:1},
+ dusk:{sky:[.26,.22,.38],low:[.95,.50,.30],sun:'#ffa35c',rim:'#ffb0a0',k:1,exp:1},
+ night:{sky:[.07,.12,.24],low:[.16,.26,.38],sun:'#bcd2ff',rim:'#7fd0ff',k:.8,exp:1.25},
+ gray:{sky:[.34,.38,.42],low:[.50,.52,.53],sun:'#e8edf0',rim:'#dfe8ee',k:.55,exp:1}};

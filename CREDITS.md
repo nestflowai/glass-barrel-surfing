@@ -81,9 +81,6 @@ Real recordings from [Freesound](https://freesound.org), by way of the FSD50K co
 | People on the beach | Ocean Beach (loop), https://freesound.org/s/418356/ | SomeoneCool14 |
 | Insects at night | Bugs at night Kauai, https://freesound.org/s/222640/ | tec studios |
 
-## Home screen video
-Home screen video: Luke Cromwell and Daniel Torobekov, via [Pexels](https://www.pexels.com/license/). Two clips: https://www.pexels.com/video/epic-wave-surfing-at-tropical-paradise-beach-30346347/ and https://www.pexels.com/video/exciting-surfing-experience-on-ocean-waves-39102633/. Trimmed, lightly colored and blended into a loop. Nothing is retouched or generated.
-
 ## The beaches
 
 The Tres Palmas photos are in the public domain: Shawn Harrison, U.S. Geological Survey (https://www.usgs.gov/media/images/tres-palmas-rincon-puerto-rico), and Stacy Hall (https://commons.wikimedia.org/wiki/File:Steps_Beach_Rincon.JPG).
@@ -120,6 +117,56 @@ These pictures and clips keep their own licenses and are not covered by the lice
 | Teahupo'o | Olivier Dugornay (Ifremer), motion made with AI (Kling 4.5 Preview) | https://commons.wikimedia.org/wiki/File:Vague_de_Teahupoo_(Tahiti)_(Ifremer_00783-89469_-_49360).jpg | CC BY 4.0 |
 | Teahupo'o | Olivier Dugornay (Ifremer) | https://commons.wikimedia.org/wiki/File:Vague_de_Teahupoo_(Tahiti)_(Ifremer_00783-89469_-_49360).jpg | CC BY 4.0 |
 | Teahupo'o | Olivier Dugornay (Ifremer) | https://commons.wikimedia.org/wiki/File:Vague_de_Teahupoo_(Tahiti)_(Ifremer_00783-89469_-_49370).jpg | CC BY 4.0 |
+
+## The menus
+The pictures and clips of the menus are files in the folder called `menus`. They keep their own licenses and are not covered by the license of the code. Photos were cropped and resized. The photos of waves, weather and times of day show real waves from around the world, not always the beach you picked.
+
+| Where | By | Source | License |
+|---|---|---|---|
+| Pacific Islands card | Colton Jones | https://unsplash.com/photos/FeHU3cplLgY | Unsplash License |
+| North America card | Mick Haupt | https://unsplash.com/photos/2-qWPWMSDiY | Unsplash License |
+| Caribbean card | Harry Gillen | https://unsplash.com/photos/4yCDxDnfZvg | Unsplash License |
+| Africa card | William Veitch | https://unsplash.com/photos/KzPkZoY2rJU | Unsplash License |
+| Asia card | Luke Cromwell | https://www.pexels.com/video/29940242/ | Pexels License |
+| Australia card | City of Gold Coast | https://unsplash.com/photos/3eU6FoEetBc | Unsplash License |
+| Devereux Beach | Russell Smith | https://unsplash.com/photos/qIMO6Xeolvo | Unsplash License |
+| Teahupo'o | Olivier Dugornay (Ifremer), cropped | https://commons.wikimedia.org/wiki/File:Vague_de_Teahupoo_(Tahiti)_(Ifremer_00783-89469_-_49360).jpg | CC BY 4.0 |
+| Clean morning | Tim Marshall | https://unsplash.com/photos/vn59e-3J2oo | Unsplash License |
+| Big barrels | byronetmedia | https://unsplash.com/photos/29RUcqnC3FQ | Unsplash License |
+| Gentle rollers | Silas Baisch | https://unsplash.com/photos/OCzvgBqCJKY | Unsplash License |
+| Long rides | Tadeas P | https://unsplash.com/photos/4_KbvuGf2pM | Unsplash License |
+| Sunset | Carl Jorgensen | https://unsplash.com/photos/ZZuyBCFOL2Y | Unsplash License |
+| Storm | Marcus Woodbridge | https://unsplash.com/photos/O9ERUNKoUsw | Unsplash License |
+| Moonlight | Steve Adams | https://unsplash.com/photos/rJS3WNR5_z0 | Unsplash License |
+| Waist high | Lance Shields | https://unsplash.com/photos/_2D0aY_zV_Q | Unsplash License |
+| Head high | Andre Hugo | https://unsplash.com/photos/VTxkaG4_rpg | Unsplash License |
+| Overhead | Kevin JINER | https://unsplash.com/photos/hv9Rn0qtNzM | Unsplash License |
+| Double overhead | Ben Warren | https://unsplash.com/photos/3NWGUmlltlU | Unsplash License |
+| Triple overhead | delfi de la Rua | https://unsplash.com/photos/7G5dkthFyxA | Unsplash License |
+| Barreling | Matt Paul Catalano | https://unsplash.com/photos/0QEG_xOoY7Y | Unsplash License |
+| Peeling | Jeremy Bishop | https://unsplash.com/photos/tqG48KOMKfY | Unsplash License |
+| Rolling | Silas Baisch | https://unsplash.com/photos/ceITO2rlDgc | Unsplash License |
+| Glassy | Reed Naliboff | https://unsplash.com/photos/G_LJn2ufCwo | Unsplash License |
+| Clear | Mark Harpur | https://unsplash.com/photos/70-mXqicQxM | Unsplash License |
+| Windy | Photoholgic | https://unsplash.com/photos/xvaWIYCqJe4 | Unsplash License |
+| Cloudy | Jayden Brand | Unsplash | Unsplash License |
+| Choppy | Alexander Grey | https://unsplash.com/photos/y0PKfXeJsq4 | Unsplash License |
+| Rain | Quick PS | https://unsplash.com/photos/M5gGC5dR0Ck | Unsplash License |
+| Storm weather | Frederik Rosar | https://unsplash.com/photos/CukICVO3bQo | Unsplash License |
+| Early morning | Linus Nylund | https://unsplash.com/photos/SfdwxMA5VIM | Unsplash License |
+| Midday | Mark Harpur | https://unsplash.com/photos/P5mi93aBddA | Unsplash License |
+| Afternoon | Mark Harpur | Unsplash | Unsplash License |
+| Sunset hour | Bill Fairs | https://unsplash.com/photos/a9CcV1qxYtY | Unsplash License |
+| Night | Iain | https://unsplash.com/photos/naOSXiwDp_Q | Unsplash License |
+| Home, clip 1, the Mentawais | Luke Cromwell | https://www.pexels.com/video/30378949/ | Pexels License |
+| Home, clip 2, Tahiti | Sean Johnston | https://www.pexels.com/video/3130967/ | Pexels License |
+| Home, clip 3, Pipeline | Lukas Rodriguez | https://www.pexels.com/video/17517258/ | Pexels License |
+| Home, clip 4, Indonesia | Luke Cromwell | https://www.pexels.com/video/30319710/ | Pexels License |
+| Beach: Tres Palmas | Shawn Harrison, U.S. Geological Survey | https://www.usgs.gov/media/images/tres-palmas-rincon-puerto-rico | Public domain |
+
+Made with AI (Higgsfield): the pictures of Pipeline, Lower Trestles, Jeffreys Bay, Macaronis and Snapper Rocks, and every picture of The Glass House, which is a made up place. They were matched to real photos and to maps that contain modified Copernicus Sentinel data.
+
+The globe is drawn from pictures of the earth and of the city lights by NASA, which are free to use. The surfers and boards on the small cards are pictures of the game's own.
 
 ## More photos and videos
 In the folder called `beaches`. The game shows them on the beach pages, with the name of the person who shot them. They keep their own licenses and are not covered by the license of the code. All were resized and some were cropped. None of them were made or changed with AI. Not all of them show the exact wave, so the place in the picture is written next to each one.

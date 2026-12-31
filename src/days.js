@@ -86,4 +86,4 @@ export function makeDay(place,time,weather,right,other){const p=PLACES[place],t=
 export function liveDay(d){return Object.assign({},d)}
 export function setDay(live,d){for(const k in d){const v=d[k];if(live[k]&&live[k].copy&&v.copy)live[k].copy(v);else live[k]=v}}
 // a place can have a second set of numbers for the days when the swell is head high or more
-export const placeOf=(at,size)=>{const p=PLACES[at]||PLACES.pipeline,q=p.bigger;return q&&(size==='big'||size==='huge')?q.all||(q.all={...p,...q}):p};
+export const placeOf=(at,size)=>{const p=PLACES[at]||PLACES.pipeline,q=p.bigger;return q&&(size==='over'||size==='big'||size==='huge')?q.all||(q.all={...p,...q}):p};

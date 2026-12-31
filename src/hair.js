@@ -40,14 +40,14 @@ export function growHair({body,old,rest,cut='short',seed=7}){
  const mat=strand(tied?[.050,.028,.014]:[.034,.021,.013]);
  const mesh=new T.Mesh(g,mat);mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;return{mesh,mask,tie:TIE}}
 
-export function strand(c){const mat=new T.MeshPhysicalMaterial({color:new T.Color(...c),roughness:.46,side:T.DoubleSide,alphaTest:.3,alphaToCoverage:true,specularIntensity:.55,envMapIntensity:.30});
+export function strand(c){const mat=new T.MeshPhysicalMaterial({color:new T.Color(...c),roughness:.52,side:T.DoubleSide,alphaTest:.3,alphaToCoverage:true,specularIntensity:.36,envMapIntensity:.30});
  mat.onBeforeCompile=q=>{q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 hr;varying vec2 hr_,hu_;varying vec3 hw_;').replace('#include <begin_vertex>','#include <begin_vertex>\nhr_=hr;hu_=uv;').replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>');
   q.fragmentShader=q.fragmentShader.replace('#include <common>',`#include <common>
 varying vec2 hr_,hu_;float h1_(float x){return fract(sin(x*127.1+hr_.x*311.7)*43758.5);}float hn_(float x){float i=floor(x),f=x-i;return mix(h1_(i),h1_(i+1.),f*f*(3.-2.*f));}`).replace('#include <map_fragment>',`float sx_=hu_.x+.10*sin(hu_.y*5.+hr_.x*9.)*hu_.y,s1_=hn_(sx_*11.),s2_=hn_(sx_*27.+40.),s3_=hn_(sx_*58.+90.);
    // strands end at different lengths, and the clump comes apart toward the tip
    diffuseColor.a=smoothstep(1.02,.86,hu_.y+(1.-s1_)*.42*hu_.y)*smoothstep(0.,.12,hu_.x)*smoothstep(1.,.88,hu_.x);diffuseColor.a*=mix(1.,smoothstep(.12,.42,s1_*.6+s2_*.4),hu_.y);
    diffuseColor.rgb*=mix(.55,1.35,s1_*.3+s2_*.35+s3_*.35)*mix(.62,1.05,hu_.y*.6+hr_.y*.4)*mix(vec3(1.),vec3(1.35,1.18,1.),hr_.x*hu_.y);`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-   {vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);vec2 du=vec2(dFdx(hu_.x),dFdy(hu_.x));vec3 tx=normalize(px*du.x+py*du.y+1e-9);float b=(hu_.x-.5)*.34+(s2_-.5)*.42+(s3_-.5)*.30;normal=normalize(normal+tx*b);}`)};mat.customProgramCacheKey=()=>'strands';return mat}
+   {vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);vec2 du=vec2(dFdx(hu_.x),dFdy(hu_.x));vec3 tx=normalize(px*du.x+py*du.y+1e-9);float b=(hu_.x-.5)*.34+(s2_-.5)*.42+(s3_-.5)*.30;b*=1.-.8*smoothstep(.06,.35,abs(du.x)+abs(du.y));normal=normalize(normal+tx*b);}`)};mat.customProgramCacheKey=()=>'strands2';return mat}
 
 // A wet ponytail: ribbons around a curve that hangs from the tie. Two weights on a string decide where the curve goes.
 export function tail(low=0){let s=11;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647},rr=(a,b)=>a+(b-a)*rnd(),N=low?460:230,SEG=11,pos=[],nor=[],uv=[],hr=[],idx=[];
