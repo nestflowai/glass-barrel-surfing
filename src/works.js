@@ -12,6 +12,7 @@ export const worksFn=()=>{const w0=plan();return`
   vec3 g=vec3(.17,.46,.46)*(amb_*.42+sc_*.035*max(sun_.z,0.))+fog_*.13;g=mix(g,vec3(1.05,.46,.13)*.40*mix(1.1,.5,smoothstep(1.,10.,y)),ni*.92);c=mix(c,g,wn*.80);c=mix(c,vec3(.13,.14,.135)*(amb_+sc_*.25*max(sun_.y,0.)),smoothstep(-w,w,y-${F(w0.h)}));
   return vec4(c,m*smoothstep(-.4,.4,y+.3));}
 `};
+const late=(q,o)=>{q.userData.ro=o;return q};
 export function works(h){const{grp,mat,box,add,cap,sph,mm,rr,rnd,cols,spot,ang}=h,w=plan(),D=P.deck;
  const pos=[],nor=[],uv=[],col=[];
  const quad=(a,b,c,d,t,k)=>{const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[d[0]-a[0],d[1]-a[1],d[2]-a[2]],n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],L=Math.hypot(...n)||1;for(const i of[0,1,2,0,2,3]){pos.push(...[a,b,c,d][i]);nor.push(n[0]/L,n[1]/L,n[2]/L);uv.push(...t[i]);col.push(...k)}};
@@ -32,7 +33,7 @@ export function works(h){const{grp,mat,box,add,cap,sph,mm,rr,rnd,cols,spot,ang}=
  // low rooms of stone and cedar behind the plants on both sides: saunas, showers, a bar
  for(const s of[-1,1])for(let i=0;i<5;i++){const[x,z]=spot(s,-208+i*36,32.5);hall(x,z,24,8.5,[8.2,7.4,8.2,7.4,8.2][i],s>0?ang(s):ang(s),true,2+i+s*8)}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('color',new T.Float32BufferAttribute(col,3));
- grp.add(new T.Mesh(g,mat('attribute vec3 color;void main(){vc=color;vu=uv;nn=normal*vec3(sign(modelMatrix[0][0]),1.,1.);vec4 w=modelMatrix*vec4(position,1.);wp=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',`
+ grp.add(late(new T.Mesh(g,mat('attribute vec3 color;void main(){vc=color;vu=uv;nn=normal*vec3(sign(modelMatrix[0][0]),1.,1.);vec4 w=modelMatrix*vec4(position,1.);wp=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',`
   float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
   void main(){vec3 n=normalize(nn),V=normalize(cameraPosition-wp);float d=length(cameraPosition-wp),px=d*.0011+.002,k=vc.x;vec2 p=vu;if(k>4.5)p.x*=vc.y;
    // walls of warm layered stone, and above the gallery upright slats of cedar. The round fireplace is dark stone
@@ -59,7 +60,7 @@ export function works(h){const{grp,mat,box,add,cap,sph,mm,rr,rnd,cols,spot,ang}=
     vec3 g_=room*mix(.34,.70,night)*(.5+.5*mix(1.,.5,arch))+mix(fogC,amb*1.3,.5)*fr*mix(.95,.4,night)+(amb*.10+sc*.01);c=mix(c,mix(g_,vec3(.060,.050,.040)*(amb+.3+night*.5),bar*.92),gl);}
    if(k>2.5&&k<3.5&&vc.z>.5&&vc.z<1.5){float sn=smoothstep(1.1,1.5,vu.y+(h-.5)*.4);c=mix(c,vec3(.80,.84,.90)*(sc*.318*max(sun.y,0.)+amb)+night*vec3(.03,.05,.05),sn);}
    c+=em;if(night>0.&&k>4.5)c+=br*vec3(1.30,.70,.32)*night*(1.5*exp(-p.y*.22)+.10);if(night>0.&&k<1.5)c+=br*vec3(1.30,.74,.35)*night*(1.05*exp(-max(p.y-6.2,0.)*.30)*step(6.2,p.y)*(.55+.45*cos(vu.x*1.0472+3.1416))+.95*exp(-p.y*.42)*step(p.y,6.2)+.12)*mix(.62,1.,step(9.,vc.y))*(1.-gl);
-   hz(c);gl_FragColor=vec4(c,1.);}`,{side:T.DoubleSide})));
+   hz(c);gl_FragColor=vec4(c,1.);}`,{side:T.DoubleSide})),.3));
  const brick=[.42,.35,.265],stone=[.50,.43,.34],iron=[.075,.060,.048],cedar=[.30,.165,.075],bulb=[1,.93,.80];
  for(const[x,z,H,ry]of pier){box(x,D+H/2,z,.85,H,.5,brick,ry);box(x,D+H+.1,z,1.05,.22,.66,stone,ry)}
  // ---- where the waves come out: a row of low dark mouths in the wall at the water's edge

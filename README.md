@@ -23,7 +23,7 @@ These are real photos. The Mentawais one shows a wave in the same islands as Mac
 | Jeffreys Bay | South Africa | A long, fast right. Hold your line and it keeps going |
 | Snapper Rocks | Gold Coast, Australia | A quick right over sand |
 | Devereux Beach | Marblehead, Massachusetts | Cold New England water. Pick the reef or the beach break |
-| The Glass House | A wave pool we made up, in remote Alaska | Palm trees and warm water under glass, with snow outside. The same perfect wave every time |
+| The Glass House | A wave pool we made up, set in Moose Creek, Alaska | Palm trees and warm water under glass, with snow and spruce outside. The same perfect wave every time |
 
 **Play Now** picks the place, the swell and the sky for you, and gives you three minutes. Every trick adds points, and they add up from wave to wave. Fall and you lose half of what that wave was worth. The first two waves you ever surf are practice, with some help. After that, the clock starts on your first wave, and if you're on one when time runs out, it still counts. Your five best scores at each place are saved on your device.
 
@@ -36,7 +36,7 @@ Want to compete? Set Session to Contest heats under Customize in Free Surf. Thre
 | On the wave | Keyboard | Xbox | PlayStation |
 | --- | --- | --- | --- |
 | Steer. Down for speed, up to climb | WASD or arrows | Left stick | Left stick |
-| Pump for speed, tap in a rhythm | F | RT | R2 |
+| Pump for speed, one push at a time | F | RT | R2 |
 | Crouch, let go at the top to jump | Space | A | Cross |
 | Carve hard | Hold A or D, or J in a turn | Left stick all the way over, or X in a turn | Left stick all the way over, or Square in a turn |
 | Slow down for the barrel | C | LT | L2 |
@@ -70,6 +70,8 @@ Hold Paddle to go easy and tap it fast to go hard. One tap on Jump drives you up
 
 **Hit the lip** by riding up hard to the top of the wave. Go fast enough and you fly off it. Let go to land back on the wave, or keep holding up to ride out over the back. Your board slows down and sinks, and you paddle back out from there.
 
+**Pump for speed** by timing it. Each push takes about half a second to build back up, so tapping fast won't help. It pays the most when you're low on the wave, coming off a turn.
+
 **Turn a full 360** by getting some speed, then holding a hard carve and not letting go. On a phone, drag your thumb far to one side and keep it there.
 
 **Grabs.** In the air, hold the grab button and pick a direction. On a phone, hold Grab and drag your left thumb. No direction is an Indy, up is a nose grab, down is a tail grab, left is a Stalefish, and right is a Slob, or a Mute on your back side.
@@ -96,11 +98,11 @@ Click the green **Code** button at the top, then **Download ZIP**. Unzip it, kee
 
 I'm not an engineer. Claude wrote the code.
 
-It started as one sentence, and what came back looked like a toy. So I played it, told Claude what was wrong, and played the next one. The first version I could play had no speed. Then the water looked fake, so we put our wave next to photos of the real Pipeline and fixed whatever looked the most fake. This is try 50.
+It started as one sentence, and what came back looked like a toy. So I played it, told Claude what was wrong, and played the next one. The first version I could play had no speed. Then the water looked fake, so we put our wave next to photos of the real Pipeline and fixed whatever looked the most fake. This is try 53.
 
-The code is Claude's. The surfers' faces and the controller pictures were made with Higgsfield. For some beaches, AI set a real photo in motion. The rest of the photos and video are real, and the people who shot them are in the credits.
+The code is Claude's. The surfers' faces, the controller pictures and the picture of The Glass House from the air were made with Higgsfield. For some beaches, AI set a real photo in motion. The rest of the photos and video are real, and the people who shot them are in the credits.
 
-**The prompt is in [PROMPT.md](PROMPT.md).** It won't give you this exact game, because this one took 50 tries. It's one prompt with what we learned along the way, so you can skip the bad versions. [Here's what it gave a brand new Claude](https://nestflowai.github.io/glass-barrel-surfing/example/) on the first try, with nothing changed.
+**The prompt is in [PROMPT.md](PROMPT.md).** It won't give you this exact game, because this one took 53 tries. It's one prompt with what we learned along the way, so you can skip the bad versions. [Here's what it gave a brand new Claude](https://nestflowai.github.io/glass-barrel-surfing/example/) on the first try, with nothing changed.
 
 ## Change it
 
@@ -117,7 +119,7 @@ Found a bug, or want a wave added? [Open an issue](../../issues) and say which b
 
 Photos on this page, cropped with the names added: Matt Paul Catalano (Pipeline, also the picture you see when this page is shared), Olivier Dugornay, Ifremer (Teahupo'o), Reed Naliboff (Lower Trestles), Luke Cromwell (the Mentawais), William Veitch (Jeffreys Bay), City of Gold Coast (Snapper Rocks) and Russell Smith (Devereux Beach).
 
-In the game: surf video on the home screen by Luke Cromwell and Daniel Torobekov. Teahupo'o photos by Olivier Dugornay (Ifremer), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), resized, one set in motion with AI. Maps contain modified Copernicus Sentinel data 2024-2026. The land around the beaches comes from real height measurements by Copernicus, NOAA and the U.S. Army Corps of Engineers. The surfers' skin comes from [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), used under the MIT License. Every photographer, song, sound recording and license is in [CREDITS.md](CREDITS.md).
+In the game: surf video on the home screen by Luke Cromwell and Daniel Torobekov. Teahupo'o photos by Olivier Dugornay (Ifremer), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), resized, one set in motion with AI. Maps contain modified Copernicus Sentinel data 2024-2026. The land around the beaches comes from real height measurements by Copernicus, NOAA and the U.S. Army Corps of Engineers. Many of the plants, rocks and sand on the land were made from free models and photos by [Poly Haven](https://polyhaven.com). The surfers' skin comes from [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), used under the MIT License. Every photographer, song, sound recording and license is in [CREDITS.md](CREDITS.md).
 
 ## License
 

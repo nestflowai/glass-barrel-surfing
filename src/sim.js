@@ -8,6 +8,9 @@ export const GRABS={indy:['Indy',.5],slob:['Slob',.65],stale:['Stalefish',.85],t
 // how coarse the ripples on the water are: finer on small days, the same for the whole day
 const wrapPi=q=>q>Math.PI?q-2*Math.PI:q<=-Math.PI?q+2*Math.PI:q;
 const grain=S=>{const q=cl(((S.h[0]+S.h[1])/2-1)/2,0,1);return .55+.45*q*q*(3-2*q)};
+// How riding feels, one switch each. 0 puts it back to how it was in 49.2.
+// edge: the board goes further over on its rail than the body does. calm: turns at the bottom of the wave are drawn out. pump: a pump pays when it is timed with the wave. rush: speed is felt on small waves too
+export const FEEL={edge:1,calm:1,pump:1,rush:1};
 export class Ride{static at='pipeline';static size='big';static wind='light';static ride='step';static len='mix';static hold=.30;static ramp=.09;static wait=3.2;static slack=.46;static work=.65;
  // what the shape does: length and flat rocker glide, liters float, a wide tail slides at speed
  gear(){const B=BOARDS[Ride.ride]||BOARDS.step,sh=shape(Ride.ride in BOARDS?Ride.ride:'step'),fl=B.vol/32.2,len=B.L/78,rk=(B.rk[0]+B.rk[1])/7.7;this.gearB={B,fl,len,deck:sh,
@@ -20,7 +23,7 @@ export class Ride{static at='pipeline';static size='big';static wind='light';sta
   this.hd_=undefined;this.weak=paddle&&!reach(Ride.ride,S);if(paddle){this.state='paddle';W.zc=zc-7*S.c;this.gr=.82;W.H=S.h[0]*.82;this.f=-3.1;this.v=1.1;this.psi=-1.5;this.strokes=0;W.xp=this.x-16*S.k*S.k;W.xm=this.x}if(!this.keep){W.lx=W.ls=this.x;if(pl.pool)W.ls=-200;this.nl=(this.nl||0)+1;this.br=0;this.train=new Train(S,this.x,S.set.pos,this.zb)}this.gear();this.fw.set(paddle?0:.6,0,paddle?1:.6).normalize();this.up.set(0,1,0);this.place(0)}
  say(n,d){this.ev.push([n,d])}
  peelAt(t){for(const[d,v]of this.sec){if(t<d)return v;t-=d}return 8}
- place(dt){const u=rowAt(this.x,this.f),L=rowAt.L*W.H;this.L=L;surf(this.x,u,this.pos);const e=.35;const a=surf(this.x,rowAt(this.x,this.f+e/L),this.p1).clone(),b=surf(this.x,rowAt(this.x,this.f-e/L),this.p2).clone();const ts=a.sub(b).normalize();const xa=surf(this.x+.5,rowAt(this.x+.5,this.f),this.p1).clone(),xb=surf(this.x-.5,rowAt(this.x-.5,this.f),this.p2).clone();const tx=xa.sub(xb).normalize();this.ts=ts;this.tx=tx;this.n=V().crossVectors(tx,ts).normalize();this.steep=cl(ts.y,0,1);this.u=u;this.a=phase(this.x)}
+ place(dt){const u=rowAt(this.x,this.f),L=rowAt.L*W.H;this.L=L;surf(this.x,u,this.pos);if(this.lo){this.lo.multiplyScalar(Math.exp(-dt*9));if(this.lo.lengthSq()<1e-4||this.state!=='ride')this.lo=null;else this.pos.add(this.lo)}const e=.35;const a=surf(this.x,rowAt(this.x,this.f+e/L),this.p1).clone(),b=surf(this.x,rowAt(this.x,this.f-e/L),this.p2).clone();const ts=a.sub(b).normalize();const xa=surf(this.x+.5,rowAt(this.x+.5,this.f),this.p1).clone(),xb=surf(this.x-.5,rowAt(this.x-.5,this.f),this.p2).clone();const tx=xa.sub(xb).normalize();this.ts=ts;this.tx=tx;this.n=V().crossVectors(tx,ts).normalize();this.steep=cl(ts.y,0,1);this.u=u;this.a=phase(this.x)}
  get prone(){return this.state==='paddle'||this.state==='miss'||this.state==='out'&&this.o.ph!=='over'}
  // ---- between waves: over the back, down on the board, round toward the horizon, under or over what comes, and out to where the waves can be caught.
  // The place where they break stays where it is. Too far in, they break on you. Too far out, they only roll under you. In between you can have one, if you turn and paddle for it
@@ -253,9 +256,15 @@ export class Ride{static at='pipeline';static size='big';static wind='light';sta
   // a hand on the rail: the board tracks straighter and faster down the line, shrugs off the bumps, and turns less
   const rg=this.rg=this.pop<=0&&!snap?this.grabT*ss(-.55,.1,this.f):0;
   this.want=mix(tgt-this.psi,u*1.3,hw);const rate=(this.set>0?5.2:snap?6.1:mix(3.6,4.5,Math.abs(sx)))*mix(.55,1.1,ss(3,10,vn))*(I.stall>.3?1.12:1)*(this.front===false?(c>0?.94:1.05):1)*mix(1,1/k,.35)*(snap||free?1:mix(.55,1.12,Math.abs(c)))*this.gearB.turn(this.v)*(1-.34*rg);
-  let d=tgt-this.psi;const past=ss(.75,1.15,Math.abs(this.psi)),rr=snap?rate:mix(rate,mix(1.9,rate*.80,ss(.15,.90,this.hcT)),past),want_v=mix(cl(d*5.2,-rate,rate),u*rr,hw);this.psiV+=(want_v-this.psiV)*ex(snap?15:12.5,dt);
+  // a pump moves the board: the front foot pushes the nose down, then you stand tall and it climbs back. Only with the stick near the middle, your own steering always wins
+  {const e=this.kickT??9;if(FEEL.pump&&e<.80&&this.pk_&&!snap&&this.pop<=0&&!(this.set>0)&&Math.abs(sx)<.4&&hc<.1)tgt+=this.pk_*(e<.32?-.15*ss(0,.12,e):.16*ss(.80,.45,e))*(1-ss(.5,.9,Math.abs(sy)))}
+  const low_=FEEL.calm*ss(.50,.24,this.f)*ss(5,8,vn)*(1-ss(.10,.45,hw))*(snap||this.set>0||this.pop>0?0:1)*ss(-.1,.35,tgt-this.psi),calm=1-.30*low_;
+  let d=tgt-this.psi;const past=ss(.75,1.15,Math.abs(this.psi)),rr=snap?rate:mix(rate,mix(1.9,rate*.80,ss(.15,.90,this.hcT)),past),want_v=mix(cl(d*5.2,-rate,rate)*calm,u*rr,hw);this.psiV+=(want_v-this.psiV)*ex(snap?15:12.5,dt);
   // pumping: a quick push forward on the stick, or a tap on the pump button, unweights the board and sends it on. Keep a rhythm and it adds up
-  this.kickT=(this.kickT??9)+dt;const push=sy>.55&&(this.sy0||0)<=.55||I.tap;this.sy0=sy;I.tap=0;if(push&&this.pop<=0&&this.kickT>.22){const q=this.kickT>.3&&this.kickT<1.05?1.3:.8,gn=q*1.05*Math.max(.45,ss(-.25,.2,this.f)*ss(-7,-2.4,a))*(1-.85*ss(12.5,17,vn));this.v+=gn*k;this.kickT=0;this.kick=1;this.flow=cl((this.flow??1)+.35);this.say('pump',q*(1-.6*ss(12.5,17,vn)))}this.kick=(this.kick||0)*Math.exp(-dt*4.2);
+  this.kickT=(this.kickT??9)+dt;const push=sy>.55&&(this.sy0||0)<=.55||I.tap;this.sy0=sy;I.tap=0;if(push&&this.pop<=0&&this.kickT>.22){const place=Math.max(.45,ss(-.25,.2,this.f)*ss(-7,-2.4,a)),
+    // your weight goes onto the front foot. High on the wave, with the board level or tipping down, that sends it down the face. At the bottom, coming round, it is the push that sends it back up. In between, or too soon after the last one, there is little to push against
+    hi=ss(.24,.48,this.f)*ss(.45,.10,this.psi)*ss(-1.35,-.7,this.psi),lo_=ss(.50,.30,this.f)*ss(-.45,.05,this.psi)*ss(.05,.7,this.psiV),good=Math.max(hi,.85*lo_),rest=ss(.26,.72,this.kickT),
+    q=FEEL.pump?mix(.25,3.2,good)*mix(.10,1,rest):this.kickT>.3&&this.kickT<1.05?1.3:.8,gn=q*1.05*place*(1-.85*ss(12.5,17,vn));this.good=good*rest;this.pk_=rest*ss(-.05,.2,this.f);this.v+=gn*k;this.kickT=0;this.kick=1;this.flow=cl((this.flow??1)+.35);this.say('pump',q*(1-.6*ss(12.5,17,vn)))}this.kick=(this.kick||0)*Math.exp(-dt*4.2);
   // the crest turns you back down; inside the barrel the wall is past vertical
   const lim=a>.2?mix(.96,.62,ss(.2,1.2,a)):1.0;
   const top_=this.psi>(hc>.4&&sx>0?.75:1.45); // already coming round the other way: over the top it goes, and down again
@@ -315,14 +324,16 @@ export class Ride{static at='pipeline';static size='big';static wind='light';sta
   this.lean(dt);this.mark(dt,1);
   if(W.zc>END)this.finish('beach');else if(this.ebb&&this.time>this.ebb+4.2)this.finish('out')}
  lean(dt){ // board angles: the nose follows the line, the rail goes in with the turn
-  const v=this.v/this.k,cen=cl(this.psiV*v/9.81*.74,-.80,.88);this.roll+=(cen-this.roll)*ex(9,dt);
+  const v=this.v/this.k,raw=this.psiV*v/9.81*.74,cen=cl(raw,-.80,.88);this.roll+=(cen-this.roll)*ex(9,dt);
+  // a hard turn puts the board further over than the surfer: up to about 75 degrees, with the body staying over it
+  const eg=FEEL.edge&&this.state==='ride'&&!this.air?Math.sign(raw)*.44*ss(.95,1.9,Math.abs(raw))*mix(ss(.22,.55,this.f),1,ss(.2,.6,this.hc||0)):0;this.railE=(this.railE||0)+(eg-(this.railE||0))*ex(8,dt);
   const f=this.tx.clone().multiplyScalar(Math.cos(this.psi)).addScaledVector(this.ts,Math.sin(this.psi));
   // the water runs up the face, so a board held level still points a little down it
   const dn=.26*this.steep*Math.max(0,Math.cos(this.psi));f.addScaledVector(this.ts,-dn).normalize();
   // lying down at the very top the face is straight down. The board hangs out over it, it never stands on its nose
   if(this.state==='paddle'||this.state==='miss'){const m=mix(.92,.6,ss(.72,.93,this.f)),h=Math.hypot(f.x,f.z);if(f.y<-m&&h>1e-4){const q=Math.sqrt(1-m*m)/h;f.set(f.x*q,-m,f.z*q)}}
   const n=this.n.clone().lerp(V(0,1,0),mix(.10,.62,this.steep*this.steep)).normalize();
-  const s=V().crossVectors(f,n).normalize();n.crossVectors(s,f).normalize();const r=this.roll;n.multiplyScalar(Math.cos(r)).addScaledVector(s,-Math.sin(r));s.crossVectors(f,n).normalize();
+  const s=V().crossVectors(f,n).normalize();n.crossVectors(s,f).normalize();let ge=1;if(this.railE){const y_=q=>n.y*Math.cos(this.roll+q)-s.y*Math.sin(this.roll+q);for(let i=0;i<10&&y_(this.railE*ge)<.30;i++)ge-=.1}ge=this.railG=(this.railG??1)+(ge-(this.railG??1))*ex(12,dt);const r=this.roll+(this.railE||0)*ge; /* never so far that the surfer hangs upside down on a steep face */n.multiplyScalar(Math.cos(r)).addScaledVector(s,-Math.sin(r));s.crossVectors(f,n).normalize();
   const k=ex(16,dt||.1);this.fw.lerp(f,k).normalize();this.up.lerp(n,k).normalize()}
  smackUp(lim){this.endTurn();this.turnA=0;this.over=0;this.load=0;const vn=this.v/this.k,cn=vn*Math.sin(this.psi),q=cl((cn-2.3)/5.5);this.snapT=this.time;this.free_=Math.max(this.free_||0,1.1);
   this.smk={t:0,T1:cl((lim+.02-this.f)*this.L/Math.max(5*this.k,this.v*.95),.09,.34),f0:this.f,lim,psi0:this.psi,v0:this.v,q,hit:0,n:this.a>-.55?'Re-entry':vn>11.5?'Fins-free snap':'Off the lip'}}
@@ -351,7 +362,7 @@ export class Ride{static at='pipeline';static size='big';static wind='light';sta
   if(A.vy<0){ // find the water below
    let best=null;for(let q=1.02;q>-.9;q-=.03){surf(this.x,rowAt(this.x,q),this.p1);if(this.p1.z-W.zc>=A.z-.12){best=[q,this.p1.y];break}}
    const back=A.z<-1.0&&!best;if(best&&A.y<=best[1]){this.land(best[0])}else if(!best){surf(this.x,.9,this.p1);if(A.y<W.H*.62||A.t>2.6)A.z<-.8?(this.offV=A.vy,this.finish('out')):this.land(.98)}}}
- land(f){const A=this.air,r=A.spin/(2*Math.PI),off=Math.abs(A.spin-Math.round(r)*2*Math.PI);this.air=null;this.f=f;const tn=Math.round(Math.abs(r)*2)/2;this.shake=.6;this.say('land',A);
+ land(f){const A=this.air,r=A.spin/(2*Math.PI),off=Math.abs(A.spin-Math.round(r)*2*Math.PI);this.air=null;this.f=f;surf(this.x,rowAt(this.x,f),this.p1);this.lo=V(0,this.pos.y-this.p1.y,this.pos.z-this.p1.z);if(this.lo.length()>2.2)this.lo.setLength(2.2);const tn=Math.round(Math.abs(r)*2)/2;this.shake=.6;this.say('land',A);
   if(off>1.15||this.a>W.land+.9){this.crash(off>1.15?'Landed sideways':'Landed in the foam');return}
   const ft=A.peak*3.281;this.airBest=Math.max(this.airBest,ft);this.psi=-.55;this.psiV=0;this.v=Math.max(6.4,A.vx*.96);
   if(A.t>.5){const deg=Math.round(Math.abs(r))*360;const gk=A.grab>.2?Object.entries(A.gt).sort((a,b)=>b[1]-a[1])[0][0]:'',G=gk?GRABS[gk]:null,n=(G?(gk==='slob'&&this.front===false?'Mute':G[0])+' ':'')+(deg?deg+' air':A.peak>2.4?'huge air':A.peak>1.3?'big air':'air');this.move(n.charAt(0).toUpperCase()+n.slice(1),.55+A.peak*.55+Math.abs(tn)*1.7+(G?G[1]:0),ft.toFixed(0)+' ft')}

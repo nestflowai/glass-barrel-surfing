@@ -15,6 +15,8 @@ A production by Nestflow AI.
 
 **Skies.** [Poly Haven](https://polyhaven.com), CC0: kloofendal_48d_partly_cloudy, sunflowers, kloppenheim_06, belfast_sunset, overcast_soil.
 
+**Plants, rocks and sand on the land.** Pictures of detailed models, taken in Blender with the light from six sides. From [Poly Haven](https://polyhaven.com), CC0: the models island_tree_01, island_tree_02, island_tree_03, didelta_spinosa, pachira_aquatica_01, searsia_lucida and othonna_cerarioides, and the ground photos coast_sand_01, aerial_beach_01, rock_face_03, rock_boulder_dry and forrest_ground_01. The coconut palms and the Norfolk pine are our own models.
+
 **Surfers.** Bodies from MakeHuman data in the npm package `ara3d-data`, CC0. The man and the woman are not real people: their heads were made with AI (photos with Seedream 5.5, 3D with Hunyuan3D 3.1, on Higgsfield), then rebuilt and fitted to the bodies by code. The board shorts were cut, sewn and draped by a cloth simulation written for this game.
 
 **Skin.** Body skin derived from Microsoft Rocketbox (https://github.com/microsoft/Microsoft-Rocketbox), used under the MIT License:
@@ -155,7 +157,7 @@ In the folder called `beaches`. The game shows them on the beach pages, with the
 | Teahupo'o, photo | Olivier Dugornay (Ifremer) | https://commons.wikimedia.org/wiki/File:Surf_sur_la_Vague_de_Teahupoo_(Tahiti)_(Ifremer_00783-89468_-_49345).jpg | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Teahupo'o, photo | Lucie Dawson | https://unsplash.com/photos/sea-wave-beside-rainbow-Z4arn7dEJCU | Unsplash License |
 | Tahiti, photo | byronetmedia | https://unsplash.com/photos/a-man-riding-a-wave-on-top-of-a-surfboard-vUg96ujmmVc | Unsplash License |
-| The Glass House, pool water photo | Komet Flicker | https://www.pexels.com/photo/turquoise-water-in-pool-20774773/ | Pexels License |
+| The Glass House from the air, picture | Made with AI in Higgsfield | The building is made up | Ours |
 | Hatcher Pass, Alaska, photo | Erik Johnson | https://unsplash.com/photos/a-purple-and-green-aurora-over-a-snowy-mountain-5jfTp4KLXts | Unsplash License |
 | Devereux Beach, photo | Russell Smith | https://unsplash.com/photos/a-person-holding-a-surfboard-on-a-beach-qIMO6Xeolvo | Unsplash License |
 | Marblehead Harbor, photo | todd kent | https://unsplash.com/photos/white-sailboats-in-sea-IQbe-ba26RI | Unsplash License |

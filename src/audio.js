@@ -1,8 +1,9 @@
+import {FEEL} from './sim.js';
 // The surfer, the board, the tricks and a sea made from noise. The recorded sea and shore come on top, from shore.js.
 import {Shore} from './shore.js';
 // A sound is never worth a stopped game: a number that is not a number is left out, and anything that goes wrong in here stays in here (safe, below)
 const num=(...v)=>v.every(Number.isFinite);
-const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const ss_=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 export const safe=(o,names)=>{for(const n of names){const f=o[n].bind(o);o[n]=(...a)=>{try{return f(...a)}catch(e){if(!o.err){o.err=String(e&&e.message||e);console.warn('sound:',o.err)}}}}};
 export class Sound{constructor(){this.on=true;this.vol=1;this.land=new Shore(this);safe(this,['start','wake','watch','frame','ev'])}
  start(ctx){if(this.c){if(!ctx)this.wake();return}try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){}
@@ -24,7 +25,7 @@ export class Sound{constructor(){this.on=true;this.vol=1;this.land=new Shore(thi
  frame(r,zc,on=1,e){if(!this.c)return;if(this.c.state==='closed'){this.c=null;return}const uw=r.state==='out'&&(r.o.dv>.42||r.o.pass==='hit'&&r.o.pt<.85);this.set(this.lid.frequency,uw?320:20000,.05);if(e){e.zc=zc;this.land.frame(r,this.on?on:0,e)}const real=e&&this.land.buf,m=(this.on?on:0),w=m*(real?(r.state==='ride'?.45:.12):1),a=r.a||0,tb=e&&e.home?0:r.inTube,near=e&&e.home?0:cl(1-Math.abs(a-1.8)/6),t=this.c.currentTime,sw=.8+.2*Math.sin(t*2.1)+.12*Math.sin(t*5.3);
   this.set(this.roar.g,w*(.34+.42*near)*sw);this.set(this.roar.f,320+520*near-160*tb);this.set(this.crash.g,w*(.035+.11*near*near+.10*r.danger)*sw);this.set(this.crash.f,700+1700*near-700*tb);
   const still=e&&e.home,wet=still||r.air||r.state==='wipe'?0:1;this.set(this.hiss.g,m*wet*cl((r.v-3)/11)*(.05+.13*cl(Math.abs(r.psiV)/3)),.05);this.set(this.hiss.f,2600+r.v*230+Math.abs(r.psiV)*500);
-  this.set(this.tube.g,m*tb*(.9+.7*r.danger));this.set(this.tube.f,150+60*Math.sin(t*1.7)+80*r.danger);this.set(this.wind.g,m*(r.air?.12:.012+r.v*.0013),.08);this.set(this.wind.f,r.air?900:620);this.set(this.shore.g,(real?0:m)*cl((zc+170)/130)*.22*(.6+.4*Math.sin(t*.9)))}
+  this.set(this.tube.g,m*tb*(.9+.7*r.danger));this.set(this.tube.f,150+60*Math.sin(t*1.7)+80*r.danger);if(FEEL.rush){const s=still?0:ss_(3.5,13,r.v/Math.sqrt(r.k||1)),q=r.air?.12:.010+.034*s*s*(1-.45*ss_(1.2,3.2,Math.abs(r.psiV||0)));this.set(this.wind.g,m*q,.08);this.set(this.wind.f,r.air?900:430+620*s,.10)} /* the wind in your ears: louder and higher with speed, quiet for a moment in the turn */ else{this.set(this.wind.g,m*(r.air?.12:.012+r.v*.0013),.08);this.set(this.wind.f,r.air?900:620)}this.set(this.shore.g,(real?0:m)*cl((zc+170)/130)*.22*(.6+.4*Math.sin(t*.9)))}
  hit(type,f0,f1,d,g,buf='white',q=.7){if(!this.c||!this.on||!num(f0,f1,d,g,q)||g<=0||f0<=0||f1<=0||d<=0)return;const c=this.c,t=c.currentTime,s=c.createBufferSource();s.buffer=this[buf];s.loop=true;const f=c.createBiquadFilter();f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);const a=c.createGain();a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(g,t+.02);a.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(a);a.connect(this.out);s.start(t,Math.random()*3);s.stop(t+d+.05)}
  tone(f,d,g,at=0,type='sine'){if(!this.c||!this.on||!num(f,d,g,at)||g<=0||d<=0)return;const c=this.c,t=c.currentTime+at,o=c.createOscillator(),a=c.createGain();o.type=type;o.frequency.value=f;a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(g,t+.012);a.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(a);a.connect(this.out);o.start(t);o.stop(t+d+.05)}
  // a struck note, like a small steel drum: soft body, bright tap, and an echo off the water
