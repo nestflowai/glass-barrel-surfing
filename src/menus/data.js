@@ -2,15 +2,26 @@
 // The beaches come from the game's own list (PLACES in days.js). One that isn't described here still shows up, with the game's own words and photo.
 // To describe a new one fully: REGIONS and BEACHES here, its credit in views.js, and its two pictures in menus/v and menus/c.
 export const REGIONS=[
- {k:'southamerica',name:'South America',look:[-16,-58],beaches:['noronha'],pic:'b/noronha',line:'Warm, hollow waves beside the two rocks of Fernando de Noronha.'},
- {k:'pacific',name:'Pacific Islands',look:[2,-152],beaches:['pipeline','teahupoo'],pic:'r/pacific',line:'Hawaii and Tahiti. Warm water, shallow reef and the heaviest waves in the game.'},
+ {k:'europe',name:'Europe',look:[42,-4],beaches:['nazare'],pic:'b/nazare',line:'Nazaré, Portugal. The biggest waves anyone has ever surfed.'},
+ {k:'southamerica',name:'South America',look:[-16,-58],beaches:['lobos','chicama','noronha'],pic:'b/noronha',line:'One of the longest lefts in the world, a cold point in Chile and warm barrels in Brazil.'},
+ {k:'pacific',name:'Pacific Islands',look:[2,-152],beaches:['cloudbreak','pipeline','teahupoo'],pic:'r/pacific',line:'Hawaii, Tahiti and Fiji. Warm water, shallow reef and the heaviest waves in the game.'},
  {k:'alaska',name:'Alaska',look:[54,-146],beaches:['glassworks'],pic:'b/glassworks',line:'A warm wave under a glass roof, with snow for miles around it.'},
- {k:'namerica',name:'North America',look:[37,-95],beaches:['trestles','devereux'],pic:'r/namerica',line:'A long, easy point in California and a cold reef in Massachusetts.'},
+ {k:'namerica',name:'North America',look:[37,-95],beaches:['sebastian','trestles','devereux'],pic:'r/namerica',line:'A long, easy point in California, a wedge in Florida and a cold reef in Massachusetts.'},
  {k:'caribbean',name:'Caribbean',look:[20,-68],beaches:['trespalmas'],soon:{name:'Rincón',at:[18.3497,-67.2684]},pic:'r/caribbean',line:'Rincón, Puerto Rico. A long open right that wakes up when the big swells come.',later:'Rincón in Puerto Rico is next. It is not built yet.'},
  {k:'africa',name:'Africa',look:[-14,22],beaches:['skeletonbay','jbay'],pic:'r/africa',line:'A long, fast right in South Africa and an even longer left in Namibia.'},
- {k:'asia',name:'Asia',look:[6,104],beaches:['gland','macaronis'],pic:'r/asia',line:'Two of the best lefts in the world, on the reefs of Indonesia.'},
+ {k:'asia',name:'Asia',look:[6,104],beaches:['riyue','uluwatu','kumari','cloud9','tsurigasaki','gland','macaronis'],pic:'r/asia',line:'Seven spots from India to Japan, with three of Indonesia’s best lefts.'},
  {k:'australia',name:'Australia',look:[-22,143],beaches:['bells','snapper'],pic:'r/australia',line:'A big, powerful right under the cliffs of Victoria, and a quick one over sand on the Gold Coast.'}];
 export const BEACHES={
+ riyue:{name:'Riyue Bay',place:'Hainan, China',at:[18.6310,110.2207],home:'rash',best:'long',note:'A long left that starts off a green headland, breaks over a shelf of boulders and runs into the bay.',f:['Left','Boulders and sand','1 to 10 ft','Oct to Mar']},
+ sebastian:{name:'Sebastian Inlet',place:'Florida, USA',at:[27.8615,-80.4475],home:'rash',best:'barrels',note:'Florida\'s famous right. The swell bounces off the curved jetty and doubles up into a steep wedge.',f:['Right','Sand','2 to 10 ft','Aug to Mar']},
+ lobos:{name:'Punta de Lobos',place:'Pichilemu, Chile',at:[-34.424,-72.048],home:'suit',best:'long',note:'A long, powerful left off a cliff in Chile. It starts outside two big rocks called Los Morros.',f:['Left','Rock and sand','3 to 30 ft','Apr to Oct']},
+ chicama:{name:'Chicama',place:'Puerto Malabrigo, Peru',at:[-7.705,-79.452],home:'suit',best:'long',note:'One of the longest lefts in the world. It peels off a desert headland toward the town and its old pier.',f:['Left','Sand and rock','3 to 13 ft','Mar to Oct']},
+ uluwatu:{name:'Uluwatu',place:'Bali, Indonesia',at:[-8.8149,115.0870],home:'rash',best:'long',note:'A left under pale cliffs. You paddle out through a cave, take off at The Peak and race the reef past the cafes.',f:['Left','Coral reef','Best from 6 ft','April to October']},
+ kumari:{name:'Kumari Point',place:'Little Andaman, India',at:[10.5461,92.4077],home:'rash',best:'long',note:'A fast right along a reef that earthquakes lifted out of the sea. Forest, no houses, and you get there by boat.',f:['Right','Coral reef','3 to 12 ft','Best around May']},
+ cloud9:{name:'Cloud 9',place:'Siargao, Philippines',at:[9.815,126.1654],home:'rash',best:'barrels',note:'A short, hollow right on a shallow reef, right in front of the wooden tower at the end of the boardwalk.',f:['Right','Coral reef','3 to 10 ft','Sep to Mar']},
+ cloudbreak:{name:'Cloudbreak',place:'Tavarua, Fiji',at:[-17.885,177.190],home:'rash',best:'long',note:'A long, fast left on a reef in the open sea, with a barrel near the end that breaks in very shallow water.',f:['Left','Coral reef','3 to 20 ft','Apr to Oct']},
+ tsurigasaki:{name:'Tsurigasaki',place:'Ichinomiya, Japan',at:[35.336,140.395],home:'suit',best:'barrels',note:'The beach of the first Olympic surfing, with a shrine gate that looks at the sea.',f:['Left and right','Sand','2 to 10 ft','Jun to Oct']},
+ nazare:{name:'Nazaré',place:'Praia do Norte, Portugal',at:[39.606,-9.079],home:'suit',best:'barrels',note:'The biggest waves anyone surfs, right in front of an old fort with a red lighthouse.',f:['Left and right','Sand','6 to 80 ft','Nov to Mar']},
  noronha:{name:'Cacimba do Padre',place:'Fernando de Noronha, Brazil',at:[-3.849,-32.441],home:'rash',best:'barrels',note:'A hollow left beside the two rocks called Dois Irmãos, on an island far off the coast of Brazil.',f:['Left','Sand over rock','3 to 12 ft','Nov to Mar']},
  skeletonbay:{name:'Skeleton Bay',place:'Walvis Bay, Namibia',at:[-22.941,14.416],home:'suit',best:'long',note:'A left that peels down two kilometers of empty desert sand, right beside the beach.',f:['Left','Sand point','3 to 15 ft','May to Sep']},
  gland:{name:'G-Land',place:'Java, Indonesia',at:[-8.7324,114.3408],home:'rash',best:'long',note:'A long, fast left on a coral reef at the edge of the jungle, with the barrels at Speedies near the end.',f:['Left','Coral reef','2 to 12 ft','Apr to Oct']},
@@ -23,7 +34,7 @@ export const BEACHES={
  macaronis:{name:'Macaronis',place:'Mentawais, Indonesia',at:[-2.78,99.98],home:'rash',best:'sunset',note:'Barrel off the takeoff, then a clean wall into a calm channel.',f:['Left','Coral reef','3 to 12 ft','Apr to Oct']},
  bells:{name:'Bells Beach',place:'Victoria, Australia',at:[-38.369,144.283],home:'suit',best:'long',note:'Long, powerful walls off the headland, and now and then a barrel. Its Easter contest goes back to 1962.',f:['Right','Rock reef','4 to 15 ft','Mar to Oct']},
  snapper:{name:'Snapper Rocks',place:'Gold Coast, Australia',at:[-28.16,153.55],home:'shorty',best:'long',note:'The start of the Superbank.',f:['Right','Sand','4 to 6 ft','Dec to Aug']},
- glassworks:{name:'The Glass House',place:'Moose Creek, Alaska',at:[64.71,-147.16],home:'shorts',best:'p_glass',pool:1,note:'Palm trees and warm water under glass. The same perfect wave every time.',f:['Same wave','Pool floor','To head high','Any day']}};
+ glassworks:{name:'The Glass House',place:'Moose Creek, Alaska',at:[64.71,-147.16],home:'shorts',best:'p_glass',pool:1,note:'Palm trees and warm water under glass. The same perfect wave every time.',f:['Same wave','Pool floor','Up to 9 ft','Any day']}};
 // Devereux has two breaks. This is the second one
 export const SAND={name:'Devereux Beach',note:'Sand in front of the long wooden shelter. It goes both ways.',f:['Both ways','Sand','2 to 6 ft','Fall, winter']};
 // name, height, wave type, weather, time, note
@@ -36,18 +47,19 @@ export const DAYS={
  storm:['Storm','double','barrel','storm','midday','Rain and a torn up sea. Hang on.'],
  moon:['Moonlight','double','barrel','glassy','night','Nobody out but you.']};
 export const POOL_DAYS={
- p_glass:['Perfect ten','big','barrel','clear','afternoon','The full size wave. It barrels, and the next one is exactly the same.'],
+ p_glass:['Perfect ten','big','barrel','clear','afternoon','Head high. It barrels, and the next one is exactly the same.'],
+ p_big:['Barrel day','huge','barrel','clear','midday','Overhead and a half. The biggest wave in the house, with the most room in the barrel.'],
  p_blue:['Midday blue','medium','barrel','clear','midday','Chest high, and you can see every line on the floor.'],
  p_first:['First wave','small','peel','clear','morning','Waist high and slow. The place to learn.'],
  p_gold:['Golden hour','medium','barrel','clear','dusk','Chest high, with the sun going down behind the mountains.'],
  p_lights:['Northern lights','big','barrel','clear','night','Lit from below, with the northern lights over the glass.'],
  p_snow:['Snow day','big','barrel','snow','midday','Snow on the roof, warm water inside. All the waves are yours.']};
 // which picture stands for each choice at The Glass House
-export const POOL_VIEWS={day:{p_glass:'pool/glass',p_blue:'pool/blue',p_first:'pool/first',p_gold:'pool/gold',p_lights:'pool/lights',p_snow:'pool/snow'},size:{small:'pool/first',medium:'pool/chest',big:'pool/glass'},weather:{clear:'pool/blue',cloudy:'pool/cloudy',snow:'pool/snow'},time:{morning:'pool/first',midday:'pool/blue',afternoon:'pool/glass',dusk:'pool/gold',night:'pool/lights'}};
+export const POOL_VIEWS={day:{p_glass:'pool/chest',p_big:'pool/glass',p_blue:'pool/blue',p_first:'pool/first',p_gold:'pool/gold',p_lights:'pool/lights',p_snow:'pool/snow'},size:{small:'pool/first',medium:'pool/blue',big:'pool/chest',huge:'pool/glass'},weather:{clear:'pool/blue',cloudy:'pool/cloudy',snow:'pool/snow'},time:{morning:'pool/first',midday:'pool/blue',afternoon:'pool/glass',dusk:'pool/gold',night:'pool/lights'}};
 export const AI_PLACES='Pipeline, Lower Trestles, Jeffreys Bay, Macaronis and Snapper Rocks';
 // only the height of the wave, in meters for the drawing
 export const SIZES={waist:['Waist high',.95],head:['Head high',1.65],over:['Overhead',2.35],double:['Double overhead',3.5],triple:['Triple overhead',5.5]};
-export const POOL_SIZES={small:['Waist high',1],medium:['Chest high',1.35],big:['Head high',1.78]};
+export const POOL_SIZES={small:['Waist high',1],medium:['Chest high',1.35],big:['Head high',1.78],huge:['Overhead and a half',2.72]};
 // how it breaks
 export const KINDS={barrel:['Barreling','barreling','Hollow. You can ride inside it'],peel:['Long and peeling','peeling','A long open wall for turns'],roll:['Rolling','rolling','Soft and slow, easy to catch']};
 // sky and wind in one: name, sentence, which pictures, the short line on the card

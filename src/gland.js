@@ -49,8 +49,6 @@ export function gland(K){const{terrain,inst,put,leafy,palm,plm,rockM,rockG,box,a
  // ---- dark lumps of old reef along the waterline
  const rm=rockM('.13,.11,.08','.34,.30,.23',.8);for(let v=0;v<2;v++)inst(rockG(2+v*3,.34),rm,170,(i,o)=>{let x,k=0;do x=rr(-320,1900);while(nz(x*.013,5)<.5&&k++<9);const z=wl(x)+rr(-16,1),s=rr(.5,2.0);put(o,x,z,s);o.position.y=rr(-.35,.05);o.rotation.set(rr(-.15,.15),rr(0,6),rr(-.15,.15))});
  // ---- the boats that wait where the reef falls away after Speedies
- const{boat,tender,cruiser,hull}=marina(),WH=[.84,.85,.83],BL=[.07,.22,.42],BB=[.50,.40,.22];
- const speed=()=>{hull(12.5,3.1,1.35,.5,WH,[.62,.63,.62]);box(-.4,.75,1.42,9.6,.22,.06,BL);box(-.4,.75,-1.42,9.6,.22,.06,BL);box(-.6,2.0,0,5.6,1.25,2.5,WH);box(-.5,2.15,0,5.66,.62,2.56,GL);box(-.8,2.72,0,6.6,.12,2.8,WH);for(const k of[-1,-.35,.35,1])box(-6.3,1.25,k,.55,1.25,.42,[.05,.05,.06])};
- const jukung=c=>()=>{hull(8.2,.95,.85,.75,c,[.45,.36,.24]);for(const a of[-1.9,1.7])box(a,1.05,0,.10,.10,5.6,BB);for(const k of[-2.7,2.7])box(-.1,.12,k,6.6,.17,.17,[.74,.70,.58]);box(-3.9,1.0,0,.5,.75,.36,[.08,.08,.09]);box(-1,1.35,0,.32,.75,.42,[.55,.12,.08]);box(-1,1.84,0,.20,.24,.20,[.24,.14,.09])};
- boat(1120,-34,-2.5,speed);boat(1156,2,-2.1,tender);boat(1204,-14,-2.7,jukung([.80,.80,.76]));boat(1236,26,-2.2,jukung([.10,.34,.46]));boat(1330,20,-2.4,cruiser);
+ const{boat,tender,cruiser}=marina();
+ boat(1120,-34,-2.5,'speed');boat(1156,2,-2.1,tender);boat(1204,-14,-2.7,'jukung');boat(1236,26,-2.2,'jukung');boat(1330,20,-2.4,cruiser);
  crowd(6,[640,860,1010],30,8,24)}

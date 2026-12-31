@@ -11,7 +11,10 @@ const grain=S=>{const q=cl(((S.h[0]+S.h[1])/2-1)/2,0,1);return .55+.45*q*q*(3-2*
 // How riding feels, one switch each. 0 puts it back to how it was in 49.2.
 // edge: the board goes further over on its rail than the body does. calm: turns at the bottom of the wave are drawn out. pump: a pump pays when it is timed with the wave. rush: speed is felt on small waves too
 export const FEEL={edge:1,calm:1,pump:1,rush:1};
-const SLASH=0;
+const SLASH=1;
+// the slash, moment by moment: seconds after the board stands straight up at the lip. The times and angles are measured from real ones: hang, whip, push. psi: where the nose points (1.57 straight up the wave, 0 down the line, -1.57 straight down). up: how far the middle of the board is above the lip, in meters on a head high wave. drop: how far down the face (0 the lip, 1 the bottom). tilt: the board on its rail. lev: how much the body stays upright while the board whips round under it
+const D_=Math.PI/180,SLT={t:[0,.06,.10,.14,.18,.23,.30,.40,.55,.75,1.05,1.40],psi:[86,84,66,28,-22,-64,-88,-96,-86,-58,-26,-12].map(d=>d*D_),up:[.12,.34,.44,.50,.48,.40,.27,.12,.02,0,0,0],drop:[0,0,0,0,0,.01,.05,.14,.30,.42,.45,.42],tilt:[0,-.10,-.35,-.60,-.75,-.70,-.50,-.35,-.20,-.10,0,0],lev:[.12,.20,.35,.50,.55,.50,.42,.34,.22,.14,.12,.12]};
+const slt=(k,t)=>{const T=SLT.t,V=SLT[k];if(t<=0)return V[0];const n=T.length-1;if(t>=T[n])return V[n];let i=0;while(t>T[i+1])i++;const h=T[i+1]-T[i],u=(t-T[i])/h,m=j=>j<=0||j>=n?0:(V[j]-V[j-1])*(V[j+1]-V[j])<=0?0:(V[j+1]-V[j-1])/(T[j+1]-T[j-1]),a=u*u;return V[i]*(1+2*a*u-3*a)+V[i+1]*(3*a-2*a*u)+m(i)*h*(u-2*a+a*u)+m(i+1)*h*(a*u-a)}; // smooth between the moments, never past them
 export class Ride{static at='pipeline';static size='big';static kind='';static wind='light';static ride='step';static len='mix';static hold=.30;static ramp=.09;static wait=3.2;static slack=.46;static work=.65;
  // what the shape does: length and flat rocker glide, liters float, a wide tail slides at speed
  gear(){const B=BOARDS[Ride.ride]||BOARDS.step,sh=shape(Ride.ride in BOARDS?Ride.ride:'step'),fl=B.vol/32.2,len=B.L/78,rk=(B.rk[0]+B.rk[1])/7.7;this.gearB={B,fl,len,deck:sh,
@@ -29,7 +32,7 @@ export class Ride{static at='pipeline';static size='big';static kind='';static w
  // ---- between waves: over the back, down on the board, round toward the horizon, under or over what comes, and out to where the waves can be caught.
  // The place where they break stays where it is. Too far in, they break on you. Too far out, they only roll under you. In between you can have one, if you turn and paddle for it
  out(ph,seed){const p=this.state==='wipe'?this.wipe.p:this.pos,w=this.state==='wipe',miss=this.state==='miss',S=makeSwell({at:Ride.at,size:Ride.size,wind:Ride.wind,len:Ride.len,storm:Ride.storm||0,rain:Ride.rain||0,flip:Ride.flip,kind:Ride.kind,seed}),T_=this.train;
-  const A_=this.offV||0,o=this.o={ph:ph==='over'?ph:'go',t:0,T:0,fail:0,dv:w?.9:0,dvV:0,breath:1,z:p.z,y:p.y,vy:ph==='over'?A_:0,sk:0,carry:ph==='over'?Math.max(0,W.c+Math.min(0,Math.sin(this.psi))*this.v):miss?Math.max(0,this.v-1):W.c*.35,look:miss?-1.571:cl(this.psi,-.2,.5),pass:'top',moved:0,seed,S,near:9,face:1,idle:9,pad:9,adv:0,kind:0,yours:false,tri:0,H:W.H,sz0:this.sz||0,pool:this.place_.pool?1:0,pv:W.pv};
+  const A_=this.offV||0,o=this.o={rode:w||miss?0:1,ph:ph==='over'?ph:'go',t:0,T:0,fail:0,dv:w?.9:0,dvV:0,breath:1,z:p.z,y:p.y,vy:ph==='over'?A_:0,sk:0,carry:ph==='over'?Math.max(0,W.c+Math.min(0,Math.sin(this.psi))*this.v):miss?Math.max(0,this.v-1):W.c*.35,look:miss?-1.571:cl(this.psi,-.2,.5),pass:'top',moved:0,seed,S,near:9,face:1,idle:9,pad:9,adv:0,kind:0,yours:false,tri:0,H:W.H,sz0:this.sz||0,pool:this.place_.pool?1:0,pv:W.pv};
   // after a wave you missed the break is where it was. After a ride it is where the next swell breaks, and never less than a short paddle away
   o.zl=o.pool?END-S.c*S.run:miss&&this.br?this.br+(this.sz||0)-(this.brs||0):Math.min(END-S.c*S.run,o.z-45*S.k);this.br=o.zl;this.brs=this.sz||0;{const q=reach(Ride.ride,S);o.R=q||BACK;o.weak=!q;o.soft=cl((S.fat||0)*1.1+({roll:.5,small:.35,big:-.1,huge:-.3}[S.size]||0))}
   if(PT.on&&!o.pool&&!miss){o.zl=END-S.c*S.run;this.br=o.zl}T_.zl=o.zl;T_.own(W);T_.take(S,S.set.same?0:S.set.pos===0?-2:S.set.pos-1);W.c=S.c;W.Vp=S.Vp;W.sg=grain(S);W.xs=T_.xs;
@@ -46,7 +49,7 @@ export class Ride{static at='pipeline';static size='big';static kind='';static w
  get work_(){const o=this.o;return o.pad<.55?mix(mix(.35,.75,o.soft),1,cl((this.hard-.25)/.5)):0}
  get zone(){const g=this.gap;return g>FRONT?'in':g<-this.o.R-.5*this.more?'out':'spot'}
  // the current that runs out beside every break carries you along while you paddle. The water around you goes with you
- drift(d){const o=this.o;o.z+=d;W.zc+=d;W.mo-=d;this.sz=(this.sz||0)+d;for(const e of this.train.w.values())e.z+=d}
+ drift(d){const o=this.o;o.z+=d;W.zc+=d;W.mo-=d;this.sz=(this.sz||0)+d;const T_=this.train;for(const e of T_.w.values()){e.z+=d;if(e.own&&!T_.pool)e.h=e.H/T_.sh(e.z)}}
  // set up for a wave: as far out as this one can still be caught on this board, so the bigger the swell the farther out. The first one is on its way and nobody has put you in it.
  // in: you look at the beach and only have to paddle. Otherwise you look out at the sea, a few strokes from the edge
  sit(inn){this.out('turn',this.swell.seed);this.train.take(this.o.S,this.o.S.set.same?0:this.o.S.set.pos-1);this.o.inn=0;this.o.open=1;this.train.no=this.train.i;{const o=this.o,g=-Math.max(4,o.R-(inn?4:9));this.put(g,inn?84:78);if(inn){o.hd=this.psi=o.look=-1.571;o.face=-1;this.fw.set(0,0,1)}}this.o.n=1}
@@ -118,7 +121,7 @@ export class Ride{static at='pipeline';static size='big';static kind='';static w
   // where that puts the board
   o.look=wrap(o.look+wrap(this.psi-o.look)*ex(2.4,dt));
   const cp=Math.cos(this.psi),sp=Math.sin(this.psi);this.x+=this.wall_(cp*(this.v+(o.pool?Math.max(0,o.adv):0))*dt,dt,o.z);o.z+=(-sp*this.v+o.carry)*dt;const y=o.late>0&&!o.pass?Math.min(level(this.x,o.z),.35*W.H):level(this.x,o.z);
-  if(o.y>y+.03&&o.ph==='over'){o.vy-=9.81*dt;o.y=Math.max(y,o.y+o.vy*dt)}else{let y1=o.y+(y-o.y)*ex(o.pool?mix(5,22,ss(0,.8,o.T)):mix(22,7,ss(.15,.6,o.dv)),dt);if(o.kind===1&&o.ph==='go'){const r=Math.max(0,o.ry||0)+45*dt;y1=Math.min(y1,o.y+Math.min(r,8)*dt)} /* when the lip passes over you the top of the water is suddenly far above your head: it lifts you up through the white water, it does not put you on top in one picture */o.ry=(y1-o.y)/dt;o.vy=cl(o.ry,-4,5);o.y=y1}o.sy=y;if(o.ph!=='over')o.sk*=Math.exp(-dt*2.2);
+  if(o.y>y+.03&&o.ph==='over'){o.vy-=9.81*dt;o.y=Math.max(y,o.y+o.vy*dt)}else{let y1=o.y+(y-o.y)*ex(o.pool?mix(5,22,ss(0,.8,o.T)):mix(22,7,ss(.15,.6,o.dv)),dt);if(o.rode&&o.T<2&&!o.pool&&y-o.y>1)o.lift=1;else if(y-o.y<.1)o.lift=0;if(o.lift||o.kind===1&&o.ph==='go'){const r=Math.max(0,o.ry||0)+45*dt;y1=Math.min(y1,o.y+Math.min(r,o.lift?Math.max(8,3*(y-o.y)):8)*dt)} /* when the lip passes over you the top of the water is suddenly far above your head: it lifts you up through the white water, it does not put you on top in one picture */o.ry=(y1-o.y)/dt;o.vy=cl(o.ry,-4,5);o.y=y1}o.sy=y;if(o.ph!=='over')o.sk*=Math.exp(-dt*2.2);
   const e=.75,d0=level(this.x+cp*e,o.z-sp*e),d1=level(this.x-cp*e,o.z+sp*e);let pitch=Math.atan2(cl(d0-d1,-2,2),2*e)*(o.pass==='hit'||o.dv>.3?.2:1);pitch-=cl(o.dvV*.22,-.45,.45);pitch+=o.sp_||0;
   if(o.pass==='hit'&&o.pt<1.2)pitch+=Math.sin(o.pt*9)*.5*(1.2-o.pt);const cr=Math.cos(pitch),k=ex(9,dt),F=V(cp*cr,Math.sin(pitch),-sp*cr),R_=o.pass==='hit'&&o.pt<1.4?Math.sin(o.pt*6)*.8*(1.4-o.pt):Math.sin(o.T*1.7)*.05;
   const sd=V().crossVectors(F,V(0,1,0)).normalize(),U=V().crossVectors(sd,F).normalize();U.multiplyScalar(Math.cos(R_)).addScaledVector(sd,Math.sin(R_));this.fw.lerp(F,k).normalize();this.up.lerp(U,k).normalize();
@@ -155,7 +158,7 @@ export class Ride{static at='pipeline';static size='big';static kind='';static w
   if(this.brk&&this.state==='ride'&&!this.mid&&this.cT<3.2)pv=Math.max(pv,Math.cos(this.psi)*this.v+(-1.0-this.a)*W.Vp*W.g*1.1);
   W.xp+=pv*dt;W.pv+=(pv-W.pv)*ex(1.2,dt);
   const x_=this.x,f_=this.f,r_=this.state==='ride',m_=this.place_.pool&&r_&&this.mid?W.xm-this.x:null;
-  if(this.state==='ride')this.air?this.fly(dt,I):this.smk?this.smack(dt):this.cut?this.cutback(dt):this.mid?(this.middle(dt,I),this.mid&&this.state==='ride'&&this.mark(dt,this.green>0?.6:1)):this.surf(dt,I);
+  if(this.state==='ride')this.air?this.fly(dt,I):this.smk?this.smk.sl?this.slash(dt):this.smack(dt):this.cut?this.cutback(dt):this.mid?(this.middle(dt,I),this.mid&&this.state==='ride'&&this.mark(dt,this.green>0?.6:1)):this.surf(dt,I);
   else if(this.state==='wipe')this.tumble(dt);
   else this.cruise(dt);
   if(m_!==null&&this.mid){const m=W.xm-this.x,q=cl(m,m_-9*dt,m_+9*dt)-m;W.xm+=q;W.xp+=q} /* and never in one step when you stand up */
@@ -373,6 +376,19 @@ export class Ride{static at='pipeline';static size='big';static kind='';static w
   if(C.back&&C.q>-.32||C.t>4.5){this.cut=null;this.turnDir=1;this.turnA=this.turnV=this.turnF=0;this.low=undefined;this.turns++;this.move('Cutback',1.5+.9*ss(.7,1.5,this.k)+.5*ss(-1.9,-.9,C.a1??this.a))}else if(C.back&&C.a1===undefined)C.a1=this.a}
  smackUp(lim,sl){if(sl)this.turnA=0;this.endTurn();this.turnA=0;this.over=0;this.load=0;const vn=this.v/this.k,cn=vn*Math.sin(this.psi),q=cl((cn-2.3)/5.5);this.snapT=this.time;this.free_=Math.max(this.free_||0,1.1);
   this.smk={t:0,sl:sl?1:0,T1:cl((lim+.02-this.f)*this.L/Math.max(5*this.k,this.v*.95),.09,.34),f0:this.f,lim,psi0:this.psi,v0:this.v,q:sl?.55+.45*q:q,hit:0,n:sl?'Slash':this.a>-.55?'Re-entry':vn>11.5?'Fins-free snap':'Off the lip'}}
+ slash(dt){const S=this.smk,k=Math.min(1.15,.55+.45*this.k)*(.85+.35*S.q),p0=this.psi;S.t+=dt;this.cT+=dt;let vx;
+  if(S.t<S.T1){const u=S.t/S.T1;this.psi=S.psi0+(1.50-S.psi0)*u*u*(3-2*u);this.f=mix(S.f0,S.lim,u*(1.35-.35*u));vx=.42;S.lev=.12;S.tilt=0;S.up=slt('up',0)*k*u}
+  else{const t=S.t-S.T1,TE=SLT.t[SLT.t.length-1],e0=1-ss(0,.09,t);if(!S.hit){S.hit=1;S.p1=this.psi;S.f1=this.f}if(!S.thr&&t>.03){S.thr=1;this.say('smack',{q:S.q,n:S.n,sl:1});this.shake=Math.max(this.shake,.45+.4*S.q)} // the spray leaves when the tail comes through the lip, not when the nose comes over
+   this.psi=slt('psi',t)+(S.p1-SLT.psi[0])*e0;this.f=mix(S.lim,.10,slt('drop',t))+(S.f1-S.lim)*e0;S.up=slt('up',t)*k;S.lev=slt('lev',t);S.tilt=slt('tilt',t);S.w=cl(t/TE);vx=mix(.40,.85,ss(.30,.85,t))}
+  this.place(dt);
+  // at the top the board goes on the way the face threw it, up into the air, not along the flat top of the wave
+  const hi=S.hit?1-ss(.34,.60,S.t-S.T1):ss(.55,1,this.f);if(hi>.001){const h=Math.hypot(this.ts.x,this.ts.z)||1,e=1.18,s=V(this.ts.x/h*Math.cos(e),Math.sin(e),this.ts.z/h*Math.cos(e));this.ts.lerp(s,hi).normalize();this.tx.set(1,0,0).addScaledVector(this.ts,-this.ts.x).normalize();this.n.crossVectors(this.tx,this.ts).normalize()}
+  this.pos.addScaledVector(this.ts,S.up);this.lipT=S.hit?cl(S.up/(.6*k)):0;
+  this.psiV=(this.psi-p0)/Math.max(dt,1e-4);this.x+=S.v0*vx*dt;this.danger=0;this.crouch*=Math.exp(-dt*8);this.pump*=Math.exp(-dt*8);this.grabT*=Math.exp(-dt*9);this.rg=0;this.want=S.hit?-1:.4;this.inTube*=Math.exp(-dt*5);if(this.comboT>0)this.comboT-=dt;
+  // its own tilt: the turn is in the table, not worked out from the speed
+  {const f=this.tx.clone().multiplyScalar(Math.cos(this.psi)).addScaledVector(this.ts,Math.sin(this.psi)).normalize(),n=this.n.clone().lerp(V(0,1,0),S.lev).normalize(),s=V().crossVectors(f,n).normalize();n.crossVectors(s,f).normalize();this.roll+=((S.tilt||0)-this.roll)*ex(40,dt);this.railE=0;n.multiplyScalar(Math.cos(this.roll)).addScaledVector(s,-Math.sin(this.roll));const q=ex(40,dt);this.fw.lerp(f,q).normalize();this.up.lerp(n,q).normalize()}
+  this.mark(dt,S.up>.12?0:1);
+  if(S.hit&&S.w>=1){this.smk=null;this.lipT=0;this.v=Math.max(S.v0*.92,7.2*this.k);this.sv=S.v0*.5;this.psiV=0;this.snapT=this.time;this.turnDir=-1;this.turnA=this.turnV=this.turnF=0;this.flow=1;this.low=undefined;this.latch_=.4;this.turns++;this.move(S.n,1.35+1.5*S.q+.55*ss(-1.8,-.1,this.a))}}
  smack(dt){this.place(dt);this.cT+=dt;const S=this.smk,k=this.k,p0=this.psi;S.t+=dt;const T2=S.sl?.60:.46;let vx;
   if(S.t<S.T1){const u=S.t/S.T1;this.psi+=(1.30-this.psi)*ex(13,dt);this.f=mix(S.f0,S.lim+.01,u*(1.45-.45*u));vx=.62}
   else{const w=cl((S.t-S.T1)/T2);if(!S.hit){S.hit=1;S.dn=cl(Math.max(S.v0*.92,7.2*k)/this.L*T2*.65,.3,.58); /* it comes down at the speed the ride goes on with, and as far as it always did */S.psi1=this.psi;this.say('smack',{q:S.q,n:S.n,sl:S.sl});this.shake=Math.max(this.shake,.45+.4*S.q)}

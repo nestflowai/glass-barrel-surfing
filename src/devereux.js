@@ -75,7 +75,7 @@ export function devereux(K){const{terrain,inst,put,leafy,pine,plm,rockM,box,tris
  for(const[c,b,f]of TREE)for(const front of[1,0])inst(leafy(front?b+4:b-2,f,c),plm,front?[110,80,120,70,70][TREE.findIndex(q=>q[0]===c)]:200,(i,o)=>{const s=front?rr(2.6,4.6):rr(3.4,5.4);plant(o,s,rnd(),front);o.scale.y=s*rr(1.15,1.6);o.position.y+=s*.08;o.rotation.y=rr(0,6)});
  inst(pine([.020,.030,.016]),plm,150,(i,o)=>{const s=rr(.38,.62);plant(o,s,rnd(),i%2);o.scale.x=o.scale.z=s*1.15;o.rotation.y=rr(0,6)});
  // low brush on the edges
- inst(leafy(4,.55,[.070,.058,.030]),plm,1300,(i,o)=>{const e=i<560,x=e?rr(16,470):i<740?rr(-1100,-760):rr(-1000,-600),z=i>=1000?wl(Math.min(o.X=rr(24,540),520))+rr(40,420):i>=740?rr(60,400):wl(x)+(e?(x<70?rr(60,130):rr(13,36)):rr(34,70)),s=i>=1000?rr(2,3.6):rr(.9,2.3);put(o,i>=1000?o.X:x,z,s);o.rotation.y=rr(0,6)});
+ inst(leafy(4,.55,[.070,.058,.030]),plm,1300,(i,o)=>{const e=i<560,x=e?rr(16,470):i<740?rr(-1100,-760):rr(-1000,-600),z=i>=1000?wl(Math.min(o.X=rr(24,540),520))+rr(40,420):i>=740?rr(60,400):wl(x)+(e?(x<70?rr(60,130):rr(13,36)):rr(34,70)),s=i>=1000?rr(2,3.6):rr(.9,2.3);const X=i>=1000?o.X:x;put(o,X,z,s);if(ground(X,z)<.7)o.scale.setScalar(.001);/* no bushes standing in the harbor */o.rotation.y=rr(0,6)});
  // ---- the far shores: the rest of the Neck out to the lighthouse, and the town along the other side of the harbor. Plain homes, trees and docks, small from everywhere you can be
  const neck=(x,z)=>x>-60+z*.42&&z<1510,far=(x,z)=>z>400||x>505;
  const cot=(x,z,ry,s)=>home(x,z,ry,s);

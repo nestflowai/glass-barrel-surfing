@@ -2,15 +2,16 @@
 // The wave peaks in the middle and peels both ways, along the slanted sides, so either way you go you ride the full length of the pool.
 // Everything about its shape lives here: the water shader, the ground and the walls all read the same numbers.
 import * as T from 'three';
+import {RUN,EX,WIDE,STEP} from './size.js';
 import {works} from './works.js';
 import {hall,hallA,HALL,HALLFN} from './hall.js';
 import {spa,BEDS} from './spa.js';
 import {DAP,HUE} from './flora.js';
 export const POOL={
- back:-236,        // where the engine wall stands
- z0:-196,w0:40,k:.80, // half as wide as this where the wave breaks, and how fast the sides open up toward the beach
- min:34,max:176,
- run:150,          // meters a wave rolls after it breaks. The same for every size, so every size ends at the same beach
+ back:-236-EX,        // where the engine wall stands
+ z0:-196-EX,w0:40,k:.80, // half as wide as this where the wave breaks, and how fast the sides open up toward the beach
+ min:34,max:WIDE,
+ run:RUN,          // meters a wave rolls after it breaks. The same for every size, so every size ends at the same beach
  deck:.95,deep:3.2};
 const P=POOL,cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
 export const CX=-200; // the peak, on the beach's own map
@@ -61,7 +62,7 @@ export const ground=(x,z)=>{const i=inside(x,z);
  return i>0?-4:P.deck};
 // everything built of straight pieces in the house: loungers, posts, beams, stone. Warm light finds it after dark
 const boxes=({grp,mat})=>{const bx=new T.BoxGeometry(1,1,1).toNonIndexed(),P_=[],N_=[],C_=[],v=new T.Vector3(),m=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),nm=new T.Matrix3();return{box:(cx,cy,cz,w,h,d,c,ry=0,rx=0)=>{m.compose(new T.Vector3(cx,cy,cz),q.setFromEuler(e.set(rx,ry,0,'YXZ')),new T.Vector3(w,h,d));nm.getNormalMatrix(m);const p=bx.attributes.position,n=bx.attributes.normal;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m);P_.push(v.x,v.y,v.z);v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize();N_.push(v.x,v.y,v.z);C_.push(...c)}},
- done:()=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P_,3));g.setAttribute('normal',new T.Float32BufferAttribute(N_,3));g.setAttribute('color',new T.Float32BufferAttribute(C_,3));grp.add(new T.Mesh(g,mat('attribute vec3 color;void main(){vc=color;nn=normal*vec3(sign(modelMatrix[0][0]),1.,1.);vec4 w=modelMatrix*vec4(position,1.);wp=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}','uniform vec4 pool;'+DAP+`void main(){vec3 n=normalize(nn);float g=texture2D(cl,vec2(wp.x+wp.z*.7,wp.y*3.)*.31).g,h=texture2D(cl,wp.xz*.9+wp.y*.7).a,ins=step(abs(wp.x-pool.x),236.)*step(wp.z,119.);vec3 b=vc*(.84+.32*mix(g,h,.4));if(vc.b>vc.r*3.&&wp.y<.94){float u=dot(wp.xz,vec2(n.z,-n.x)),px=length(cameraPosition-wp)*.0012;vec2 e=abs(fract(vec2(u,wp.y-.93)/.18)-.5);b*=1.-.38*smoothstep(.43,.47,max(e.x,e.y))*smoothstep(.09,.03,px);b*=.86+.28*fract(sin(dot(floor(vec2(u,wp.y-.93)/.18),vec2(12.98,78.23)))*43758.5);}vec3 c=lit(b,n,mix(1.,dap(wp),ins));
+ done:()=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P_,3));g.setAttribute('normal',new T.Float32BufferAttribute(N_,3));g.setAttribute('color',new T.Float32BufferAttribute(C_,3));grp.add(new T.Mesh(g,mat('attribute vec3 color;void main(){vc=color;nn=normal*vec3(sign(modelMatrix[0][0]),1.,1.);vec4 w=modelMatrix*vec4(position,1.);wp=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}','uniform vec4 pool;'+DAP+`void main(){vec3 n=normalize(nn);float g=texture2D(cl,vec2(wp.x+wp.z*.7,wp.y*3.)*.31).g,h=texture2D(cl,wp.xz*.9+wp.y*.7).a,ins=step(abs(wp.x-pool.x),${F(WIDE+60)})*step(wp.z,119.);vec3 b=vc*(.84+.32*mix(g,h,.4));if(vc.b>vc.r*3.&&wp.y<.94){float u=dot(wp.xz,vec2(n.z,-n.x)),px=length(cameraPosition-wp)*.0012;vec2 e=abs(fract(vec2(u,wp.y-.93)/.18)-.5);b*=1.-.38*smoothstep(.43,.47,max(e.x,e.y))*smoothstep(.09,.03,px);b*=.86+.28*fract(sin(dot(floor(vec2(u,wp.y-.93)/.18),vec2(12.98,78.23)))*43758.5);}vec3 c=lit(b,n,mix(1.,dap(wp),ins));
   if(night>0.){c+=b*night*vec3(1.20,.72,.36)*mix(.05,.30+.75*exp(-max(wp.y-1.2,0.)*.22),max(ins,step(abs(wp.x-pool.x),9.)*step(wp.z,134.5)))*(.72+.38*n.y);if(vc.b>vc.r*1.5&&wp.y<.94)c+=b*night*vec3(.5,1.5,1.6)*.8;}
   if(vc.r>.985)c=mix(c,vec3(1.,.70,.38)*1.7,mix(.0,1.,night));hz(c);gl_FragColor=vec4(c,1.);}`)))}}};
 // Only what the camera can see is drawn. Plants, trees and lamps are sorted into view one by one, the nearest first so they hide what is behind them,
@@ -88,8 +89,8 @@ export function land(h){const parts=[];const{grp,mat,box,add,inst,put,palm,leafy
  // ---- the ground: stone deck around the water, sand and dry grass behind it, dunes, and bare mountains far off
  // the land around Moose Creek: flat forest, a wide frozen river behind the pool, low wooded hills, and the Alaska Range far off behind the wave (made about three times taller than life, or the walls would hide it)
  const rmf=(x,z)=>{let q=0,w=1,a=.52,f=.00072;const wx=(nz(x*.0011+3,z*.0011)-.5)*520,wz=(nz(x*.0011+9,z*.0011+5)-.5)*520;x+=wx;z+=wz;for(let o=0;o<6;o++){let n=1-Math.abs(2*nz(x*f+o*7.3,z*f+o*3.1)-1);n=n*n*w;w=cl(n*1.9);q+=n*a;f*=2.07;a*=.53}return q};
- const gy=(x,z)=>{const dx=x-CX,dz=z+90,R=Math.hypot(dx,dz),c=-dz/(R+1),S=ss(-.05,.55,c);let y=P.deck-.02+ss(270,620,R)*3*(fb(x*.0055,z*.0055)-.34);const o=ss(1000,2500,R);if(o>0)y+=o*(1-.72*S)*(26+330*Math.pow(fb(x*.00105+5,z*.00105+2),1.5));const m=ss(2900,3900,R)*S;if(m>0)y+=m*(330+rmf(x*1.35,z*1.35)*900);return y};
- {const pos=[],ix=[],na=440,nr=180;for(let j=0;j<=nr;j++){const f=j/nr,R=8+Math.pow(f,2.5)*4300+f*330;for(let i=0;i<na;i++){const a=i/na*6.28318,x=CX+Math.cos(a)*R,z=-120+Math.sin(a)*R,o=ss(520,2600,R);pos.push(x,gy(x,z),z)}}
+ const gy=(x,z)=>{const dx=x-CX,dz=z+90+EX*.5,R=Math.hypot(dx,dz),c=-dz/(R+1),S=ss(-.05,.55,c);let y=P.deck-.02+ss(270+EX*1.2,620+EX*1.2,R)*3*(fb(x*.0055,z*.0055)-.34);const o=ss(1000,2500,R);if(o>0)y+=o*(1-.72*S)*(26+330*Math.pow(fb(x*.00105+5,z*.00105+2),1.5));const m=ss(2900,3900,R)*S;if(m>0)y+=m*(330+rmf(x*1.35,z*1.35)*900);return y};
+ {const pos=[],ix=[],na=440,nr=180;for(let j=0;j<=nr;j++){const f=j/nr,R=8+Math.pow(f,2.5)*4300+f*330;for(let i=0;i<na;i++){const a=i/na*6.28318,x=CX+Math.cos(a)*R,z=-120-EX*.5+Math.sin(a)*R,o=ss(520,2600,R);pos.push(x,gy(x,z),z)}}
   for(let j=0;j<nr;j++)for(let i=0;i<na;i++){const a=j*na+i,b=j*na+(i+1)%na;ix.push(a,b,a+na,b,b+na,a+na)}
   // the beach at the shallow end
   const b0=pos.length/3,nx=60,nzz=24;for(let j=0;j<=nzz;j++)for(let i=0;i<=nx;i++){const x=CX+(i/nx*2-1)*P.max,z=-28+j/nzz*52;pos.push(x,z>23?P.deck-.02:ground(x,z)+.10*(nz(x*.4,z*.4)-.5)*ss(2,10,z),z)}
@@ -107,14 +108,14 @@ export function land(h){const parts=[];const{grp,mat,box,add,inst,put,palm,leafy
    float hi=hin(vu);if(hi<.3){vec3 c; // deep snow, dark forest of spruce and bare birch, a frozen river, and rock only on the far range
     float b0=texture2D(cl,vec2(vu.x*.013+vu.y*.006,vu.y*.030)).g,up=wp.y,far=smoothstep(300.,900.,d);vec2 w1=vec2(vu.x+vu.y*.35,up);float b1=texture2D(cl,vu*.0031+up*.0009).g,b2=texture2D(cl,vec2(vu.x*.0080+vu.y*.0052,up*.0046)).a,b3=texture2D(cl,vec2(vu.x*.021-vu.y*.017,up*.012)).g;
     float dr_=texture2D(cl,vec2(vu.x*.021+vu.y*.009,vu.y*.055-vu.x*.006)).r;vec3 sn=mix(vec3(.55,.62,.72),vec3(.76,.79,.83),clamp(b0*.5+h*.25+dr_*.5-.1,0.,1.));float st=n.y+(b1-.5)*.30+(b2-.5)*.42+(b3-.5)*.26,rv=riv(vu),bare=smoothstep(.74,.58,st)*smoothstep(150.,260.,up);vec3 rk=mix(vec3(.040,.044,.052),vec3(.135,.130,.135),b2*.6+b3*.5);
-    float tl=smoothstep(300.,190.,up+(b1-.5)*150.)*smoothstep(430.,760.,length(vu-vec2(pool.x,-90.)))*smoothstep(.27,.36,b1*.5+f*.5)*(1.-rv);float tt=texture2D(cl,vu*.045).a*.6+texture2D(cl,vu*.11).g*.4;vec3 tre=mix(mix(vec3(.020,.032,.028),vec3(.098,.086,.080),smoothstep(.42,.60,b2)),vec3(.30,.34,.38),smoothstep(.56,.80,tt));sn=mix(sn,mix(vec3(.72,.76,.82),vec3(.40,.50,.58),smoothstep(.56,.70,b0)),rv);
+    float tl=smoothstep(300.,190.,up+(b1-.5)*150.)*smoothstep(${F(430+EX)},${F(760+EX)},length(vu-vec2(pool.x,${F(-90-EX*.5)})))*smoothstep(.27,.36,b1*.5+f*.5)*(1.-rv);float tt=texture2D(cl,vu*.045).a*.6+texture2D(cl,vu*.11).g*.4;vec3 tre=mix(mix(vec3(.020,.032,.028),vec3(.098,.086,.080),smoothstep(.42,.60,b2)),vec3(.30,.34,.38),smoothstep(.56,.80,tt));sn=mix(sn,mix(vec3(.72,.76,.82),vec3(.40,.50,.58),smoothstep(.56,.70,b0)),rv);
     // the path from the house to the plane, and the runway it stands on
     float zz=vu.y-${F(HALL.zf)},pc=sin(zz*.017)*14.*clamp((zz-16.)/60.,0.,1.),pa=smoothstep(2.9,2.3,abs(vu.x-pool.x-pc)+(g-.5)*1.2)*step(0.,zz)*smoothstep(222.,214.,zz),rn=smoothstep(17.,14.5,abs((vu.x-pool.x-58.)*.765-(zz-92.)*.644)+(g-.5)*3.)*smoothstep(170.,150.,abs((vu.x-pool.x-58.)*.644+(zz-92.)*.765));sn*=1.-.13*max(pa,rn*.8)*(.6+.8*h);
     vec3 s2=mix(mix(sn,rk,bare),tre,tl*.92);vec3 bn=normalize(n+(vec3(b0*.6+dr_*.9,.25,g*.6+b0*.6)-.5)*.75*(1.-far*.8)+(vec3(b1,.5,b2)-.5)*smoothstep(30.,160.,up)*1.15+(vec3(b3,.5,b2)-.5)*bare*.7);float sun_=max(dot(bn,sun),0.);
     c=s2*(sc*.318*sun_*mix(vec3(1.),vec3(1.06,1.,.92),sun_)+amb*(.80+.35*bn.y)*mix(vec3(.88,1.06,1.40),vec3(1.),sun_)*1.15);
     if(night>0.){float ho=max(-hi-1.,0.);c+=s2*night*(vec3(1.05,.58,.25)*(.95*exp(-ho*.075)+.16*exp(-ho*.016))+vec3(.05,.32,.36)*.35*exp(-ho*.03)+vec3(.016,.066,.052)*1.7*(.4+.6*bn.y));
      float lz=(fract((zz-24.)/14.+.5)-.5)*14.;if(zz>10.&&zz<215.){float lx=abs(vu.x-pool.x-pc)-3.6;c+=s2*vec3(1.1,.66,.30)*1.5*exp(-(lx*lx+lz*lz)*.10);}}
-    hz(c);{float rg=smoothstep(2500.,3300.,length(vu-vec2(pool.x,-90.)))*smoothstep(60.,240.,up);c*=mix(vec3(1.),vec3(.26,.46,.76),rg*mix(1.,.42,smoothstep(360.,800.,up+(b1-.5)*260.)));} // miles of cold air turn the foot of the range blue
+    hz(c);{float rg=smoothstep(2500.,3300.,length(vu-vec2(pool.x,${F(-90-EX*.5)})))*smoothstep(60.,240.,up);c*=mix(vec3(1.),vec3(.26,.46,.76),rg*mix(1.,.42,smoothstep(360.,800.,up+(b1-.5)*260.)));} // miles of cold air turn the foot of the range blue
     gl_FragColor=vec4(c,1.);return;}
    // from the water out: a curb of dark stone, planks of warm wood, a path of pale stone, then dark earth under the plants
    float ow=-in_,front=step(22.,vu.y)*step(abs(vu.x-pool.x),${F(P.max)}),back=step(vu.y,${F(P.back)}),al=mix(vu.y*1.2806,vu.x,max(front,back));if(back>.5)ow=max(${F(P.back)}-vu.y,ow);float w0=front*22.;
@@ -128,7 +129,7 @@ export function land(h){const parts=[];const{grp,mat,box,add,inst,put,palm,leafy
    vec3 c=mix(slate,wood,wd);c=mix(c,trav,max(tv,back*wd));c=mix(c,earth,so_*(1.-back));float sm_=smoothstep(w0-1.5,w0+1.,ow+(g-.5)*4.);if(front>.5)c=mix(sand_,c,sm_);else sm_=1.;
    float spl=smoothstep(3.4,.3,ow+(g-.5)*2.6)*(1.-front);c*=mix(1.,.60,spl*wd);float glo=mix(.10,.34,spl)*mix(1.,.5,tv)*(1.-so_)*sm_;
    // plants throw broken shade on everything near them
-   float bz=abs(fract((vu.y+190.)/13.4+.5)-.5)*13.4*1.28,bd=length(vec2(bz/4.9,(ow-7.6)/2.2)),nr_=max(smoothstep(1.9,.95,bd)*(1.-front),smoothstep(w0+11.,w0+17.5,ow));float ls=mix(1.,smoothstep(.34,.62,texture2D(cl,(wp.xz+sun.xz*2.)*.14).g*.6+texture2D(cl,(wp.xz+sun.xz*2.)*.37).a*.4)*.8+.2,nr_*.85);
+   float bz=abs(fract((vu.y+${F(190+EX)})/13.4+.5)-.5)*13.4*1.28,bd=length(vec2(bz/4.9,(ow-7.6)/2.2)),nr_=max(smoothstep(1.9,.95,bd)*(1.-front),smoothstep(w0+11.,w0+17.5,ow));float ls=mix(1.,smoothstep(.34,.62,texture2D(cl,(wp.xz+sun.xz*2.)*.14).g*.6+texture2D(cl,(wp.xz+sun.xz*2.)*.37).a*.4)*.8+.2,nr_*.85);
    float hq=huez(vu);vec3 em=vec3(0.);
    if(night>0.){ // low lamps in the floor, the colored light of the water, and the warm light of the house
     float rw=ow<w0+6.?w0+1.35:w0+11.9;vec2 lq=vec2((fract(al/4.27)-.5)*4.27,ow-rw);float r_=length(lq);float on=(1.-back)*(1.-so_)*max(1.-front,step(w0+6.,ow));em+=vec3(1.,.80,.55)*smoothstep(.075+px,.055,r_)*min(1.,.075/(px+.02))*3.2*on;

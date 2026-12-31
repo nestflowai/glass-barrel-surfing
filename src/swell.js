@@ -33,12 +33,12 @@ const SET=[.93,1.03,1.08,.99];
 export function makeSwell({at='pipeline',size='big',wind='light',len='mix',seed=1,storm=0,rain=0,flip=false,kind=''}={}){
  const p=placeOf(at,size),same=p.same;if(same)seed=typeof same==='number'?same:1; // a machine makes the same wave every time
  let s=(seed*7919+13)%2147483647;const r=()=>(s=(s*16807)%2147483647)/2147483647;r();r();
- const z_=p.pool?p.sizes[size]||p.sizes.big:SIZES[size]||SIZES.big,f_=p.fit&&p.fit[size]||1,m_=Math.min(f_,(p.most||9)/z_.h[1]),z=m_<1?{...z_,h:z_.h.map(h=>h*m_)}:z_,b=p.break||{};let w=WINDS[wind]||WINDS.light;
+ const z_=p.pool?p.sizes[size]||p.sizes.big:p.tall&&p.tall[size]||SIZES[size]||SIZES.big,f_=p.fit&&p.fit[size]||1,m_=Math.min(f_,(p.most||9)/z_.h[1]),z=m_<1?{...z_,h:z_.h.map(h=>h*m_)}:z_,b=p.break||{};let w=WINDS[wind]||WINDS.light;
  if(storm)w={...(wind==='none'||wind==='light'?WINDS.on:w),mps:Math.max(w.mps*1.5,13)}; // in a storm the wind is never light
  const st=same?{n:1,pos:0,id:0,same:1}:setOf(seed);let e_=(st.id*104729+4177)%2147483647;const y=()=>(e_=(e_*16807)%2147483647)/2147483647;y();y();const y0=y(),y1=y(),y2=y(),y3=y();
  const big=mix(.95,1.05,y0)*(same?1:SET[st.pos])*mix(.985,1.015,r()),h0=z.h[0]*big,h1=z.h[1]*big*mix(.96,1.06,r()),blow=Math.min(1.45,w.mps/9),off=w.out*blow,
   // how torn up the sea is: under .3 is a mirror, 1 is a windy day, 2 is a gale. Offshore wind smooths the face even when it is strong
-  rough=cl(.10+w.mps*(w.out>.5?.068:.150)*(rain&&!storm?.45:1)+storm*.35,.1,2.2); // steady rain beats the small chop flat
+  rough=Math.max(/*tall*/p.tall?cl((h1-5)/4)*1.2:0,cl(.10+w.mps*(w.out>.5?.068:.150)*(rain&&!storm?.45:1)+storm*.35,.1,2.2)); // steady rain beats the small chop flat
  // small waves crumble almost everywhere; each beach says from what height it starts to throw, and how hard
  const throws=cl((h1-(b.from??1.1))/(b.over??1.0)),base=mix(.95,p.fat||0,throws);
  const K=!p.pool&&KINDS[kind]||{},soft=z.soft||K.soft,ask=K.fat?mix(...K.fat,y3):0,own=soft?mix(.93,1,y3):cl(base-(off>0?off*.12:off*.75)+(Math.abs(w.side)*blow*.18)+(y3-.5)*.09+(r()-.5)*.04,0,1),fat=K.most?Math.min(own,ask):K.least?Math.max(own,ask):K.fat?ask:own;
@@ -47,15 +47,15 @@ export function makeSwell({at='pipeline',size='big',wind='light',len='mix',seed=
  // run: seconds from standing up to the sand. The bigger the wave, the likelier it breaks outside
  // roll: seconds the swell runs on green, with a rider already on it, before it feels the bottom and stands up. A beach that drops off fast has almost none
  const L=b.run||{near:[13,22],far:[25,36],odds:.18},odds=len==='far'?1:len==='near'?0:cl(L.odds+(h1-2.6)*.13,.08,.62),a_=r(),b_=r(),far=a_<odds,run=mix(...(far?L.far:L.near),b_),G=b.roll||[1.6,3.4],slow_=r()<(G[2]??.25),roll=mix(G[0],G[1],r())+(slow_?mix(3.5,6.5,r()):0)+(far?1.5:0);
- const reef=!far?'':at==='noronha'?'Outside':at==='skeletonbay'?'All the way from the top':at==='gland'?'The outside ledge':at==='trespalmas'?'The outer reef':at==='bells'?'The outside reef':at!=='pipeline'?'An outside wave':h1>4.4&&b_>.66?'Third Reef':h1>2.9?'Second Reef':'An outside wave';
- const S={at,sand:p.sand_||0,lines:p.lines,size,kind:K.soft?'roll':K.fat?kind:'',wind,seed,wall:0,set:st,h:[h0,h1],fat,run,far,reef,roll,slow:slow_,
+ const reef=!far?'':at==='riyue'?'The boulder shelf':at==='sebastian'?'Outside, past the end of the jetty':at==='lobos'?'Outside, past the two rocks':at==='chicama'?'Outside, by the cape':at==='uluwatu'?'The outside corner':at==='kumari'?'The outside ledge':at==='cloud9'?'The outside ledge':at==='cloudbreak'?'The outside ledge':at==='tsurigasaki'?'Out past the blocks':at==='nazare'?'From way outside':at==='noronha'?'Outside':at==='skeletonbay'?'All the way from the top':at==='gland'?'The outside ledge':at==='trespalmas'?'The outer reef':at==='bells'?'The outside reef':at!=='pipeline'?'An outside wave':h1>4.4&&b_>.66?'Third Reef':h1>2.9?'Second Reef':'An outside wave';
+ const S={at,tall:p.tall?1:0/*tall*/,sand:p.sand_||0,lines:p.lines,size,kind:K.soft?'roll':K.fat?kind:'',wind,seed,wall:0,set:st,h:[h0,h1],fat,run,far,reef,roll,slow:slow_,
   thick,       // how heavy the lip is
   cast,                          // how far it throws: wide or almond-shaped barrel
   hold:off,                                                                 // offshore holds the face up, onshore knocks it down early
   pace,                                       // how fast it peels
   chop:(b.chop??1)*mix(.06,1.45,Math.pow(cl((rough-.1)/1.4),.75)),rough,storm,
   bump:Math.max(0,-off)*.9+Math.abs(w.side)*blow*.5+Math.max(0,off-.6)*.35, // how rough it feels under the board
-  air:{x:w.side*w.mps*(flip?-1:1),z:-w.out*w.mps},plume:cl(.12+w.mps*.05+off*1.35,.08,1.6),
+  air:{x:w.side*w.mps*(flip?-1:1),z:-w.out*w.mps},plume:Math.max(/*tall*/p.tall?cl((h1-5)/4)*1.35:0,cl(.12+w.mps*.05+off*1.35,.08,1.6)),
   k:Math.sqrt(h1/REF),c:4.55*Math.sqrt(h1),Vp:4.31*Math.sqrt(h1)};
- if(p.pool){const f=cl(mix(.34,0,cl((z.h[1]-1)/.35)));Object.assign(S,{h:[...z.h],k:Math.sqrt(z.h[1]/REF),c:4.55*Math.sqrt(z.h[1]),Vp:4.31*Math.sqrt(z.h[1]),fat:f,far:false,reef:'',roll:1.1,slow:false,thick:1.18,cast:1.0,pace:1,wall:1,chop:.045,rough:.10,plume:Math.max(S.plume,.9)});S.run=POOL.run/S.c}
+ if(p.pool){const f=cl(mix(.34,0,cl((z.h[1]-1)/.35)));Object.assign(S,{h:[...z.h],k:Math.sqrt(z.h[1]/REF),c:4.55*Math.sqrt(z.h[1]),Vp:4.31*Math.sqrt(z.h[1]),fat:f,far:false,reef:'',roll:1.1,slow:false,thick:z.h[1]>2.2?1.3:1.18,cast:z.h[1]>2.2?1.12:1.0,pace:1,wall:1,chop:.045,rough:.10,plume:Math.max(S.plume,.9)});S.run=(POOL.run-(z.h[1]>2.2?8:0))/S.c} /* the big wave needs more run up: it starts 8 meters further in, so the camera is not behind the wall */
  return S}

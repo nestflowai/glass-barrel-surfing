@@ -25,7 +25,12 @@ export const POSES={
  heel:{p:[-.13,.46,.21],py:.70,pp:.58,pr:.04,cy:.50,cp:.26,cr:.10,hf:[.52,.27,.50],hb:[-.52,1.16,-.30],look:[1.85,-.02],...F_},
  snap:{p:[-.33,.50,.17],py:.78,pp:.62,pr:.10,cy:.76,cp:.30,cr:.12,hf:[.26,.36,.70],hb:[-.52,1.34,-.44],look:[2.2,-.14],...F_},
  // the slash: thrown back over the tail with the legs driving it through the lip, front arm swung across, back hand trailing in the spray
- slash:{p:[-.42,.60,.22],py:.52,pp:.16,pr:.20,cy:1.02,cp:.10,cr:.20,hf:[.06,.74,.72],hb:[-.86,.62,-.06],look:[2.5,-.22],...F_},
+ slup:{p:[-.16,.66,.06],py:.70,pp:.36,pr:0,cy:.80,cp:.60,cr:0,hf:[.62,1.02,.46],hb:[-.40,1.10,-.10],look:[1.9,-.10],...F_},
+ sltop:{p:[-.16,.38,.24],py:.66,pp:.44,pr:.08,cy:1.30,cp:.60,cr:.12,hf:[.34,.52,.84],hb:[-.10,1.30,.44],look:[2.5,-.25],...F_,hl:.45},
+ slash:{p:[-.02,.74,.13],py:.98,pp:.10,pr:.04,cy:.45,cp:.04,cr:.04,hf:[.54,.86,.52],hb:[-.46,1.72,-.10],look:[1.45,-.25],...F_,hl:.30},
+ slupb:{p:[-.16,.66,.00],py:.60,pp:.36,pr:0,cy:-.05,cp:.56,cr:0,hf:[.60,1.02,-.52],hb:[-.52,1.06,-.24],look:[.70,-.05],...F_},
+ sltopb:{p:[-.14,.38,-.08],py:.46,pp:.46,pr:-.04,cy:-.48,cp:.60,cr:-.12,hf:[.10,.50,-.84],hb:[-.60,1.16,-.16],look:[-.20,-.20],...F_,hl:.45},
+ slashb:{p:[-.02,.74,-.03],py:.80,pp:.12,pr:0,cy:.40,cp:.06,cr:0,hf:[.60,.92,-.46],hb:[-.40,1.70,.06],look:[1.05,-.20],...F_,hl:.30},
  // the cutback, heel side: sat deep into the turn, the head and the front arm already back at the foam, the inside hand over the water
  cut:{p:[-.32,.56,.16],py:.30,pp:.20,pr:.06,cy:1.05,cp:.14,cr:.12,hf:[.10,.66,.74],hb:[-.62,1.02,.02],look:[2.75,.04],...F_},
  // the same turn with the back to the wave: on the toes, chest low over the knees, the back hand drawing a line in the face

@@ -2,13 +2,13 @@
 // One rule everywhere: moving only moves the highlight, A picks and stays, and only the buttons at the bottom go to the next page.
 // They live in two boxes of their own (shadow roots), one behind the game's picture and one in front of it, so their styles and the game's never meet.
 // The pictures, the clips and the globe are files in the folder called menus beside the page. Any of them may be missing: then the beach photos packed in the game stand in
-import CSS from './style.css';import {REGIONS as REG_,BEACHES,SAND,DAYS,POOL_DAYS,POOL_VIEWS,AI_PLACES,SIZES,POOL_SIZES,KINDS,WEATHER,POOL_WEATHER,WEATHERS,TIMES,SESSIONS,WHO,OUTFITS,INKS,BOARDS,PAINTS,STANCES,FILMS,LIGHT} from './data.js';import {VIEWS} from './views.js';import {ART} from './art.js';import {makeGlobe} from './globe.js';import {makeStudio} from './studio.js';import {makeBoardView} from '../boardview.js';
+import CSS from './style.css';import {REGIONS as REG_,BEACHES,SAND,DAYS,POOL_DAYS,POOL_VIEWS,AI_PLACES,SIZES,POOL_SIZES,KINDS,WEATHER,POOL_WEATHER,WEATHERS,TIMES,SESSIONS,WHO,OUTFITS,INKS,BOARDS,PAINTS,STANCES,FILMS,LIGHT} from './data.js';import {VIEWS} from './views.js';import {ART} from './art.js';import {makeGlobe} from './globe.js';import {makeStudio} from './studio.js';import {makeDeck} from './deck.js';import {makeAsk} from './ask.js';import {makeBoardView} from '../boardview.js';
 const DIR='menus/',esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]),low=t=>t[0].toLowerCase()+t.slice(1),mod=(a,b)=>((a%b)+b)%b;
 // what each choice is in the game: height, then wind, sky, and how the wave breaks
-const SIZE={waist:'small',head:'medium',over:'over',double:'big',triple:'huge',small:'small',medium:'medium',big:'big'},SKY={glassy:['none','clear'],clear:['light','clear'],windy:['off','clear'],cloudy:['light','cloudy'],choppy:['on','cloudy'],rain:['none','rain'],storm:['off','storm'],snow:['light','snow']},DAY_KIND={rollers:['roll','far','roll'],long:['','far']};
+const SIZE={waist:'small',head:'medium',over:'over',double:'big',triple:'huge',small:'small',medium:'medium',big:'big',huge:'huge'},SKY={glassy:['none','clear'],clear:['light','clear'],windy:['off','clear'],cloudy:['light','cloudy'],choppy:['on','cloudy'],rain:['none','rain'],storm:['off','storm'],snow:['light','snow']},DAY_KIND={rollers:['roll','far','roll'],long:['','far']};
 const I=(d,x='')=>`<svg viewBox="0 0 24 24">${d}${x}</svg>`;
 const BACK=`<div id="box"><div id="app"><div id="films" class="layer"></div><canvas id="globe" class="layer" aria-hidden="true"></canvas><div id="pics" class="layer"><i></i><i></i></div></div></div>`;
-const FRONT=`<div id="box"><div id="app"><div id="shade" class="layer"></div><div id="stage" class="layer"></div><div id="pins" class="layer"></div>
+const FRONT=`<div id="box"><div id="app"><div id="shade" class="layer"></div><div id="stage" class="layer"></div><div id="deck" class="layer" role="group" aria-roledescription="carousel"></div><div id="ask" class="layer"><div class="q"><p></p><h1></h1></div><div id="sl"></div></div><div id="pins" class="layer"></div>
  <header><button id="back" aria-label="Back">${I('<path d="M15 4 7 12l8 8"/>')}<span class="sy" data-k="Esc" data-p="B"></span></button><nav id="steps" aria-label="Steps"></nav><span class="gap"></span>
  <button id="how" class="hm" aria-label="How to surf">${I('<circle cx="12" cy="12" r="9"/><path d="M9.4 9.4a2.7 2.7 0 1 1 3.9 2.4c-.9.5-1.3 1-1.3 2"/><path d="M12 16.9v.1"/>')}<span>How to surf</span></button>
  <button id="scores" class="hm" aria-label="High scores">${I('<path d="M7 4h10v5a5 5 0 0 1-10 0ZM7 5H4c0 3 1 5 3.4 5M17 5h3c0 3-1 5-3.4 5M12 14v5M8 20h8"/>')}<span>High scores</span></button>
@@ -16,7 +16,7 @@ const FRONT=`<div id="box"><div id="app"><div id="shade" class="layer"></div><di
  <button id="music" aria-label="Music and volume">${I('<path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3ZM20 16a3 3 0 1 1-3-3 3 3 0 0 1 3 3Z"/>')}<span></span><span class="sy k2" data-k="M" data-p="X"></span></button>
  <button id="settings" aria-label="Settings">${I('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>')}<span>Settings</span><span class="sy k2" data-k="O" data-p="V"></span></button></header>
  <section id="copy" aria-live="polite"></section><div id="film-label"></div><div id="by"></div><div id="foot" hidden></div>
- <footer><div id="tabs" role="tablist"></div><div id="rail"></div><div id="bar"><div id="keys" aria-hidden="true"></div><div id="go"></div></div><p id="ver"></p></footer></div></div>`;
+ <footer><div id="tabs" role="tablist"></div><div id="rail"></div><div id="bar"><div id="keys" aria-hidden="true"></div><p id="said"></p><p id="cap"></p><div id="go"></div></div><p id="ver"></p></footer></div></div>`;
 export const CREDITS=(()=>{const by=[...new Set(Object.values(VIEWS).map(v=>v[1]).filter(b=>b.startsWith('Photo by')&&!b.includes('CC BY')).map(b=>b.slice(9)))].sort();
  return `<b>Pictures in the menus.</b> Teahupo&#39;o photo by Olivier Dugornay (Ifremer), CC BY 4.0, cropped. Other photos by ${by.slice(0,-1).join(', ')} and ${by.at(-1)}, via Unsplash and Pexels, cropped. The wave photos show real waves from around the world, not always the beach you picked. The pictures of ${AI_PLACES}, and every picture of The Glass House, were made with AI. The Glass House is made up. References for them include modified Copernicus Sentinel data. Home clips by Luke Cromwell, Sean Johnston and Lukas Rodriguez, via Pexels. Earth and city lights by NASA.`})();
 
@@ -30,30 +30,33 @@ for(const k of G.open){const p=G.place(k);if(BEACHES[k]||p.of)continue;const m=p
 const REGIONS=REG_.map(r=>({...r,beaches:r.beaches.filter(k=>G.open.includes(k))})).map(r=>r.beaches.length?{...r,soon:null}:{...r,line:r.later||r.line}).filter(r=>r.beaches.length||r.soon);
 let on=false; // on: these pages are what the buttons work on right now
 const xy=e=>inp.at?inp.at(e.clientX,e.clientY):[e.clientX,e.clientY];
-const S={page:'home',region:'pacific',stage:'globe',beach:'pipeline',half:0,mode:'day',day:'barrels',seaTab:'size',lookTab:'who',size:'triple',kind:'barrel',weather:'windy',time:'midday',session:'off',said:'',who:'man',set:'rash',ink:'reef',board:'step',paint:'sunset',stance:'goofy',mine:false,mineBoard:false};
+const S={page:'home',region:'pacific',stage:'globe',beach:'pipeline',half:0,mode:'day',day:'barrels',seaTab:'size',way:'',part:'',done:0,own:null,lookTab:'who',size:'triple',kind:'barrel',weather:'windy',time:'midday',session:'off',said:'',who:'man',set:'rash',ink:'reef',board:'step',paint:'sunset',stance:'goofy',mine:false,mineBoard:false};
 const KEEP=['beach','half','mode','day','size','kind','weather','time','session','who','set','ink','board','paint','stance','mine','mineBoard'];
 const region=()=>REGIONS.find(r=>r.k===S.region)||REGIONS[0],regionOf=b=>REGIONS.find(r=>r.beaches.includes(b)).k,isPool=b=>!!BEACHES[b].pool,pool=()=>isPool(S.beach),weathers=()=>pool()?POOL_WEATHER:WEATHER;
 const place=()=>{const b=BEACHES[S.beach];return b.two&&S.half?{...b,...SAND}:b},spot=()=>BEACHES[S.beach].two&&S.half?BEACHES[S.beach].two:S.beach;
-const sizesAt=b=>{const L={...(isPool(b)?POOL_SIZES:SIZES)};if(BEACHES[b].max)delete L.triple;return L},sizes=()=>sizesAt(S.beach);
+const sizesAt=b=>{const L={...(isPool(b)?POOL_SIZES:SIZES)};const own=(G.place(b)||{}).tall;if(own&&!isPool(b))for(const k in L){const t=own[SIZE[k]];if(t)L[k]=[t.name,t.h[1],/foot/.test(t.name)?'From the bottom of the wave to the top.':'']}if(BEACHES[b].max)delete L.triple;return L},sizes=()=>sizesAt(S.beach);
 // a ready-made day: name, height, wave type, weather, time, note. A beach that can't do one part of it gets the closest it can
 const daysAt=b=>{if(isPool(b))return POOL_DAYS;const o={};for(const k in DAYS){const d=[...DAYS[k]];if(BEACHES[b].max&&d[1]==='triple')d[1]='double';if(BEACHES[b].open&&d[2]==='barrel'){d[2]='peel';if(k==='barrels'){d[0]='The biggest day';d[5]='As tall as it gets here. Long open walls, no barrels.'}}o[k]=d}return o},days=()=>daysAt(S.beach);
 const noBarrel=()=>BEACHES[S.beach].open?'Never at this beach':S.size==='waist'?'From head high up':'';
-const FIT=()=>S.kind==='roll'?'long':{waist:'long',head:'fish',over:'short',double:'step',triple:'step',small:'long',medium:'fish',big:'step'}[S.size];
+const FIT=()=>S.kind==='roll'?'long':{waist:'long',head:'fish',over:'short',double:'step',triple:'step',small:'long',medium:'fish',big:'step',huge:'step'}[S.size];
 const fitBoard=()=>{if(!S.mineBoard)S.board=FIT()};
 // everything picked, in the game's own words
 const picked=()=>{const d=S.mode==='day'&&DAY_KIND[S.day]||[],[wind,sky]=SKY[S.weather]||SKY.clear,P=pool();return{at:spot(),size:S.mode==='day'&&d[2]||SIZE[S.size],kind:P?'':S.mode==='day'?d[0]||(S.kind==='peel'?'open':S.kind):S.kind,len:d[1]||'mix',wind:P?'light':wind,wx:sky,hour:S.time,who:S.who,set:S.set,ink:S.ink,board:S.board,paint:S.paint,foot:S.stance,contest:S.session,mine:S.mine}};
 
 function setDay(k){const D=days();if(!D[k])k=BEACHES[S.beach].best;S.mode='day';S.day=k;S.said='';[,S.size,S.kind,S.weather,S.time]=D[k];fitBoard()}
 // a change of one choice leaves the others alone, unless the sea can't do both
-function set(k,v){S[k]=v;S.said='';if(S.kind==='barrel'&&!pool()&&noBarrel()){S.kind='peel';S.said=k==='size'?"Waist high waves don't barrel, so these peel.":"These waves don't barrel, so they peel."}fitBoard()}
-function setBeach(k){if(S.beach===k)return;const was=pool();S.beach=k;S.half=0;if(!S.mine)S.set=OUTFITS[S.who][BEACHES[k].home]?BEACHES[k].home:Object.keys(OUTFITS[S.who])[0];
- if(S.mode==='build'&&was===pool()){if(!sizes()[S.size])S.size='double';set('kind',S.kind)}else setDay(BEACHES[k].best)}
+function set(k,v){S[k]=v;S.said='';if(S.kind==='barrel'&&!pool()&&noBarrel()){S.kind='peel';S.said=k==='size'?"Waist high waves don't barrel, so these peel.":"These waves don't barrel, so they peel."}if(S.mode==='build')S.own=own();fitBoard()}
+const own=()=>({size:S.size,kind:S.kind,weather:S.weather,time:S.time,seaTab:S.seaTab});
+// your own waves again, after a look at the ready-made days. At a new beach they get the closest that beach can do
+function setOwn(){const o={...S.own};S.mode='build';S.said='';if(!sizes()[o.size])o.size='double';Object.assign(S,o);if(S.kind==='barrel'&&!pool()&&noBarrel())S.kind='peel';if(pool()&&S.seaTab==='kind')S.seaTab='size';S.own=own();fitBoard()}
+function setBeach(k){if(S.beach===k)return;const was=pool();S.beach=k;S.way=S.part='';if(was!==pool()){S.own=null;S.done=0}S.half=0;if(!S.mine)S.set=OUTFITS[S.who][BEACHES[k].home]?BEACHES[k].home:Object.keys(OUTFITS[S.who])[0];
+ if(S.mode==='build'&&was===pool()){S.own=own();setOwn()}else setDay(BEACHES[k].best)}
 const mix=()=>`${sizes()[S.size][0]}${pool()?'':', '+KINDS[S.kind][1]}`;
 
 // the picture for what is picked: the day, or the choice you are on when you build your own. Real photos for the sea, made pictures for The Glass House
 const look=()=>WEATHERS[S.weather][2];
-const dayView=k=>pool()?POOL_VIEWS.day[k]:BEACHES[S.beach].open&&k==='barrels'?'size/triple':'day/'+k,partView=(t,k)=>pool()?POOL_VIEWS[t][k]:t+'/'+k;
-const waveView=()=>S.mode==='day'?dayView(S.day):partView(S.seaTab,S[S.seaTab]),beachView=()=>'b/'+S.beach;
+const dayView=k=>pool()?POOL_VIEWS.day[k]:k==='sunset'?'time/dusk':BEACHES[S.beach].open&&k==='barrels'?'size/triple':'day/'+k,partView=(t,k)=>pool()?POOL_VIEWS[t][k]:t==='time'&&k==='dusk'?'r/caribbean':t+'/'+k;
+const waveView=()=>S.way==='build'&&S.part?partView(S.part,S[S.part]):S.mode==='day'?dayView(S.day):partView(S.seaTab,S[S.seaTab]),beachView=()=>'b/'+S.beach;
 // a picture that is not there: the photo of the beach that is packed in the game stands in
 const spare=n=>G.photo(n&&n.startsWith('b/')&&n.slice(2)||S.beach);
 // pictures behind the page, one fading into the next
@@ -79,7 +82,11 @@ const globe={V:{lat:4,lon:-154,x:0,y:0,r:1},g:null,dirty:true,fly:null,drag:null
  pins(){$('#pins').innerHTML='';this.P=[];for(const r of REGIONS)for(const p of r.soon?[{...r.soon,soon:1}]:r.beaches.map(k=>({k,...BEACHES[k]}))){const b=document.createElement('button');b.innerHTML=`<i></i><span>${esc(p.name)}</span>`;b.setAttribute('aria-label',p.name);b.onclick=()=>{if(!p.soon)setBeach(p.k);pickRegion(r.k);put('go')};$('#pins').append(b);this.P.push({b,r:r.k,p})}},
  to(lat,lon,ms=900,more={}){const a={...this.V},b={...this.home(),lat,lon,...more};b.lon=a.lon+mod(b.lon-a.lon+180,360)-180;const t0=performance.now();if(calm)ms=1;return new Promise(done=>{this.fly=t=>{const u=Math.min(1,(t-t0)/ms),e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;for(const k of ['lat','lon','x','y'])this.V[k]=a[k]+(b[k]-a[k])*e;this.V.r=a.r*Math.pow(b.r/a.r,more.r?e*e:e);this.dirty=true;if(u===1){this.fly=null;done()}}})},
  frame(t=performance.now()){if(this.fly)this.fly(t);if(this.bad)cls('flat',true);if(!this.dirty||!this.g)return;this.dirty=false;this.g.draw(this.V,app.clientWidth,app.clientHeight,Math.min(devicePixelRatio||1,1.6));
-  for(const o of this.P||[]){const q=this.g.spot(this.V,...o.p.at),on=o.r===S.region;o.b.className=(on?'on ':'')+(o.p.soon?'soon ':'')+(['trestles','pipeline','teahupoo'].includes(o.p.k)?'left':'');o.b.style.transform=`translate(${q.x}px,${q.y}px)`;o.b.style.opacity=Math.max(0,Math.min(1,q.front*5-.4));o.b.style.visibility=q.front>.1?'':'hidden'}}};
+  for(const o of this.P||[]){const q=this.g.spot(this.V,...o.p.at),on=o.r===S.region;o.b.className=(on?'on ':'')+(o.p.soon?'soon ':'')+(on&&!o.side?'mute':'');o.b.style.transform=`translate(${q.x}px,${q.y}px)`;o.b.style.opacity=Math.max(0,Math.min(1,q.front*5-.4));o.b.style.visibility=q.front>.1?'':'hidden';o.q=q}this.names()},
+ // each name takes the first free side of its dot: right, left, under, over. The beach you have goes first, and a name keeps its side while that side is free
+ names(){const W=app.clientWidth,H=app.clientHeight,k=W+'x'+H,L=(this.P||[]).filter(o=>o.r===S.region&&o.q.front>.1).sort((a,b)=>(b.p.k===S.beach)-(a.p.k===S.beach)),c=$('#copy'),T=c.lastElementChild,full=[...L.map(o=>[o.q.x-15,o.q.y-15,o.q.x+15,o.q.y+15])],low=Math.min(...['#rail','#go'].map(q=>$(q).offsetHeight?$(q).getBoundingClientRect().top-app.getBoundingClientRect().top:H));if(T){const a=app.getBoundingClientRect();for(const e of c.children){const g=document.createRange();g.selectNodeContents(e);const b=g.getBoundingClientRect();full.push([b.left-a.left,b.top-a.top,b.right-a.left+6,b.bottom-a.top])}}
+  for(const o of L){const e=o.b.lastElementChild;if(o.k!==k||!o.w){o.k=k;o.w=e.offsetWidth}const w=o.w,{x,y}=o.q,at={r:[20,-13],l:[-20-w,-13],d:[-w/2,17],u:[-w/2,-43]},own=['trestles','pipeline','teahupoo','gland'].includes(o.p.k)?'lrdu':'rldu';let got='';for(const d of (o.side||'')+own){const [dx,dy]=at[d],a=[x+dx,y+dy,x+dx+w,y+dy+26];if(a[0]<8||a[2]>W-8||a[1]<$('header').offsetHeight||a[3]>low-4)continue;if(full.some((f,i)=>!(L[i]===o)&&a[0]<f[2]+3&&a[2]>f[0]-3&&a[1]<f[3]-3&&a[3]>f[1]+3))continue;got=d;full.push(a);break}
+   o.side=got;o.b.classList.toggle('mute',!got);if(got)e.style.transform=`translate(${at[got][0]}px,${at[got][1]}px)`}}};
 
 // the surfer: the very same one that rides, lit like the day you picked, in the game's own picture between the two boxes
 const figure={api:null,state:'',at:false,
@@ -128,7 +135,7 @@ function drawTabs(o){tabs=o;const T=$('#tabs');T.innerHTML='';if(!o)return;const
  if(o.ways){const w=$$('#ways button');w.forEach((e,i)=>{e.classList.toggle('on',o.ways[i][0]===o.way);e.setAttribute('aria-selected',o.ways[i][0]===o.way)})}
  $$('#tabs button').forEach((e,i)=>e.onclick=()=>{put('tabs',i,1);o.set(e.dataset.k)});const s=$('#tabs .grp');if(s)bring(s,s.querySelector('.on'),1)}
 // LB and RB go round every group and put the highlight on what is picked there
-const turnTab=d=>{if(!tabs)return;const L=tabs.round,i=L.indexOf(tabs.on);tabs.set(L[mod(i+d,L.length)]);put('cards')};
+const turnTab=d=>{if(!tabs)return;const L=tabs.round,i=L.indexOf(tabs.on);if(S.page==='waves'&&!L[i+d])return;tabs.set(L[mod(i+d,L.length)]);put('cards')};
 const choose=(L,k,f)=>({i:()=>L.indexOf(S[k]),set:i=>{f(L[i])}});
 const words=h=>{$('#copy').innerHTML=h;fit()};
 const buttons=(...L)=>{$('#go').innerHTML='';for(const [t,f,main,off] of L){const b=document.createElement('button');b.className='go'+(main?'':' quiet');b.innerHTML=t+(t==='Paddle out'?key('P','M'):'');b.disabled=!!off;b.onclick=f;$('#go').append(b)}sym()};
@@ -136,20 +143,44 @@ const facts=L=>`<p class="facts">${L.map(x=>`<span>${x}</span>`).join('')}</p>`;
 
 // the highlight. It moves through the rows you see, top to bottom, and nothing changes until you press A
 let at={row:'cards',i:0};const vis=e=>e.offsetWidth>0&&!e.disabled;
-const rows=()=>[['top',$$('header button')],['half',$$('#copy .half button')],['films',S.page==='home'?$$('#film-label button'):[]],['tabs',$$('#tabs button')],['cards',$$('#rail>.card')],['go',$$('#go button')]].map(([k,L])=>[k,L.filter(vis)]).filter(r=>r[1].length);
-const home={top:L=>Math.max(0,L.findIndex(e=>e.matches('#steps .on'))),half:L=>L.findIndex(e=>e.classList.contains('on')),films:L=>L.findIndex(e=>e.classList.contains('on')),tabs:L=>Math.max(0,L.findIndex(e=>e.dataset.k===tabs.on)),cards:L=>Math.max(0,cards.doors?at.door||0:cards.i()),go:L=>L.length-1};
-function put(row,i,quiet){const R=rows().find(r=>r[0]===row);if(!R)return;at={...at,row,i:Math.max(0,Math.min(R[1].length-1,i??home[row](R[1])))};if(row==='cards'&&cards.doors)at.door=at.i;paint();if(!quiet&&row==='cards')bring($('#rail'),R[1][at.i]);if(!quiet&&row==='tabs'){const s=$('#tabs .grp');if(s&&s.contains(R[1][at.i]))bring(s,R[1][at.i])}}
+const rows=()=>[['top',$$('header button')],['half',$$('#copy .half button')],['films',S.page==='home'?$$('#film-label button'):[]],['deck',S.page==='waves'&&S.way==='day'?[$('#deck')]:[]],['slices',S.page==='waves'&&S.way!=='day'?$$('#sl>button'):[]],['tabs',$$('#tabs button')],['cards',$$('#rail>.card')],['go',[...$$('#cap button'),...$$('#go button')]]].map(([k,L])=>[k,L.filter(vis)]).filter(r=>r[1].length);
+const home={top:L=>Math.max(0,L.findIndex(e=>e.matches('#steps .on'))),half:L=>L.findIndex(e=>e.classList.contains('on')),films:L=>L.findIndex(e=>e.classList.contains('on')),tabs:L=>Math.max(0,L.findIndex(e=>e.dataset.k===tabs.on)),cards:L=>Math.max(0,cards.doors?at.door||0:cards.i()),go:L=>S.page==='waves'?L.findIndex(e=>e.matches('.go')):L.length-1,deck:()=>0,slices:()=>S.way?cards.i():at.fork||0};
+function put(row,i,quiet){if(row==='cards'&&S.page==='waves')row=S.way==='day'?'deck':'slices';const R=rows().find(r=>r[0]===row);if(!R)return;at={...at,row,i:Math.max(0,Math.min(R[1].length-1,i??home[row](R[1])))};if(row==='cards'&&cards.doors)at.door=at.i;if(row==='slices'&&!S.way)at.fork=at.i;paint();if(!quiet&&row==='cards')bring($('#rail'),R[1][at.i]);if(!quiet&&row==='tabs'){const s=$('#tabs .grp');if(s&&s.contains(R[1][at.i]))bring(s,R[1][at.i])}}
 const here=()=>{const R=rows();return(R.find(r=>r[0]===at.row)||R.find(r=>r[0]==='cards')||R[0]||[0,[]])[1][at.i]};
 function paint(){$$('.at').forEach(e=>e.classList.remove('at'));const e=here();if(e)e.classList.add('at');legend(e)}
 function move(dx,dy){if(busy)return;snd.ev('ui');const R=rows(),r=Math.max(0,R.findIndex(x=>x[0]===at.row)),n=R[r][1].length;
- if(dy){const q=R[r+dy];if(q)put(q[0]);return}if(at.row==='cards'&&at.i+dx>=n&&app.clientHeight<=520&&R[r+1])return put('go');if(at.row==='go'&&dx<0&&at.i===0&&app.clientHeight<=520)return put('cards',99);put(at.row,at.i+dx)}
+ if(at.row==='slices'){const d=dx||(ask.tall?dy:0),i=at.i+d;if(d&&i>=0&&i<n){if(S.way)answer(i);return put('slices',i)}if(dx)return}
+ if(dy){const q=R[r+dy];if(q)put(q[0]);return}if(at.row==='deck')return step(dx);if(at.row==='cards'&&at.i+dx>=n&&app.clientHeight<=520&&R[r+1])return put('go');if(at.row==='go'&&dx<0&&at.i===0&&app.clientHeight<=520&&S.page!=='waves')return put('cards',99);put(at.row,at.i+dx)}
 // one quiet line that says what the button under your thumb does right now
 function legend(e){const K=$('#keys');if(!e)return K.innerHTML='';const c=e.classList,on=c.contains('on'),A=key('Enter','A'),row=at.row,L=[];
- if(row==='cards')cards.doors?L.push(A+'Open'):e.getAttribute('aria-disabled')?L.push(e.querySelector('small').textContent):on?L.push(key('↓','down')+'Down to go on'):L.push(A+'Pick this');else if(row==='tabs'||row==='half'||row==='films')L.push(on?key('↓','down')+'Down to the cards':A+'Show this');else L.push(A+(e.getAttribute('aria-label')||[...e.childNodes].filter(n=>n.nodeType===3||!n.classList?.contains('sy')).map(n=>n.textContent).join('')).trim());
- if(tabs)L.push(key('Q','LB')+key('E','RB')+'Next group');K.innerHTML=L.map(x=>`<span>${x}</span>`).join('');sym()}
+ if(row==='deck')L.push(key('← →','swipe')+'Swipe',A+'This day');else if(row==='slices')S.way?L.push(key('← →','swipe')+'Choose',A+'This one'):L.push(A+'Open');else if(row==='cards')cards.doors?L.push(A+'Open'):e.getAttribute('aria-disabled')?L.push(e.querySelector('small').textContent):on?L.push(key('↓','down')+'Down to go on'):L.push(A+'Pick this');else if(row==='tabs'||row==='half'||row==='films')L.push(on?key('↓','down')+'Down to the cards':A+'Show this');else L.push(A+(e.getAttribute('aria-label')||[...e.childNodes].filter(n=>n.nodeType===3||!n.classList?.contains('sy')).map(n=>n.textContent).join('')).trim());
+ if(tabs&&S.page!=='waves')L.push(key('Q','LB')+key('E','RB')+'Next group');K.innerHTML=L.map(x=>`<span>${x}</span>`).join('');sym()}
 
 // pages
 const ICON={day:'<svg viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="13" rx="2"/><path d="M8 4h11a2 2 0 0 1 2 2v10"/></svg>',build:'<svg viewBox="0 0 24 24"><path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h9M19 18h1"/><circle cx="15" cy="6" r="2.4"/><circle cx="9" cy="12" r="2.4"/><circle cx="16" cy="18" r="2.4"/></svg>'};
+// the four things you can choose: the question, its short name, and the answers with a few words about each
+const ASK={size:['How big are the waves?','Size'],kind:['How do they break?','Wave type'],weather:["What's the weather like?",'Weather'],time:['What time of day?','Time']};
+const answers=t=>t==='size'?Object.entries(sizes()).map(([k,v])=>[k,v[0],v[2]||`About ${Math.round(v[1]*3.28)} feet tall`]):t==='kind'?Object.entries(KINDS).filter(([k])=>k!=='barrel'||!noBarrel()).map(([k,v])=>[k,v[0],v[2]]):t==='weather'?Object.entries(weathers()).map(([k,v])=>[k,v[0],v[1]]):Object.entries(TIMES).map(([k,v])=>[k,v,'']);
+const asked=()=>Object.keys(ASK).filter(k=>!pool()||k!=='kind'),chosen=k=>answers(k).find(a=>a[0]===S[k])?.[1]||'';
+const ask=makeAsk({el:$('#ask'),app,file,spare:n=>spare(n),xy,pick:(i,by)=>{if(busy||S.page!=='waves')return;if(!S.way){put('slices',i,1);return openWay(i?'build':'day')}if(by==='tap')snd.ev('ok');else snd.ev('ui');answer(i);put('slices')}});
+const answer=i=>{const L=answers(S.part);if(!L[i]||L[i][0]===S[S.part])return;set(S.part,L[i][0]);PAGES.waves();steps()};
+function openWay(w){if(w==='day'){if(S.mode!=='day')setDay(S.day)}else if(S.mode!=='build'){if(S.own)setOwn();else{S.mode='build';S.own=own();S.done=0}}S.way=w;S.part=w==='build'?'size':'';PAGES.waves();steps();put('cards')}
+function question(k){S.part=k;S.said='';PAGES.waves();steps();put('cards')}
+const WAYS={
+ fork(){const P=pool(),n=Object.keys(days()).length,o=S.own||S;cards=null;buttons();
+  ask.draw({id:'fork'+S.beach,doors:1,head:esc(place().name),title:'Choose your waves',i:-1,items:[{name:'Pick a day',sub:`${n} ready-made days. The size, the weather and the light are already set.`,imgs:[dayView(S.mode==='day'?S.day:BEACHES[S.beach].best)]},{name:'Build your own',sub:`Choose the size, ${P?'':'the wave, '}the weather and the time of day yourself.`,imgs:asked().map(k=>partView(k,P?{size:'medium',weather:'cloudy',time:'dusk'}[k]:{size:'head',kind:'roll',weather:'rain',time:'night'}[k]))}]})},
+ // a ready-made day is a photo. What is in the middle is what you get, and there is nothing on it to change
+ day(){const D=days(),L=Object.keys(D),items=L.map(k=>({name:D[k][0],img:dayView(k)}));cards={id:'deck',items,i:()=>L.indexOf(S.day),set:i=>{if(L[i]===S.day)return;setDay(L[i]);PAGES.waves();steps()}};
+  ask.title(`${esc(place().name)}<span>${L.length} ready-made days</span>`,'Pick a day');$('#cap').textContent=[sizes()[S.size][0],...(pool()?[]:[KINDS[S.kind][0]]),weathers()[S.weather][0],TIMES[S.time]].map((t,i)=>i?low(t):t).join(', ');
+  buttons(['Paddle out',ride,1],['Choose the surfer',next]);deck.open([S.beach,L.join()].join('|'),items,cards.i())},
+ // one question, every answer side by side as a photo. The one that is open is the one you have. The line at the bottom fills in as you go
+ build(){const Q=asked();if(!Q.includes(S.part))S.part=Q[0];const t=S.part,n=Q.indexOf(t),L=answers(t),last=n===Q.length-1;S.done=Math.max(S.done,n+1);
+  cards={id:'ask',items:L,i:()=>L.findIndex(a=>a[0]===S[t]),set:answer};tabs={on:t,round:Q,set:question};
+  ask.draw({id:[S.beach,t,L.map(a=>a[0])].join('|'),head:`Build your own<span>${n+1} of ${Q.length}</span>`,title:ASK[t][0],i:cards.i(),items:L.map(([k,name,sub])=>({name,sub,imgs:[partView(t,k)]}))});
+  $('#said').textContent=S.said||(t==='kind'&&noBarrel()?(BEACHES[S.beach].open?'The waves here never barrel.':"Waist high waves don't barrel."):'');
+  $('#cap').innerHTML=Q.map((k,i)=>i<S.done?`<button data-k="${k}" class="${k===t?'on':''}" aria-label="${ASK[k][1]}: ${esc(chosen(k))}">${esc(chosen(k))}</button>`:`<span>${ASK[k][1]}</span>`).join('');$$('#cap button').forEach(e=>e.onclick=()=>question(e.dataset.k));
+  last?buttons(['Paddle out',ride,1],['Choose the surfer',next]):buttons(['Next',()=>question(Q[n+1]),1],...(S.done>=Q.length?[['Paddle out',ride]]:[]));ask.size()}};
+const deck=makeDeck({el:$('#deck'),app,file,spare:n=>spare(n),views:VIEWS,xy,calm,step:i=>{if(!busy&&S.page==='waves'&&i!==cards.i()){snd.ev('ui');cards.set(i);put('deck')}}});
 const PAGES={
  home(){behind('');words(LOGO);drawTabs(null);buttons();const l=S.last;drawCards({doors:1,items:[{name:'Play now',sub:'3 minutes at a surprise beach',cls:'play main'},{name:'Free surf',sub:'Pick the beach, the waves and the board',cls:'play'},...(l?[{name:'Back to '+BEACHES[l.beach].name,sub:'The last beach you played',cls:'play pic',img:'b/'+l.beach}]:[])],i:()=>-1,set:i=>{at.door=i;[playNow,()=>{S.stage='globe';show('where')},playLast][i]()}});films.go(films.i)},
  where(){const r=region();globe.wake();if(S.stage==='globe'){
@@ -159,18 +190,8 @@ const PAGES={
    $$('#copy .half button').forEach((b,i)=>b.onclick=()=>{S.half=i;PAGES.where();steps();put('half',i,1)});drawTabs(null);buttons(['Paddle out',ride],['Choose the waves',next,1]);
    drawCards({same:cards&&cards.id==='b-'+r.k,id:'b-'+r.k,items:r.beaches.map(k=>({name:esc(BEACHES[k].name),sub:BEACHES[k].place,img:'b/'+k})),i:()=>r.beaches.indexOf(S.beach),set:i=>{setBeach(r.beaches[i]);PAGES.where()}})}
   credit()},
- // two ways in: a whole day at once, or the wave put together one choice at a time
- waves(){const own=S.mode==='build',D=days(),d=D[S.day],W=weathers(),T=own?S.seaTab:'day',P=pool();if(P&&S.seaTab==='kind')S.seaTab='size';behind(waveView());
-  words(own?`<h1>${mix()}</h1><p class="note">${TIMES[S.time]}. ${W[S.weather][1]}.</p>${S.said?`<p class="said">${S.said}</p>`:''}`:`<h1>${d[0]}</h1><p class="note">${d[5]}</p>${facts([sizes()[S.size][0],...(P?[]:[KINDS[S.kind][0]]),W[S.weather][0],TIMES[S.time]])}`);
-  const items=own?[['size','Size',sizes()[S.size][0]],...(P?[]:[['kind','Wave type',KINDS[S.kind][0]]]),['weather','Weather',W[S.weather][0]],['time','Time of day',TIMES[S.time]]]:[],round=['day','size',...(P?[]:['kind']),'weather','time'];
-  drawTabs({ways:[['day','Ready-made days','',ICON.day],['build','Build your own','',ICON.build]],way:own?'build':'day',items,on:T,round,set:k=>{if(k==='day'){if(S.mode!=='day')setDay(S.day)}else{S.mode='build';if(k!=='build')S.seaTab=k}cards=null;PAGES.waves()}});buttons(['Paddle out',ride],['Choose the surfer',next,1]);
-  const again=()=>PAGES.waves(),pick=k=>v=>{set(k,v);again()},id=['w',S.beach,T,T==='kind'&&S.size==='waist'].join(),R={
-   day:()=>{const L=Object.keys(D);return{i:()=>L.indexOf(S.day),set:i=>{setDay(L[i]);again()},items:L.map(k=>({name:D[k][0],sub:sizes()[D[k][1]][0]+(P?'':', '+KINDS[D[k][2]][1]),img:dayView(k)}))}},
-   size:()=>{const L=Object.keys(sizes());return{...choose(L,'size',pick('size')),items:L.map(k=>({name:sizes()[k][0],img:partView('size',k)}))}},
-   kind:()=>{const L=Object.keys(KINDS),no=noBarrel();return{...choose(L,'kind',pick('kind')),items:L.map(k=>({name:KINDS[k][0],sub:k==='barrel'&&no||KINDS[k][2],img:'kind/'+k,cls:'wide'+(k==='barrel'&&no?' off':''),off:k==='barrel'&&!!no}))}},
-   weather:()=>{const L=Object.keys(W);return{...choose(L,'weather',pick('weather')),items:L.map(k=>({name:W[k][0],sub:W[k][3],img:partView('weather',k)}))}},
-   time:()=>{const L=Object.keys(TIMES);return{...choose(L,'time',pick('time')),items:L.map(k=>({name:TIMES[k],img:partView('time',k)}))}}};
-  drawCards({...R[T](),same:cards&&cards.id===id,id});$('#rail').dataset.t=T;credit();setTimeout(()=>on&&S.page==='waves'&&figure.wake(),500)},
+ // first the two ways in, side by side. Then one of them, and only that one: its name stays at the top of the page the whole time
+ waves(){const W=S.way;$('#copy').innerHTML='';drawTabs(null);$('#rail').innerHTML='';$('#cap').innerHTML='';$('#said').textContent='';data('way',W||'fork');behind(waveView());WAYS[W||'fork']();credit();setTimeout(()=>on&&S.page==='waves'&&figure.wake(),500)},
  surfer(){behind(waveView());if(figure.at)figure.dress();else figure.wake().then(()=>{if(S.page==='surfer'&&on)figure.enter()});const T=S.lookTab,again=()=>PAGES.surfer(),O=OUTFITS[S.who],pick=(k,f)=>v=>{S[k]=v;if(f)S[f]=true;again()};
   const head={who:[WHO[S.who],'The same two surfers you see on the water. Drag to turn them.'],set:[O[S.set],'Any outfit, at every beach, in any weather.'],ink:[INKS[S.ink],O[S.set]+'.'],board:[BOARDS[S.board][0],BOARDS[S.board][1]],paint:[PAINTS[S.paint],`${BOARDS[S.board][0]}. ${app.dataset.kind==='pad'?'The right stick spins it, press it to flip.':app.dataset.kind==='touch'?'Drag to spin it, tap it to flip.':'Drag to spin it, click it to flip.'}`],stance:[STANCES[S.stance][0],STANCES[S.stance][1]],session:[SESSIONS[S.session][0],SESSIONS[S.session][1]]}[T];
   const G=[['who','Surfer'],['set','Outfit'],['ink','Color'],['board','Board'],['paint','Paint'],['stance','Stance'],['session','Session']];
@@ -187,11 +208,12 @@ const PAGES={
 };
 // your score here, when there is one
 const best=()=>{const t=G.best(spot());return t?`<p class="best">${t}</p>`:''};
-const credit=()=>{const v=S.page==='where'?S.stage==='beaches'&&beachView():S.page==='waves'&&waveView();$('#by').textContent=v?VIEWS[v]?VIEWS[v][1]:v.startsWith('b/')?G.by(v.slice(2)):'':'';cls('beaches',S.page==='where'&&S.stage==='beaches')};
+const credit=()=>{const v=S.page==='where'?S.stage==='beaches'&&beachView():S.page==='waves'&&S.way&&waveView();$('#by').textContent=v?VIEWS[v]?VIEWS[v][1]:v.startsWith('b/')?G.by(v.slice(2)):'':'';cls('beaches',S.page==='where'&&S.stage==='beaches')};
 
-function show(page){const from=S.page;S.page=page;data('page',page);cards=null;if(page!=='surfer')figure.leave();if(page!=='home')films.stop();$('#by').textContent='';cls('beaches',false);PAGES[page]();steps();sign();put('cards');if(page==='where'&&S.stage==='globe'){if(from!=='where'){Object.assign(globe.V,globe.home());const r=region();if(from==='home'){globe.V.lat=r.look[0]+14;globe.V.lon=r.look[1]-70}globe.to(...r.look,from==='home'?1500:900)}globe.dirty=true}}
+const fork=()=>{at.fork=S.way==='build'?1:0;S.way=S.part='';PAGES.waves();steps();put('slices')};
+function show(page){const from=S.page;if(from!==page&&from!=='surfer'&&page!=='surfer'){S.way=S.part='';at.fork=0}if(page!=='waves'){$('#cap').innerHTML=$('#said').textContent='';data('way','')}S.page=page;data('page',page);cards=null;if(page!=='surfer')figure.leave();if(page!=='home')films.stop();$('#by').textContent='';cls('beaches',false);PAGES[page]();steps();sign();put('cards');if(page==='where'&&S.stage==='globe'){if(from!=='where'){Object.assign(globe.V,globe.home());const r=region();if(from==='home'){globe.V.lat=r.look[0]+14;globe.V.lon=r.look[1]-70}globe.to(...r.look,from==='home'?1500:900)}globe.dirty=true}}
 function steps(){const here_={where:0,waves:1,surfer:2}[S.page],L=[['Where','where'],['Waves','waves'],['Surfer','surfer']];
- $('#steps').innerHTML='';if(here_===undefined)return;L.forEach(([n,p],i)=>{const b=document.createElement('button');b.innerHTML=i<here_?(p==='waves'?(S.mode==='day'?days()[S.day][0]:sizes()[S.size][0]):esc(place().name)):n;b.className=i===here_?'on':'';b.disabled=i>here_&&S.page==='where'&&S.stage==='globe';b.onclick=()=>{if(i===here_)return;if(p==='where')S.stage='beaches';show(p)};$('#steps').append(b)})}
+ $('#steps').innerHTML='';if(here_===undefined)return;L.forEach(([n,p],i)=>{const b=document.createElement('button');b.innerHTML=i<here_?(p==='waves'?(S.mode==='day'?days()[S.day][0]:'Your own'):esc(place().name)):n;b.className=i===here_?'on':'';b.disabled=i>here_&&S.page==='where'&&S.stage==='globe';b.onclick=()=>{if(i===here_){if(p==='waves'&&S.way)fork();return}if(p==='where')S.stage='beaches';show(p)};$('#steps').append(b)})}
 function pickRegion(k){S.region=k;const r=region();if(r.beaches.length&&!r.beaches.includes(S.beach))setBeach(r.beaches[0]);PAGES.where();globe.to(...r.look)}
 
 // down from the globe to the beach: the world grows under you and the picture opens where the pin was
@@ -204,22 +226,22 @@ const wait=t=>new Promise(r=>setTimeout(r,t));
 function ride(){if(busy||(S.page==='where'&&S.stage==='globe'&&region().soon))return;const c=picked();S.last={};for(const k of KEEP)S.last[k]=S[k];save.set('menu',S.last);G.go(c)}
 const playNow=()=>{if(!busy)G.now()};
 // what you had last time, beach, waves, surfer and all
-function recall(l){for(const k of KEEP)if(l[k]!==undefined)S[k]=l[k];if(!BEACHES[S.beach]||!G.open.includes(S.beach)){S.beach='pipeline';S.half=0;S.mode='day';S.day='barrels'}if(!OUTFITS[S.who])S.who='man';if(!OUTFITS[S.who][S.set])S.set=Object.keys(OUTFITS[S.who])[0];if(!INKS[S.ink])S.ink='reef';if(!PAINTS[S.paint])S.paint='sunset';if(!BOARDS[S.board]){S.board='step';S.mineBoard=false}if(!SESSIONS[S.session])S.session='off';S.region=regionOf(S.beach);const b=S.board;if(S.mode==='day'||!sizes()[S.size]||!weathers()[S.weather]||!TIMES[S.time])setDay(S.day);else set('kind',KINDS[S.kind]?S.kind:'peel');S.said='';if(S.mineBoard)S.board=b}
+function recall(l){for(const k of KEEP)if(l[k]!==undefined)S[k]=l[k];if(!BEACHES[S.beach]||!G.open.includes(S.beach)){S.beach='pipeline';S.half=0;S.mode='day';S.day='barrels'}if(!OUTFITS[S.who])S.who='man';if(!OUTFITS[S.who][S.set])S.set=Object.keys(OUTFITS[S.who])[0];if(!INKS[S.ink])S.ink='reef';if(!PAINTS[S.paint])S.paint='sunset';if(!BOARDS[S.board]){S.board='step';S.mineBoard=false}if(!SESSIONS[S.session])S.session='off';S.region=regionOf(S.beach);const b=S.board;if(S.mode==='day'||!sizes()[S.size]||!weathers()[S.weather]||!TIMES[S.time])setDay(S.day);else{set('kind',KINDS[S.kind]?S.kind:'peel');S.mode='build';S.own=own();S.done=4}S.said='';if(S.mineBoard)S.board=b}
 function playLast(){const l=S.last;if(!l||busy)return;recall({...l});ride()}
 // only the main button goes on
 function next(){if(busy)return;const r=region();if(S.page==='where'){if(S.stage==='globe'){if(!r.soon)flyDown('beaches')}else show('waves')}else if(S.page==='waves')show('surfer')}
 function back(){if(busy)return;snd.ev('ui');if(S.page==='where'){if(S.stage==='beaches'){S.stage='globe';cards=null;Object.assign(globe.V,globe.home());if(region().beaches.includes(S.beach)){globe.V.lat=BEACHES[S.beach].at[0];globe.V.lon=BEACHES[S.beach].at[1]}globe.V.r*=2.4;PAGES.where();steps();put('cards');globe.to(...region().look,1000)}else show('home')}
- else if(S.page==='waves'){S.stage='beaches';show('where')}else if(S.page==='surfer')show('waves')}
+ else if(S.page==='waves'){const Q=asked(),n=Q.indexOf(S.part);if(S.way==='build'&&n>0)return question(Q[n-1]);if(S.way)return fork();S.stage='beaches';show('where')}else if(S.page==='surfer')show('waves')}
 
 // every way in ends in the same few moves
 const group=d=>{if(busy)return;S.page==='home'?films.go(films.i+d):S.page==='where'&&S.stage==='beaches'&&place().two?half():turnTab(d)};
 // the game's own pages open on top of these ones
 const open=f=>()=>{if(!busy){snd.ev('ok');f()}};
-const act={left:()=>move(-1,0),right:()=>move(1,0),up:()=>move(0,-1),down:()=>move(0,1),ok(){if(busy)return;const e=here();if(e)e.click()},back,prev:()=>group(-1),next:()=>group(1),
+const act={left:()=>move(-1,0),right:()=>move(1,0),up:()=>move(0,-1),down:()=>move(0,1),ok(){if(busy)return;const e=here();if(at.row==='deck'||at.row==='slices'&&S.way){snd.ev('ok');return put('go')}if(at.row==='slices'){snd.ev('ok');return openWay(at.i?'build':'day')}if(e)e.click()},back,prev:()=>group(-1),next:()=>group(1),
  go(){if(busy)return;if(S.page==='home'){const e=here();e&&e.click()}else ride()},music:open(G.songs),settings:open(G.settings),how:open(G.how),scores:open(G.scores)};
 const half=()=>{S.half^=1;PAGES.where();steps()};
 // a swipe on the picture picks the next one along
-function step(d){if(busy||!cards||cards.doors||!cards.items.length)return;let i=cards.i();const n=cards.items.length;do i=S.page==='where'&&S.stage==='globe'?mod(i+d,n):i+d;while(cards.items[i]?.off);if(i<0||i>=n)return;cards.set(i);mark();put('cards')}
+function step(d){if(S.page==='waves'){if(busy||!S.way)return;if(S.way==='day')return deck.by(d);answer(cards.i()+d);return put('slices')}if(busy||!cards||cards.doors||!cards.items.length)return;let i=cards.i();const n=cards.items.length;do i=S.page==='where'&&S.stage==='globe'?mod(i+d,n):i+d;while(cards.items[i]?.off);if(i<0||i>=n)return;cards.set(i);mark();put('cards')}
 const kind=k=>{if(app.dataset.kind!==k){data('kind',k);if(k==='touch')inp.kind='touch';else if(k==='mouse'&&inp.kind==='touch')inp.kind='keys';sym();ver()}};
 addEventListener('keydown',e=>{if(!on)return;if((e.key==='f'||e.key==='F')&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&S.page==='surfer'&&figure.solo){figure.bv.flip();e.preventDefault();inp.clear();return}if(e.key==='Tab')kind('keys');if(e.metaKey||e.ctrlKey||e.altKey)return;const k={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Enter:'ok',' ':'ok',Escape:'back',Backspace:'back',q:'prev',e:'next',p:'go',m:'music',o:'settings',h:'how',l:'scores',a:'left',d:'right',w:'up',s:'down'}[e.key.length===1?e.key.toLowerCase():e.key];if(!k)return;kind('keys');e.preventDefault();if(!e.repeat||['left','right','up','down'].includes(k))act[k]();inp.clear()});
 addEventListener('keyup',e=>{if(on&&e.key===' ')e.preventDefault()});
@@ -227,7 +249,7 @@ addEventListener('keyup',e=>{if(on&&e.key===' ')e.preventDefault()});
 roots[1].addEventListener('focusin',e=>{if(app.dataset.kind!=='keys'||!e.target.matches(':focus-visible'))return;for(const [r,L] of rows()){const i=L.indexOf(e.target);if(i>=0)return put(r,i)}});
 $('#back').onclick=back;$('#music').onclick=act.music;$('#settings').onclick=act.settings;$('#how').onclick=act.how;$('#scores').onclick=act.scores;$('#full').onclick=e=>{e.currentTarget.blur();G.full()};
 roots[1].addEventListener('pointerdown',e=>kind(e.pointerType==='touch'?'touch':'mouse'),true);
-roots[1].addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.card,.go,#tabs button,.half button,#steps button,#pins button'))snd.ev('ok')},true);
+roots[1].addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.card,.go,#cap button,#tabs button,.half button,#steps button,#pins button'))snd.ev('ok')},true);
 // the full screen button says what it does now, and is not there when the browser has no such thing
 const sign=()=>{const t=G.fullSign();$('#full').hidden=!t;if(t){$('#full span').textContent=t;$('#full').setAttribute('aria-label',t)}};
 const ver=()=>{$('#ver').innerHTML=`<span>A production by Nestflow AI</span><span>Version ${esc(G.version)}</span>${G.padSay()?`<span class="pd">${G.padSay()}</span>`:''}`};
@@ -251,7 +273,7 @@ function pad(dt){const now=now_();if(!now)return;
  for(const k in now){if(!on)return;if(!now[k]){held[k]=0;continue}if(held[k]<0)continue;if(app.dataset.brand!==inp.brand){data('brand',inp.brand);sym()}kind('pad');const first=!held[k];held[k]=(held[k]||0)+dt;if(first)act[k]();else if(['left','right','up','down'].includes(k)&&held[k]>.42){held[k]-=.14;act[k]()}}
  if(!on||S.page!=='surfer'||!figure.at)return;const R=i=>{const v=inp.pad.axes[i]||0;return Math.abs(v)>.2?v:0},x=R(2),y=R(3),c=!!inp.pad.buttons[11]?.pressed;if(x||y&&figure.solo){kind('pad');figure.turn(x*dt*3,y*dt*3)}if(c&&!held.flip&&figure.solo){kind('pad');figure.bv.flip()}held.flip=c}
 
-new ResizeObserver(()=>{if(!app.clientWidth||!app.clientHeight)return;fit();fitCards();if(!busy){Object.assign(globe.V,globe.home());globe.fly=null;const r=region();globe.V.lat=r.look[0];globe.V.lon=r.look[1];globe.dirty=true}if(cards&&cards.items.length)mark(1)}).observe(app);
+new ResizeObserver(()=>{if(!app.clientWidth||!app.clientHeight)return;fit();fitCards();if(!busy){Object.assign(globe.V,globe.home());globe.fly=null;const r=region();globe.V.lat=r.look[0];globe.V.lon=r.look[1];globe.dirty=true}if(S.page==='waves'){deck.size();ask.size();return}if(cards&&cards.items.length)mark(1)}).observe(app);
 document.addEventListener('visibilitychange',()=>{if(on&&S.page==='home')document.hidden?films.stop():films.go(films.i)});
 {const l=save.get('menu',null);if(l&&BEACHES[l.beach]&&G.open.includes(l.beach)){S.last=l;recall({...l})}else{/* the choices from before these menus */const g=G.first();recall({beach:g.at==='devsand'?'devereux':g.at,half:g.at==='devsand'?1:0,who:g.who,set:g.set,ink:g.ink,paint:g.paint,stance:g.foot,session:g.contest,mine:!!g.mine,day:BEACHES[g.at]&&BEACHES[g.at].best||'barrels'})}}
 globe.pins();ver();films.start();
@@ -265,5 +287,5 @@ return{
  sign(){sign();ver()},get on(){return on},
  frame(dt){cls('held',!on);if(on)pad(dt);if(!on)return;if(S.page==='where'||app.classList.contains('fly'))globe.frame(performance.now());if(S.page==='surfer')figure.frame(dt);song()},
  // for the tests
- S,show,act,films,globe,figure,next,setBeach,setDay,PAGES,rows,at:()=>at,put,busy:()=>busy,waveView,beachView,picked,roots,$,$$,data:{REGIONS,BEACHES,VIEWS,KINDS,SIZES,WEATHER,TIMES,OUTFITS,daysAt,sizesAt,set}};
+ S,show,act,deck,ask,asked,answers,openWay,setOwn,films,globe,figure,next,setBeach,setDay,PAGES,rows,at:()=>at,put,busy:()=>busy,waveView,beachView,picked,roots,$,$$,data:{REGIONS,BEACHES,VIEWS,KINDS,SIZES,WEATHER,TIMES,OUTFITS,daysAt,sizesAt,set}};
 function kindNow(){data('brand',inp.brand);if(inp.kind==='pad')kind('pad');else if(inp.kind==='touch')kind('touch');sym()}}

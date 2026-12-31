@@ -1,7 +1,7 @@
 // The spa rooms behind the wave and along the sides of the Glass House: stone and cedar arcades with tall warm windows, and a cedar gallery
 // where people can stand and watch. Made up, no real building.
 import * as T from 'three';
-import {POOL as P,CX} from './pool.js';
+import {POOL as P,CX} from './pool.js';import {EX} from './size.js';
 const plan=()=>({z:P.back-10,x0:-90,x1:102,h:13.5,kx:52,kz:P.back-15,kh:24,kr:12.5,gy:5.6}); // all measured from the peak
 // the factory as the still water mirrors it: the same numbers, drawn simply. o: the spot on the water, d: where the bounced ray goes
 const F=x=>'('+x.toFixed(4)+')';
@@ -31,7 +31,7 @@ export function works(h){const{grp,mat,box,add,cap,sph,mm,rr,rnd,cols,spot,ang}=
  const pier=[];
  hall(CX+(w.x0+w.x1)/2,w.z,w.x1-w.x0,46,w.h,0,true,1);
  // low rooms of stone and cedar behind the plants on both sides: saunas, showers, a bar
- for(const s of[-1,1])for(let i=0;i<5;i++){const[x,z]=spot(s,-208+i*36,32.5);hall(x,z,24,8.5,[8.2,7.4,8.2,7.4,8.2][i],s>0?ang(s):ang(s),true,2+i+s*8)}
+ for(const s of[-1,1])for(let i=0;i<5+Math.round(EX/36);i++){const[x,z]=spot(s,-208-EX+i*36,32.5);hall(x,z,24,8.5,i%2?7.4:8.2,s>0?ang(s):ang(s),true,2+i+s*8)}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('color',new T.Float32BufferAttribute(col,3));
  grp.add(late(new T.Mesh(g,mat('attribute vec3 color;void main(){vc=color;vu=uv;nn=normal*vec3(sign(modelMatrix[0][0]),1.,1.);vec4 w=modelMatrix*vec4(position,1.);wp=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',`
   float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}

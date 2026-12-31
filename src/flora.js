@@ -1,5 +1,6 @@
 // The plants of the Glass House: slim ringed palms, fan palms, clumps of areca, bananas, ferns, big round leaves and rows of orchids.
 // Every plant is built leaf by leaf, darker inside than at the tips, and standing at 0. The fourth number of a color is how much it moves in the air.
+import {EX,STEP} from './size.js';
 import * as T from 'three';
 import {POOLFN} from './pool.js';
 const mix=(a,b,f)=>a+(b-a)*f,m3=(a,b,f)=>a.map((x,i)=>mix(x,b[i],f));
@@ -46,7 +47,7 @@ export function flora(rr){
  }}
 export const FLV='attribute vec4 color;void main(){vc=color.rgb;mat4 m=modelMatrix*instanceMatrix;vec4 w=m*vec4(position,1.);float s=color.a;w.xz+=vec2(sin(t*.9+w.x*.3+position.x),cos(t*.7+w.z*.35+position.z)*.8)*.045*s*s*(1.+.15*position.y);wp=w.xyz;vu=vec2(w.y-m[3].y,fract(sin(m[3].x*12.98+m[3].z*7.23)*4375.5));nn=normalize(mat3(m)*normal);gl_Position=projectionMatrix*viewMatrix*w;}';
 // sunlight that has come through the roof: the arches and the snow lying on the glass draw soft shadows
-export const DAP=`float dap(vec3 p){if(night>.5)return 1.;vec2 q=p.xz+sun.xz/max(sun.y,.22)*(30.-p.y);float a=abs(fract((q.y+247.)/13.4+.5)-.5)*13.4,b=abs(fract((q.x-pool.x)/11.+.5)-.5)*11.;float s=(1.-.62*(1.-smoothstep(.15,.85,a)))*(1.-.42*(1.-smoothstep(.1,.6,b)));return s*mix(.42,1.,smoothstep(.34,.52,texture2D(cl,q*.011).r));}
+export const DAP=`float dap(vec3 p){if(night>.5)return 1.;vec2 q=p.xz+sun.xz/max(sun.y,.22)*(30.-p.y);float a=abs(fract((q.y+${(247+EX).toFixed(1)})/${STEP.toFixed(1)}+.5)-.5)*${STEP.toFixed(1)},b=abs(fract((q.x-pool.x)/11.+.5)-.5)*11.;float s=(1.-.62*(1.-smoothstep(.15,.85,a)))*(1.-.42*(1.-smoothstep(.1,.6,b)));return s*mix(.42,1.,smoothstep(.34,.52,texture2D(cl,q*.011).r));}
 `;
 export const HUE='float huez(vec2 p){return smoothstep(-.35,.75,sin(p.y*.034+1.1)+.45*sin((p.x-pool.x)*.026));}\n';
 export const FLF=DAP+HUE+`void main(){vec3 n=normalize(nn),V=normalize(cameraPosition-wp);float d=length(cameraPosition-wp),nl=dot(n,sun),sh=dap(wp);

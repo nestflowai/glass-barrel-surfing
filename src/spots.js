@@ -23,6 +23,16 @@ export const REAL={
  jbay:[{src:jbay_1,by:'William Veitch',o:'62% 44%',a:1.06,b:1.24,p:'70% 50%'},{src:jbay_1,by:'William Veitch',o:'100% 46%',a:1.74,b:1.52,p:'76% 46%'}],
  snapper:[{src:snapper_1,by:'City of Gold Coast',o:'0% 0%',a:1.18,b:1.32,p:'30% 0%'},{src:snapper_2,by:'Lukas Spirig',o:'0% 58%',a:1.40,b:1.26,p:'30% 50%'}]};
 export const SPOTS={
+ riyue:{photo:'menus/v/b-riyue.webp',map:'',marks:'',by:'Photo by Zhangmoon618, CC BY-SA 3.0',wave:'Long left off a headland',type:'Boulders and sand',size:'1 to 10 ft',months:'Late October to early March'},
+ sebastian:{photo:'menus/v/b-sebastian.webp',map:'',marks:'',by:'Leonard J. DeFrancisci, CC BY-SA 3.0',wave:'Right, a wedge off the jetty',type:'Sand',size:'2 to 10 ft',months:'August to March'},
+ lobos:{photo:'menus/v/b-lobos.webp',map:'',marks:'',by:'Photo via Pexels',wave:'Long left point break',type:'Rock, then sand',size:'3 to 30 ft',months:'April to October'},
+ chicama:{photo:'menus/v/b-chicama.webp',map:'',marks:'',by:'Photo via Pexels',wave:'Very long left point break',type:'Sand with rocks',size:'3 to 13 ft',months:'March to October'},
+ uluwatu:{photo:'menus/v/b-uluwatu.webp',map:'',marks:'',by:'',wave:'Long, fast left',type:'Coral reef under a cliff',size:'Best from 6 ft',months:'April to October'},
+ kumari:{photo:'menus/v/b-kumari.webp',map:'',marks:'',by:'',wave:'Fast right with barrels',type:'Coral reef lifted by earthquakes',size:'3 to 12 ft',months:'Best around May'},
+ cloud9:{photo:'menus/v/b-cloud9.webp',map:'',marks:'',by:'Photo by Chumz Añarol',wave:'Short, thick right with a barrel',type:'Shallow coral reef',size:'3 to 10 ft',months:'September to March'},
+ cloudbreak:{photo:'menus/v/b-cloudbreak.webp',map:'',marks:'',by:'Photo by dave.fin, CC BY 3.0',wave:'Long, fast left with barrels',type:'Coral reef in the open sea',size:'3 to 20 ft',months:'April to October'},
+ tsurigasaki:{photo:'menus/v/b-tsurigasaki.webp',map:'',marks:'',by:'',wave:'Quick peaks over sand, beside the jetties',type:'Beach break',size:'2 to 10 ft',months:'June to October'},
+ nazare:{photo:'menus/v/b-nazare.webp',map:'',marks:'',by:'',wave:'A giant wedge that breaks over sand',type:'Beach break beside a canyon',size:'6 to 80 ft',months:'November to March'},
  noronha:{photo:'menus/v/b-noronha.webp',map:'',marks:'',by:'Photo via Pexels',wave:'Hollow left off the rocks',type:'Sand over flat rock',size:'3 to 12 ft',months:'November to March'},
  skeletonbay:{photo:'menus/v/b-skeletonbay.webp',map:'',marks:'',by:'',wave:'Very long, fast left, barrel after barrel',type:'Sand point',size:'3 to 15 ft',months:'May to September'},
  gland:{photo:'menus/v/b-gland.webp',map:'',marks:'',by:'',wave:'Long, fast left with barrels',type:'Coral reef at the edge of the jungle',size:'2 to 12 ft',months:'April to October'},

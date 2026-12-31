@@ -1,0 +1,74 @@
+// Tsurigasaki, Ichinomiya, Japan. The south end of a sixty kilometer beach: gray brown sand, rows of concrete blocks, a pale shrine gate looking at the sea, flat fields, a village, and dark wooded hills to the south.
+// x runs along the beach to the north, compass 351. z runs in to the land, compass 261. Heights, waterline and ground cover are measured (tsuridata.js).
+import * as T from 'three';import {TX0,TCOAST,THIGH,TCOVER} from './tsuridata.js';
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t;
+export const tsuCoast=x=>{const u=cl((x-TX0)/10,0,TCOAST.length-1.001),i=Math.floor(u);return mix(TCOAST[i],TCOAST[i+1],u-i)};
+const bin=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));let G=null,C=null;
+const high=(x,z)=>{const g=THIGH;G||(G=bin(g.h));const u=cl((x-g.x)/g.st,0,g.nx-1.001),v=cl((z-g.z)/g.st,0,g.nz-1.001),i=Math.floor(u),j=Math.floor(v),f=u-i,q=v-j,k=j*g.nx+i;return mix(mix(G[k],G[k+1],f),mix(G[k+g.nx],G[k+g.nx+1],f),q)/3};
+const cell=(i,j)=>{const g=TCOVER;C||(C=bin(g.c));if(i<0||j<0||i>=g.nx||j>=g.nz)return -1;const k=j*g.nx+i;return C[k>>2]>>(k%4*2)&3};
+// how much of one kind of ground lies here, soft between the squares. 0 grass and crops, 1 bare soil, 2 trees, 3 roofs and paving
+const cover=(x,z,k)=>{const g=TCOVER,u=(x-g.x)/g.st,v=(z-g.z)/g.st,i=Math.floor(u),j=Math.floor(v),f=u-i,q=v-j,c=(a,b)=>cell(a,b)===k?1:0;return mix(mix(c(i,j),c(i+1,j),f),mix(c(i,j+1),c(i+1,j+1),f),q)};
+const WALL=64,FLAT=x=>ss(-520,-430,x);// the low sea wall stands this far in from the water, and the ground behind it is flat
+export const tsuHeight=(x,z,nz,fb)=>{const d=z-tsuCoast(x);if(d<-60)return -4;if(d<0)return Math.max(-4,d*.055);
+ const s=2.5*(1-Math.pow(1-cl(d/WALL),1.6))+(nz(x*.05,z*.09)-.5)*.35*ss(8,30,d)+(nz(x*.3,z*.3)-.5)*.10*ss(4,14,d),f=FLAT(x),g=high(x,z);
+ const flat=3.75+(nz(x*.02,z*.02)-.5)*.4*ss(WALL+12,WALL+40,d)+ss(330,420,z)*Math.max(0,g-4)*.6,hill=Math.max(2.5,g);
+ return mix(s,mix(hill,flat,f),f>.5?ss(WALL-.2,WALL+.6,d):ss(WALL-20,WALL+30,d))};
+// the rows of blocks that run out in the sea: [x, z where they start on the sand, z of the tip]
+const JET=[[-250,58,-56],[187,64,-60],[617,46,-166],[1280,52,-80]];
+export function tsuri(K){const{terrain,inst,put,leafy,plm,mat,rockM,box,add,crowd,GL,rnd,rr,ground,nz,fb,wl,mm,cap,sph}=K,mul=(A,B)=>new T.Matrix4().multiplyMatrices(A,B),
+  at=(x,y,z,sx,sy,sz,rx=0,ry=0,rz=0)=>new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz,'YXZ')),new T.Vector3(sx,sy,sz)),bx=new T.BoxGeometry(1,1,1),cy=new T.CylinderGeometry(1,1,1,14);
+ // rows follow the waterline, fine by the water, coarse behind
+ const fan=(g,mask,nx=520,ny=150)=>{const pos=[],col=[],uv=[],ix=[];for(let j=0;j<=ny;j++){const f=j/ny,q=-16+100*f+Math.pow(f,3)*1500;for(let i=0;i<=nx;i++){const t=i/nx,x=-1150+2350*t-1750*Math.pow(cl(.16-t)/.16,2)+3600*Math.pow(cl(t-.80)/.20,2),z=tsuCoast(x)+q;pos.push(x,g(x,z),z);uv.push(x,z);col.push(...mask(x,z,q))}}
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+nx+1;if(Math.max(pos[a*3+1],pos[b*3+1],pos[a*3+4],pos[b*3+4])<-1)continue;ix.push(a,b,a+1,b,b+1,a+1)}return{pos,col,uv,ix}};
+ const plaza=(x,z)=>ss(-248,-243,x)*ss(-98,-104,x)*ss(WALL,WALL+1,z-tsuCoast(x))*ss(178,172,z);
+ const veg=(x,z)=>{const d=z-wl(x);if(d<WALL+4)return 0;return cl(ss(.2,.7,1.05-(d<150?.75:.52)*cover(x,z,1)-.8*cover(x,z,3)+(nz(x*.06,z*.06)-.5)*.9)*ss(WALL+4,WALL+14,d)*(1-ss(-165,-155,x)*ss(-60,-72,x)*ss(112,104,z)*.92)*(1-plaza(x,z)))};
+ terrain({sand:[[.143,.126,.108],[.196,.174,.150],[.066,.059,.052]],rock:[[.150,.130,.098],[.250,.222,.170],[.070,.060,.045]],rs:1.5,st:[.80,.60],grass:[[.105,.122,.040],[.215,.188,.092]],hill:[[.020,.036,.013],[.052,.072,.024]],earth:[.155,.115,.078],bush:[.35,1.3,3.2,5,1e5],leaf:[[.030,.050,.017],[.078,.098,.032]],fan,
+  mask:(x,z)=>{const v=veg(x,z);return[v,v*ss(.3,.75,cover(x,z,2)+ss(9,16,ground(x,z))+(nz(x*.05,z*.05)-.5)*.5),x<-380?ss(.62,1.05,Math.hypot(ground(x+6,z)-ground(x-6,z),ground(x,z+6)-ground(x,z-6))/12+(nz(x*.03,z*.03)-.5)*.5):0]}});
+ // ---- the blocks: interlocking concrete, laid in straight rows, dark where the sea keeps them wet
+ const CB=(()=>{const P=[],N=[],h=.5,t=.33,b=.49,m=.16,tri=(...v)=>{const[a,c,d]=v,u=c.map((q,i)=>q-a[i]),w=d.map((q,i)=>q-a[i]),q=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]],l=Math.hypot(...q);for(const p of v){P.push(...p);N.push(q[0]/l,q[1]/l,q[2]/l)}},R=(r,y)=>[[-r,y,-r],[-r,y,r],[r,y,r],[r,y,-r]],A=R(b,-h),B=R(b,m),D=R(t,h);
+   for(let i=0;i<4;i++){const j=(i+1)%4;for(const[p,q]of[[A,B],[B,D]]){tri(p[i],p[j],q[j]);tri(p[i],q[j],q[i])}}tri(D[0],D[1],D[2]);tri(D[0],D[2],D[3]);const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('color',new T.Float32BufferAttribute(new Array(P.length/3*4).fill(.5),4));return g})();
+ const B=[],DK=[.045,.042,.036],row=(x0,z0,x1,z1,w,y0,y1)=>{const L=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/L,uz=(z1-z0)/L,ry=Math.atan2(ux,uz),n=Math.round(L/2.15),m=Math.round(w/2.05);
+   for(let i=0;i<=n;i++)for(let k=-m;k<=m;k++){const s=i/n,o=k*2.05,top=mix(y0,y1,s),out=Math.max(0,Math.abs(o)-3.2),end=Math.max(0,(i-n+3)/3),y=top-out*.60-end*1.3;B.push([x0+ux*L*s-uz*o,y-.62+rr(-.10,.10),z0+uz*L*s+ux*o,ry+rr(-.05,.05),out>0?Math.sign(k)*.54:0,end>0?.4:0])}
+   box((x0+x1)/2-ux*3,(y0+y1)/2-2.05,(z0+z1)/2-uz*3,6.6,2.0,L-8,DK,ry)};
+ for(const[x,z0,z1]of JET)row(x,z0,x+(z0-z1)*.02,z1,x===617?9:8,3.0,2.3);row(566,-172,672,-178,10,2.5,2.4);
+ {const bm=rockM('.185,.172,.145','.330,.310,.265',1.3);for(let v=0;v<2;v++){const q=B.filter((_,i)=>i%2===v);inst(CB,bm,q.length,(i,o)=>{const[x,y,z,ry,rl,e]=q[i];o.position.set(x,y,z);o.rotation.set(e,ry,rl,'YXZ');o.scale.set(2.0,1.25,2.0)})}
+  // the same kind of block, tipped out loose along the foot of the sea wall
+  const L=[];for(let x=-470;x<640;x+=1.9)if(nz(x*.018,7)>.33&&!(x>-236&&x<-150)&&JET.every(j=>Math.abs(j[0]-x)>11))for(let k=0;k<3;k++)if(rnd()<.92-k*.3)L.push([x+rr(-.5,.5),WALL-1.6-k*1.9+rr(-.5,.5)]);inst(CB,rockM('.275,.256,.212','.375,.352,.300',.2),L.length,(i,o)=>{const[x,d]=L[i],s=rr(1.25,1.7);put(o,x,wl(x)+d,s);o.position.y+=s*.22;o.rotation.set(rr(-.6,.6),rr(0,6),rr(-.6,.6))})}
+ // ---- the harbor's breakwaters under the hills
+ for(const[a,b,c,d]of[[-960,-606,-800,-616],[-935,-330,-862,-452],[-905,-385,-855,-372]])box((a+c)/2,.6,(b+d)/2,9,4.2,Math.hypot(c-a,d-b),[.30,.28,.245],Math.atan2(c-a,d-b));
+ // ---- the sea wall, with a concrete walk on top, and wide steps down to the sand in front of the car park
+ const CO=[.335,.315,.275],C2=[.225,.208,.180],strip=(x0,x1,d0,y0,d1,y1,c,n)=>{const P=[],N=[];for(let x=x0;x<x1;x+=4){const p=(x,d,y)=>[x,y,wl(x)+d],a=p(x,d0,y0),b=p(x+4.01,d0,y0),e=p(x,d1,y1),f=p(x+4.01,d1,y1);P.push(...a,...e,...b,...b,...e,...f);for(let k=0;k<6;k++)N.push(...n)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));add(g,new T.Matrix4(),c)};
+ for(const[x0,x1]of[[-480,-238],[-150,602],[632,900]]){strip(x0,x1,WALL-.25,1.2,WALL,4.12,CO,[0,.1,-1]);strip(x0,x1,WALL,4.12,WALL+.5,4.12,CO,[0,1,0]);strip(x0,x1,WALL+.5,4.12,WALL+.52,3.97,C2,[0,.1,1]);strip(x0,x1,WALL+.5,3.97,WALL+3.0,3.97,C2,[0,1,0])}
+ for(let k=0;k<6;k++)box(-194,1.55+k*.42,wl(-194)+WALL-5+k*1.35+1.6,88,.9,3.4,k%2?C2:CO);
+ // ---- the car park: gray paving, a red brown walk, short posts, a shower and toilet house, cars
+ box(-173,3.70,136,136,.34,70,[.215,.205,.190]);box(-173,3.75,99,138,.34,5,[.245,.115,.085]);box(-104,3.75,136,4,.34,72,[.245,.115,.085]);for(let x=-240;x<-104;x+=3.2)box(x,4.25,103,.14,.75,.14,[.10,.075,.055]);
+ {const x=-222,z=154;box(x,5.5,z,17,3.4,7,[.50,.46,.38]);box(x,7.35,z,19,.28,9,[.13,.125,.12],0,.05);box(x-3,5.3,z-3.55,2.2,2.5,.1,[.10,.09,.08]);box(x+3,5.3,z-3.55,2.2,2.5,.1,[.10,.09,.08]);box(x,4.9,z-3.6,17,.9,.06,[.24,.15,.09])}
+ const prism=(M,side,half,c)=>{const P=[],N=[],n=side.length,h=y=>half[0]+(half[1]-half[0])*cl((y-side[0][1])/(half[2]||1)),tri=(a,b,d)=>{const u=b.map((v,i)=>v-a[i]),w=d.map((v,i)=>v-a[i]),q=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]],l=Math.hypot(...q)||1;P.push(...a,...b,...d);for(let k=0;k<3;k++)N.push(q[0]/l,q[1]/l,q[2]/l)},v=(i,k)=>[side[i%n][0],side[i%n][1],k*h(side[i%n][1])];
+   for(let i=1;i<n-1;i++){tri(v(0,1),v(i,1),v(i+1,1));tri(v(0,-1),v(i+1,-1),v(i,-1))}for(let i=0;i<n;i++){tri(v(i,1),v(i,-1),v(i+1,-1));tri(v(i,1),v(i+1,-1),v(i+1,1))}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));add(g,M,c)};
+ // small vans, the kind every surfer here drives
+ for(let i=0;i<26;i++){const x=-236+(i%13)*9.6+rr(-.4,.4),z=i<13?114:137;if(rnd()<.25)continue;const M=at(x,3.88,z,1,1,1,0,Math.PI/2*(rnd()<.5?1:-1)+rr(-.03,.03)),c=[[.72,.72,.70],[.72,.72,.70],[.05,.05,.055],[.30,.31,.32],[.10,.16,.24],[.36,.34,.22]][Math.floor(rnd()*6)],K1=[.028,.028,.03];
+  prism(M,[[-1.68,.30],[1.62,.30],[1.70,.75],[1.52,1.02],[1.10,1.12],[.70,1.74],[-1.60,1.80],[-1.70,1.0]],[.74,.66,1.5],c);prism(M,[[-1.50,1.10],[1.00,1.10],[.66,1.62],[-1.44,1.66]],[.735,.70,.6],[.03,.04,.048]);prism(M,[[1.06,1.14],[1.13,1.14],[.75,1.70],[.69,1.70]],[.62,.58,.6],[.03,.04,.048]);for(const a of[-1.12,1.08])for(const k of[-1,1])add(cy,mul(M,at(a,.30,k*.66,.30,.18,.30,Math.PI/2)),K1)}
+ // ---- the gate of the shrine, alone on the sand, looking at the sea: two pale round posts that lean in, a beam through them and a curved roof beam, a rope with tassels and folded white paper
+ {const X=-128,Z=84,Y=ground(X,Z)-.1,M=at(X,Y,Z,1,1,1),P=[.60,.575,.515],Q=[.50,.450,.315],W=[.82,.81,.77],p=(x,y,z,sx,sy,sz,c,g=bx,rx=0,ry=0,rz=0)=>add(g,mul(M,at(x,y,z,sx,sy,sz,rx,ry,rz)),c);
+  for(const k of[-1,1]){p(k*1.98,2.45,0,.25,4.9,.25,P,cy,0,0,k*.035);p(k*2.07,.22,0,.36,.44,.36,P,cy);p(k*1.90,4.72,0,.36,.16,.36,P,cy)}
+  p(0,3.95,0,5.3,.34,.24,Q);p(0,4.45,0,.42,.62,.20,Q);// the lower beam and the small post in its middle
+  const n=14;for(let i=0;i<n;i++){const u=(i+.5)/n*2-1,c=u=>.36*Math.pow(Math.abs(u),2.4),y=c(u),a=Math.atan2(c(u+1/n)-c(u-1/n),6.6/n);p(u*3.05,4.92+y*.8,0,6.15/n,.30,.32,Q,bx,0,0,a);p(u*3.32,5.22+y,0,6.75/n,.32,.44,[.44,.395,.285],bx,0,0,a);p(u*3.36,5.41+y,0,6.85/n,.07,.60,[.36,.33,.255],bx,0,0,a)}
+  const sag=u=>3.62-.62*(1-u*u);for(let i=0;i<16;i++){const u=(i+.5)/8-1,a=Math.atan2(sag(u+.06)-sag(u-.06),.12*1.8);p(u*1.8,sag(u),-.16,.26,.13,.13,[.42,.33,.17],bx,0,0,a)}
+  for(const u of[-.75,-.375,0,.375,.75]){p(u*1.8,sag(u)-.32,-.16,.10,.48,.10,[.40,.29,.13],cy);p(u*1.8,sag(u)-.12,-.16,.07,.14,.07,[.30,.09,.05],cy)}for(const u of[-.56,-.19,.19,.56])for(let k=0;k<3;k++)p(u*1.8+(k%2?.05:-.05),sag(u)-.18-k*.17,-.17,.15,.18,.02,W);
+  box(X+9,Y+.3,Z+3,2.0,.6,1.1,[.25,.24,.22],.1);box(X+9,Y+1.2,Z+3.2,1.15,1.3,.24,[.055,.055,.058],.1)}// the black stone beside it, blank
+ // white picnic tables on the sand
+ for(const[x,z]of[[-92,52],[-70,55],[-40,50]]){const y=ground(x,z);box(x,y+.74,z,1.9,.07,.8,[.78,.77,.73]);for(const k of[-1,1]){box(x,y+.44,z+k*.72,1.9,.06,.3,[.78,.77,.73]);box(x+k*.7,y+.36,z,.08,.74,1.5,[.70,.69,.65])}}
+ // ---- power poles and their wires, along the lane to the beach and the coast road
+ {const line=P=>{for(let i=0;i<P.length;i++){const[x,z]=P[i],y=ground(x,z)-.2,q=P[i+1]||P[i-1],a=Math.atan2(q[0]-x,q[1]-z);add(cy,at(x,y+5.4,z,.15,10.8,.15),[.33,.32,.30]);box(x,y+10.2,z,2.2,.12,.12,[.24,.23,.22],a);box(x,y+9.3,z,1.6,.10,.10,[.24,.23,.22],a);if(i%3===1)add(cy,at(x+.35,y+8.2,z,.28,.9,.28),[.40,.40,.39]);const n=P[i+1];if(n){const y2=ground(n[0],n[1])-.2,L=Math.hypot(n[0]-x,n[1]-z);for(const[o,h]of[[-1,10.3],[0,10.3],[1,10.3],[.7,9.4]])for(let s=0;s<4;s++){const e=t=>[mix(x,n[0],t)+Math.cos(a)*o,mix(y+h,y2+h,t)-L*.022*4*t*(1-t),mix(z,n[1],t)-Math.sin(a)*o],A=e(s/4),D=e((s+1)/4),l=Math.hypot(D[0]-A[0],D[2]-A[2]);add(bx,at((A[0]+D[0])/2,(A[1]+D[1])/2,(A[2]+D[2])/2,.035,.035,l*1.01,-Math.atan2(D[1]-A[1],l),a),[.05,.05,.05])}}}};
+  line([180,216,252,288,324].map((z,i)=>[-138-i*3,z]));line(Array.from({length:22},(_,i)=>{const x=-430+i*48;return[x,mix(300,352,ss(-430,-150,x))-ss(600,900,x)*70]}))}
+ // ---- houses: a gray or brown tiled roof stands where the satellite sees one
+ {const roof=(w,d,h)=>{const P=[[-w,0,-d],[w,0,-d],[w,0,d],[-w,0,d],[-w+d*.7,h,0],[w-d*.7,h,0]],F=[[0,4,5],[0,5,1],[1,5,2],[2,5,4],[2,4,3],[3,4,0]],p=[],n=[];for(const f of F){const[a,b,c]=f.map(i=>P[i]),u=b.map((v,i)=>v-a[i]),q=c.map((v,i)=>v-a[i]),m=[u[1]*q[2]-u[2]*q[1],u[2]*q[0]-u[0]*q[2],u[0]*q[1]-u[1]*q[0]],l=Math.hypot(...m)||1;p.push(...a,...b,...c);for(let k=0;k<3;k++)n.push(m[0]/l,m[1]/l,m[2]/l)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));return g};
+  const g=TCOVER;let n=0;for(let j=0;j<g.nz;j++)for(let i=0;i<g.nx;i++){const k=cell(i,j),x=g.x+i*g.st+rr(-3,3),z=g.z+j*g.st+rr(-3,3);if(k<0||n>460||z-wl(x)<(x>-430?285:95)||rnd()<(k===3?.62:k===1&&z>360&&z<520&&x>-300?.88:1.1))continue;if(ground(x,z)>22)continue;n++;
+   const w=rr(8,13),d=rr(6.5,8.5),fl=rnd()<.7?2:1,h=fl*2.8,y=ground(x,z)-.6,ry=.05+(rnd()<.5?0:Math.PI/2)+rr(-.1,.1),c=[[.56,.53,.47],[.62,.60,.56],[.42,.37,.30],[.30,.25,.20]][Math.floor(rnd()*4)];box(x,y+h/2+.3,z,w,h+.6,d,c,ry);add(roof(w/2+.6,d/2+.6,1.9),at(x,y+h+.6,z,1,1,1,0,ry),[[.115,.120,.130],[.085,.085,.090],[.170,.110,.080],[.105,.135,.165]][Math.floor(rnd()*4)]);if(z<560)for(let f=0;f<fl;f++)box(x,y+1.9+f*2.8,z,w*.66,1.0,d+.1,GL,ry)}}
+ // ---- trees: a dark belt of them between the fields and the road, and the round crowns of evergreen woods on the hills
+ const find=(x0,x1,z0,z1,ok)=>{for(let n=0;n<60;n++){const x=rr(x0,x1),z=rr(z0,z1);if(ok(x,z))return[x,z]}return null},T2=(x,z)=>cover(x,z,2)>.75&&z-wl(x)>90;
+ for(const c of[[.026,.044,.016],[.040,.060,.021],[.058,.076,.026]])inst(leafy(10,.5,c),plm,330,(i,o)=>{const p=find(-200,1300,120,440,T2),s=p?rr(2.0,3.6):.01;put(o,...(p||[0,400]),s);o.position.y+=s*.5;o.scale.y=s*rr(.8,1.15);o.rotation.y=rr(0,6)});
+ for(const c of[[.022,.040,.015],[.036,.058,.020],[.056,.076,.027]])inst(leafy(11,.5,c),plm,520,(i,o)=>{const p=find(-1250,-250,-560,700,(x,z)=>T2(x,z)&&ground(x,z)>9),s=p?rr(3.6,6.8):.01;put(o,...(p||[-600,400]),s);o.position.y+=s*.35;o.scale.y=s*rr(.75,1.0);o.rotation.y=rr(0,6)});
+ // low scrub and dry grass behind the sea wall
+ for(const c of[[.080,.092,.034],[.235,.195,.108],[.300,.255,.150]])inst(leafy(8,.5,c),plm,760,(i,o)=>{const x=i%4?rr(-90,650):rr(-440,-250),z=wl(x)+WALL+5+90*Math.pow(rnd(),1.7),s=rr(.5,1.35)*(x>-170&&x<-60&&z<112?.01:1);put(o,x,z,s);o.position.y-=s*.1;o.scale.y=s*rr(.5,.85);o.rotation.y=rr(0,6)});
+ crowd(16,[-194,-128,-60],24,20,46);crowd(8,[-60,60,150],30,14,30,1)}

@@ -1,6 +1,6 @@
 # Glass Barrel
 
-**A surfing game that runs in your browser.** Twelve real beaches and counting, plus a wave pool, on a computer or a phone, with nothing to install.
+**A surfing game that runs in your browser.** Twenty-two real beaches and counting, plus a wave pool, on a computer or a phone, with nothing to install.
 
 ### [Play it here](https://nestflowai.github.io/glass-barrel-surfing/)
 
@@ -12,27 +12,37 @@ Paddle out, catch the wave early, drop in and try to stay in the barrel. Judges 
 
 ![Real photos of the places you can surf](media/beaches.jpg)
 
-These are real photos. Three were taken nearby and not at the wave itself: the Mentawais one is from the same islands as Macaronis, the G-Land one is from a beach in the same national park, and the Skeleton Bay one is from the same desert coast. The clip at the top is the game.
+These are real photos. Four were taken nearby and not at the wave itself: the Mentawais one is from the same islands as Macaronis, the G-Land one is from a beach in the same national park, the Kumari Point one is from another beach in the Andaman Islands, and the Skeleton Bay one is from the same desert coast. The clip at the top is the game.
 
 | Wave | Where | What it's like |
 | --- | --- | --- |
 | Pipeline | Oahu, Hawaii | Heavy, hollow left, very close to the sand |
 | Teahupo'o | Tahiti | The heaviest wave here |
+| Cloudbreak | Fiji | A long, fast left on a reef in the open sea, with no beach at all |
+| Nazaré | Portugal | The biggest waves in the game, with faces up to 55 feet, in front of an old fort |
 | Lower Trestles | California | A clean peak, built for turns |
 | Rincón | Puerto Rico | Tres Palmas, a big open right that breaks on an outer reef. It needs a big swell |
-| Macaronis | The Mentawais, Indonesia | Barrel off the takeoff, then a clean wall |
-| G-Land | Java, Indonesia | A long, fast left over coral at the edge of the jungle, with the barrels near the end |
+| Sebastian Inlet | Florida | The swell bounces off the jetty and doubles up into a steep wedge |
+| Devereux Beach | Marblehead, Massachusetts | Cold New England water. Pick the reef or the beach break |
+| Chicama | Peru | One of the longest lefts in the world. Set your line and stay with it |
+| Punta de Lobos | Chile | A long, powerful left that starts outside two big rocks |
+| Cacimba do Padre | Fernando de Noronha, Brazil | A hollow left beside the two rocks called Dois Irmãos |
 | Jeffreys Bay | South Africa | A long, fast right. Hold your line and it keeps going |
 | Skeleton Bay | Namibia | A left that peels for two kilometers along empty desert sand, right beside the beach |
-| Cacimba do Padre | Fernando de Noronha, Brazil | A hollow left beside the two rocks called Dois Irmãos |
+| Macaronis | The Mentawais, Indonesia | Barrel off the takeoff, then a clean wall |
+| G-Land | Java, Indonesia | A long, fast left over coral at the edge of the jungle, with the barrels near the end |
+| Uluwatu | Bali, Indonesia | A left under pale cliffs |
+| Kumari Point | Little Andaman, India | A fast right on a reef that earthquakes lifted out of the sea. Forest and no houses |
+| Cloud 9 | Siargao, Philippines | A short, thick, hollow right in front of the tower at the end of the boardwalk |
+| Riyue Bay | Hainan, China | A long left off a green headland, over boulders and into the bay |
+| Tsurigasaki | Japan | Short, punchy peaks at the beach where surfing was first in the Olympics |
 | Snapper Rocks | Gold Coast, Australia | A quick right over sand |
 | Bells Beach | Victoria, Australia | Long, powerful walls under the cliffs, and now and then a barrel |
-| Devereux Beach | Marblehead, Massachusetts | Cold New England water. Pick the reef or the beach break |
-| The Glass House | A wave pool we made up, set in Moose Creek, Alaska | Palm trees and warm water under glass, with snow and spruce outside. The same perfect wave every time |
+| The Glass House | A wave pool we made up, set in Moose Creek, Alaska | Palm trees and warm water under glass, with snow and spruce outside. The same perfect wave every time, from waist high to overhead and a half |
 
 **Play Now** picks the place, the swell and the sky for you, and gives you three minutes. Every trick adds points, and they add up from wave to wave. Fall and you lose half of what that wave was worth. The first two waves you ever surf are practice, with some help. After that, the clock starts on your first wave, and if you're on one when time runs out, it still counts. Your five best scores at each place are saved on your device.
 
-**Free Surf** has no clock. Spin the globe, pick a part of the world, then a beach. Next, pick a ready-made day like Big barrels or Sunset, or press **Build your own** to set the size, the kind of wave, the weather and the time of day. Wind off the land holds the wave up and opens the barrel. Wind off the sea makes it crumble.
+**Free Surf** has no clock. Spin the globe, pick a part of the world, then a beach. Next, choose **Pick a day** and swipe through ready-made days like Big barrels or Sunset, or choose **Build your own** and set the size, the kind of wave, the weather and the time of day, one at a time. Wind off the land holds the wave up and opens the barrel. Wind off the sea makes it crumble.
 
 Then pick the surfer, what they wear, the board, one of seven board designs, and which foot goes in front. You can turn the surfer around to see them from every side. In a hurry? Press **Paddle out** on any of those pages and go.
 
@@ -45,7 +55,8 @@ Want to compete? On the surfer page, set Session to Contest heats. Three waves a
 | Steer. Down for speed, up to climb | WASD or arrows | Left stick | Left stick |
 | Pump for speed, one push at a time | F | RT | R2 |
 | Crouch, let go at the top to jump | Space | A | Cross |
-| Carve hard | Hold A or D, or J in a turn | Left stick all the way over, or X in a turn | Left stick all the way over, or Square in a turn |
+| Carve hard | Hold A or D | Left stick all the way over | Left stick all the way over |
+| Slash, or a cutback out on the open wave | J | X | Square |
 | Slow down for the barrel | C | LT | L2 |
 | Hold the rail, or grab the board in the air | K | B | Circle |
 | Spin in the air | Q and E | LB and RB | L1 and R1 |
@@ -72,7 +83,9 @@ Hold it sideways. If the app you opened it in won't let the page turn, the game 
 | --- | --- |
 | Paddling | Duck dive (hold it), Paddle, Look back, Skip (New wave in the pool) |
 | A wave is lifting you | Duck dive turns into Stand up |
-| On the wave | Jump, Speed, Hold rail, Slow |
+| On the wave | Jump, Speed, Slash, Slow |
+| Out on the open wave | Slash turns into Cutback |
+| In the barrel | Slash turns into Hold rail |
 | In the air | Grab, Spin left, Spin right |
 
 Hold Paddle to go easy and tap it fast to go hard. One tap on Jump drives you up the wave and off the lip. Pause is at the top right, and you can change the song from there.
@@ -84,6 +97,8 @@ After a wave, press **Watch it again** on the score card, or T on a keyboard. Yo
 ### Tricks and tips
 
 **Hit the lip** by riding up hard to the top of the wave.
+
+**Slash it** by riding up the wave and pressing the slash button near the top. The board whips round from straight up to straight down and throws spray.
 
 **Launch off it** by holding the crouch button on the way up and letting go. The longer you crouch and the faster you climb, the higher you go. When you land, the board slides for about half a second before it grips again.
 
@@ -123,11 +138,11 @@ Click the green **Code** button at the top, then **Download ZIP**. Unzip it, kee
 
 I'm not an engineer. Claude wrote the code.
 
-It started as one sentence, and what came back looked like a toy. So I played it, told Claude what was wrong, and played the next one. The first version I could play had no speed. Then the water looked fake, so we put our wave next to photos of the real Pipeline and fixed whatever looked the most fake. This is try 65.
+It started as one sentence, and what came back looked like a toy. So I played it, told Claude what was wrong, and played the next one. The first version I could play had no speed. Then the water looked fake, so we put our wave next to photos of the real Pipeline and fixed whatever looked the most fake. This is try 68.
 
 The code is Claude's. The surfers' faces, the controller pictures and every picture of The Glass House were made with Higgsfield. So were the big menu pictures of Pipeline, Lower Trestles, Jeffreys Bay, Macaronis and Snapper Rocks, and the game says so under each one. For some beaches, AI set a real photo in motion. The rest of the photos and video are real, and the people who shot them are in the credits.
 
-**The prompt is in [PROMPT.md](PROMPT.md).** It won't give you this exact game, because this one took 65 tries. It's one prompt with what we learned along the way, so you can skip the bad versions. [Here's what it gave a brand new Claude](https://nestflowai.github.io/glass-barrel-surfing/example/) on the first try, with nothing changed.
+**The prompt is in [PROMPT.md](PROMPT.md).** It won't give you this exact game, because this one took 68 tries. It's one prompt with what we learned along the way, so you can skip the bad versions. [Here's what it gave a brand new Claude](https://nestflowai.github.io/glass-barrel-surfing/example/) on the first try, with nothing changed.
 
 ## Change it
 
@@ -136,18 +151,18 @@ npm install
 node build.mjs
 ```
 
-That builds `index.html` and the `files` folder again. The code is in `src`, and the pictures for the menus are in `menus`. Bells Beach, G-Land, Skeleton Bay and Cacimba do Padre each load from their own small file in `beaches` when you pick them. It uses [three.js](https://threejs.org) to draw everything. Each beach is one entry in `src/days.js` plus its pictures, so adding your local spot is a good first change.
+That builds `index.html` and the `files` folder again. The code is in `src`, and the pictures for the menus are in `menus`. Fourteen of the beaches, the newer ones, each load from their own small file in `beaches` when you pick them. It uses [three.js](https://threejs.org) to draw everything. Each beach is one entry in `src/days.js` plus its pictures, so adding your local spot is a good first change.
 
 Found a bug, or want a wave added? [Open an issue](../../issues) and say which browser you're on.
 
 ## Credits
 
-Photos on this page, cropped with the names added: Matt Paul Catalano (Pipeline, also the picture you see when this page is shared), Olivier Dugornay, Ifremer (Teahupo'o), Reed Naliboff (Lower Trestles), Shawn Harrison, U.S. Geological Survey (Rincón), Luke Cromwell (the Mentawais), William Veitch (Jeffreys Bay), City of Gold Coast (Snapper Rocks), Doug Bagg (Bells Beach), Fajar Raihan (G-Land), Bruno Almeida (Skeleton Bay), a photographer on Pexels (Cacimba do Padre) and Russell Smith (Devereux Beach).
+Photos on this page, cropped with the names added: Matt Paul Catalano (Pipeline, also the picture you see when this page is shared), Olivier Dugornay, Ifremer (Teahupo'o), Reed Naliboff (Lower Trestles), Shawn Harrison, U.S. Geological Survey (Rincón), Luke Cromwell (the Mentawais), William Veitch (Jeffreys Bay), City of Gold Coast (Snapper Rocks), Doug Bagg (Bells Beach), Fajar Raihan (G-Land), Bruno Almeida (Skeleton Bay), Arthur Gau (Nazaré), Chumz Añarol (Cloud 9), Jayanth Muppaneni (Kumari Point), İnci Çınaroğlu (Uluwatu), Russell Smith (Devereux Beach), dave.fin (Cloudbreak, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), Leonard J. DeFrancisci (Sebastian Inlet, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)), Zhangmoon618 (Riyue Bay, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)), Xser21 (Tsurigasaki, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)) and photographers on Pexels (Cacimba do Padre, Chicama and Punta de Lobos). The cropped pictures of Sebastian Inlet, Riyue Bay and Tsurigasaki stay under those same licenses.
 
-In the game: surf video on the home screen by Luke Cromwell, Sean Johnston and Lukas Rodriguez. The globe is made from NASA pictures of the earth. Teahupo'o photos by Olivier Dugornay (Ifremer), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), resized, one set in motion with AI. Maps contain modified Copernicus Sentinel data 2024-2026. The land around the beaches comes from real height measurements by Copernicus, NOAA, the U.S. Geological Survey, the U.S. Army Corps of Engineers and Geoscience Australia ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed for the game). The buildings, paths and roofs at Bells, Snapper Rocks, Pipeline, G-Land and Cacimba do Padre use Overture Maps data, © OpenStreetMap contributors ([ODbL](https://opendatacommons.org/licenses/odbl/)). Many of the plants, rocks, buildings and sand were made from free models and photos by [Poly Haven](https://polyhaven.com). The surfers' skin comes from [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), used under the MIT License. Every photographer, song, sound recording and license is in [CREDITS.md](CREDITS.md).
+In the game: surf video on the home screen by Luke Cromwell, Sean Johnston and Lukas Rodriguez. The globe is made from NASA pictures of the earth. Teahupo'o photos by Olivier Dugornay (Ifremer), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), resized, one set in motion with AI. Maps contain modified Copernicus Sentinel data 2024-2026. The land around the beaches comes from real height measurements by Copernicus, NOAA, the U.S. Geological Survey, the U.S. Army Corps of Engineers and Geoscience Australia ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed for the game). The buildings, paths and roofs at most of the beaches use Overture Maps data, © OpenStreetMap contributors ([ODbL](https://opendatacommons.org/licenses/odbl/)). Many of the plants, rocks, buildings and sand were made from free models and photos by [Poly Haven](https://polyhaven.com). The surfers' skin comes from [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), used under the MIT License. Every photographer, song, sound recording and license is in [CREDITS.md](CREDITS.md).
 
 ## License
 
 The code is [MIT](LICENSE), so you can use it, change it and share it. The photos, video, maps, faces and songs are not part of that. Each keeps its own license, listed in [CREDITS.md](CREDITS.md).
 
-The twelve beaches are real places, and the wave pool isn't. This game isn't connected to any of them, or to any surf brand or contest.
+The twenty-two beaches are real places, and the wave pool isn't. This game isn't connected to any of them, or to any surf brand or contest.

@@ -32,5 +32,5 @@ export function pipe(K){const{terrain,inst,put,palm,leafy,pine,box,crowd,shade,q
  // The licensed photos show a thick wall of it, two to three meters high, with paths of sand cut through to the houses
  {const gap=x=>nz(x*.055,3)>.66;for(const[c,n,d,lo,hi]of[[[.082,.128,.038],620,[1,6],1.8,2.7],[[.098,.146,.046],620,[-1,3.5],1.2,2.0],[[.105,.150,.050],260,[-2.5,.5],.5,1.0]])inst(leafy(9,.55,c),plm,n,(i,o)=>{let x=rr(-430,820),k=0;while(gap(x)&&k++<6)x=rr(-430,820);const z=edge(x)+rr(...d),s=rr(lo,hi);put(o,x,z,s);o.scale.y=s*rr(.8,1.05);o.position.y-=.25*s})}
  // lifeguard tower
- {const x=-30,z=edge(x)-9,y=ground(x,z);for(const a of[-1.1,1.1])for(const b of[-1.1,1.1])box(x+a,y+1.2,z+b,.16,2.8,.16,[.62,.60,.55]);box(x,y+2.6,z,3.3,.16,3.6,[.55,.50,.42]);box(x,y+3.7,z+.4,2.4,2.1,2.2,[.86,.62,.10]);box(x,y+4.0,z-.72,1.9,.9,.06,[.05,.08,.10]);box(x,y+4.95,z,3.4,.16,3.6,[.80,.78,.74]);box(x+1.4,y+6,z-1.4,.05,2.2,.05,[.7,.7,.7]);box(x+1.75,y+6.8,z-1.4,.7,.45,.03,[.80,.05,.04])}
+ {const x=-30,z=edge(x)-9;K.model('tower',x,ground(x,z)-.05,z,1.5)}
  crowd(115,[-30,-140,-190,60,170],38,14,40);shade(15,-190,200);quiver(14,-190,140)}

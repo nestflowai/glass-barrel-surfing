@@ -8,7 +8,7 @@ export function roles(r){const o=r.o;
  if(r.state!=='ride'||r.sw)return[];
  if(r.air)return[['grab','Grab',1],['spinL','Spin left'],['spinR','Spin right']];
  if(r.mid)return[null,['pump','Speed']];
- return[['jump','Jump',r.v/r.k>9&&r.inTube<.2&&r.a<.2],['pump','Speed',r.flow<.2&&!r.inTube],r.inTube>.25||r.a>.3?['grab','Hold rail']:['snap',r.a<-2.1&&!(r.f>.6&&r.psi>.3)?'Cutback':'Hard carve'],['stall','Slow']]}
+ return[['jump','Jump',r.v/r.k>9&&r.inTube<.2&&r.a<.2],['pump','Speed',r.flow<.2&&!r.inTube],r.inTube>.25||r.a>.3?['grab','Hold rail']:['snap',r.a<-2.1&&!(r.f>.6&&r.psi>.3)?'Cutback':'Slash'],['stall','Slow']]}
 export class Glass{
  constructor(root,inp,onpause){this.inp=inp;this.leap=0;this.leapT=0;this.stk=root.querySelector('#stk');this.b=[...root.querySelectorAll('.tb')].map(e=>({e,id:null,n:'',role:null}));
   for(const b of this.b){b.e.addEventListener('pointerdown',v=>{if(b.id!==null||!b.role)return;v.preventDefault();v.stopPropagation();b.id=v.pointerId;try{b.e.setPointerCapture(v.pointerId)}catch(_){}inp.kind='touch';this.on(b,b.role[0])});

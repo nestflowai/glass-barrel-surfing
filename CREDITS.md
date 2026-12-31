@@ -21,7 +21,17 @@ A production by Nestflow AI.
 
 **Snapper Rocks, laid out from real maps.** Buildings, roads, trees and shoreline: [Overture Maps Foundation](https://overturemaps.org), © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, Microsoft, Esri Community Maps, under the ODbL. Hills: Copernicus DEM GLO-30, © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA. The rocks, trees and boulders were placed from an aerial photo by City of Gold Coast (https://unsplash.com/photos/v3v1pDT9KBc, Unsplash License). The same photo gave the color of the ground, the rocks and the sea, and where the water breaks white. Rock surface: cliff_side from [Poly Haven](https://polyhaven.com), CC0.
 
-**Pipeline, laid out from a laser scan.** The sand bank, the bluff, the trees and the houses were placed from the NOAA laser survey of Maui and Oahu (USGS 3D Elevation Program, public domain). House outlines: [Overture Maps Foundation](https://overturemaps.org), © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, Microsoft, Esri Community Maps, under the ODbL. The far mountains: Copernicus DEM GLO-30, the wording is below. The people on every beach are pictures of the game's own surfers.
+**Pipeline, laid out from a laser scan.** The sand bank, the bluff, the trees and the houses were placed from the NOAA laser survey of Maui and Oahu (USGS 3D Elevation Program, public domain). House outlines: [Overture Maps Foundation](https://overturemaps.org), © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, Microsoft, Esri Community Maps, under the ODbL. The far mountains: Copernicus DEM GLO-30 (full notice at "Copernicus WorldDEM-30" below). The people on every beach are pictures of the game's own surfers.
+
+**Lower Trestles, laid out from a laser scan.** The beach, the stones' bank, the bushes, the railway, the creek and the mesas were placed from the 2016 West Coast El Niño laser survey (USGS 3D Elevation Program, public domain). House outlines: [Overture Maps Foundation](https://overturemaps.org), © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, Microsoft, Esri Community Maps, under the ODbL. The far hills: Copernicus DEM (full notice at "Copernicus WorldDEM-30" below).
+
+**Rincón (Tres Palmas), laid out from a laser scan.** The shore, the hedge of trees, the palm grove, the pasture, the wooded hills and the houses were placed from the 2018 laser survey of Puerto Rico (USGS 3D Elevation Program, public domain). House outlines: [Overture Maps Foundation](https://overturemaps.org), © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, under the ODbL. Far hills: Copernicus DEM (full notice at "Copernicus WorldDEM-30" below).
+
+**Teahupo'o's houses, placed from a real map.** House outlines: [Overture Maps Foundation](https://overturemaps.org), © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, under the ODbL.
+
+**Jeffreys Bay's town, placed from a real map.** House outlines: [Overture Maps Foundation](https://overturemaps.org), © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, Microsoft, Google Open Buildings ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), under the ODbL. The outlines were simplified to boxes and the whole town was slid to its distance from the sand.
+
+**Macaronis, laid out from satellite.** The point, the bay, the far shore and the island: contains modified Copernicus Sentinel data 2024-2026. Tree tops: Copernicus DEM GLO-30, © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved. The beach left of the point was brought closer to the wave than the real one.
 
 **Surfers.** Bodies from MakeHuman data in the npm package `ara3d-data`, CC0. The man and the woman are not real people: their heads were made with AI (photos with Seedream 5.5, 3D with Hunyuan3D 3.1, on Higgsfield), then rebuilt and fitted to the bodies by code. The board shorts were cut, sewn and draped by a cloth simulation written for this game.
 
@@ -91,25 +101,69 @@ Real recordings from [Freesound](https://freesound.org), by way of the FSD50K co
 
 The Tres Palmas photos are in the public domain: Shawn Harrison, U.S. Geological Survey (https://www.usgs.gov/media/images/tres-palmas-rincon-puerto-rico), and Stacy Hall (https://commons.wikimedia.org/wiki/File:Steps_Beach_Rincon.JPG).
 
-The land and reef at Tres Palmas use heights and depths from a NOAA laser survey. The trees, fields and houses there were placed from modified Copernicus Sentinel data.
+The land and reef at Tres Palmas use heights and depths from a NOAA laser survey.
 
 The Bells Beach menu photo: Doug Bagg, https://unsplash.com/photos/a-view-of-a-beach-with-a-cliff-in-the-background-Qphgjl48i2o, Unsplash License, cropped and resized.
 
-The land at Bells Beach uses the 5 metre laser survey of Australia, © Commonwealth of Australia (Geoscience Australia) 2015, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed for the game. The hills farther away are Copernicus WorldDEM-30 (the wording and the liability sentence are already below). The roads, paths, stairs and roofs come from the Overture Maps Foundation, with data © OpenStreetMap contributors ([ODbL](https://opendatacommons.org/licenses/odbl/)), Microsoft and Esri Community Maps. The map data for them, in `src/bellsdata.js`, `src/snapdata.js`, `src/pipedata.js`, `src/noronhadata.js` and `src/glanddata.js`, is shared under the ODbL. Where the waves break and the edge of the reef were measured on pictures that contain modified Copernicus Sentinel data.
+The land at Bells Beach uses the 5 metre laser survey of Australia, © Commonwealth of Australia (Geoscience Australia) 2015, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed for the game. The hills farther away are Copernicus WorldDEM-30 (full notice at "Copernicus WorldDEM-30" below). The roads, paths, stairs and roofs come from the Overture Maps Foundation, with data © OpenStreetMap contributors ([ODbL](https://opendatacommons.org/licenses/odbl/)), Microsoft and Esri Community Maps. Where the waves break and the edge of the reef were measured on pictures that contain modified Copernicus Sentinel data.
 
 Teahupo'o photos: Olivier Dugornay (Ifremer), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), resized, one set in motion with AI.
 
-G-Land: the beach and the edge of the jungle were measured from Copernicus Sentinel-2 pictures ("Contains modified Copernicus Sentinel data 2024 to 2026"). Tree and land heights and the skyline: Copernicus DEM GLO-30 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved. Roofs: Overture Maps Foundation, (c) OpenStreetMap contributors, ODbL. Menu photo: Fajar Raihan on Unsplash, a beach the photographer tagged at Alas Purwo National Park, the park G-Land is in. Unsplash License.
+G-Land: the beach and the edge of the jungle were measured from Copernicus Sentinel-2 pictures ("Contains modified Copernicus Sentinel data 2024 to 2026"). Tree and land heights and the skyline: Copernicus DEM GLO-30 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved. Roofs: Overture Maps Foundation, © OpenStreetMap contributors, [ODbL](https://opendatacommons.org/licenses/odbl/). Menu photo: Fajar Raihan on Unsplash, a beach the photographer tagged at Alas Purwo National Park, the park G-Land is in. Unsplash License.
 
-Skeleton Bay, Namibia: waterline, sand, scrub and lagoon, and where the waves break, read from Copernicus Sentinel-2. Contains modified Copernicus Sentinel data 2024 to 2026. Skyline heights: Copernicus DEM GLO-30 (the wording is below).
+Skeleton Bay, Namibia: waterline, sand, scrub and lagoon, and where the waves break, read from Copernicus Sentinel-2. Contains modified Copernicus Sentinel data 2024 to 2026. Skyline heights: Copernicus DEM GLO-30 (full notice at "Copernicus WorldDEM-30" below).
+
+Nazaré, Portugal: waterline, sand, scrub, pines and roofs, and where the waves break, read from Copernicus Sentinel-2. Contains modified Copernicus Sentinel data 2024 to 2026. Land heights, the headland and the skyline: Copernicus DEM GLO-30 (full notice at "Copernicus WorldDEM-30" below).
+
+Menu photo: Arthur Gau on Pexels (photo 36365751), the fort of São Miguel Arcanjo at Nazaré in a storm, cropped. Pexels License.
+
+Cloudbreak, Fiji: reef shape and break line measured from Copernicus Sentinel-2. Contains modified Copernicus Sentinel data 2019 to 2026. Skyline heights: Copernicus DEM GLO-30 (full notice at "Copernicus WorldDEM-30" below).
+
+Menu photo: "Cloudbreak" by dave.fin (Panoramio), from Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Cloudbreak_-_panoramio_-_dave.fin.jpg, CC BY 3.0, https://creativecommons.org/licenses/by/3.0/. Cropped to the wave.
+
+Cloud 9, Siargao: reef edge, break line and plants measured from Copernicus Sentinel-2. Contains modified Copernicus Sentinel data 2019 to 2026. Land and skyline heights: Copernicus DEM GLO-30 (full notice at "Copernicus WorldDEM-30" below). Waterline, roofs, boardwalk and tower footprint: Overture Maps Foundation, with data © OpenStreetMap contributors ([ODbL](https://opendatacommons.org/licenses/odbl/)), Microsoft and Esri Community Maps data.
+
+Menu photo: the boardwalk and tower at Cloud 9, by Chumz Añarol, on Pexels, https://www.pexels.com/photo/cloud9-siargao-5460306/, Pexels License. Cropped.
+
+Kumari Point: the reef, the beach and the edge of the forest were measured from Copernicus Sentinel-2 pictures ("Contains modified Copernicus Sentinel data 2024 to 2026"). Tree and land heights and the skyline: Copernicus DEM GLO-30 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved. Menu photo: Jayanth Muppaneni on Pexels, another beach in the Andaman Islands. Pexels License.
+
+Uluwatu: the waterline and the sand were measured from Copernicus Sentinel-2 pictures ("Contains modified Copernicus Sentinel data 2024 to 2026"). The cliff, the land heights and the skyline: Copernicus DEM GLO-30 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved. Roofs: Overture Maps Foundation, © OpenStreetMap contributors, [ODbL](https://opendatacommons.org/licenses/odbl/). Menu photo: İnci Çınaroğlu on Pexels. Pexels License.
+
+Chicama, Peru: coast, break line and ground color measured from Copernicus Sentinel-2. Contains modified Copernicus Sentinel data 2019 to 2026. Heights and skyline: Copernicus DEM GLO-30 (full notice at "Copernicus WorldDEM-30" below).
+
+Buildings, roads and the pier: Overture Maps Foundation and © OpenStreetMap contributors, [ODbL](https://opendatacommons.org/licenses/odbl/).
+
+Menu photo: Puerto Malabrigo (Chicama) at sunset, via Pexels, https://www.pexels.com/photo/4109127/, Pexels License, cropped and a little brighter.
+
+Punta de Lobos, Pichilemu, Chile: break line and ground color measured from Copernicus Sentinel-2. Contains modified Copernicus Sentinel data 2019 to 2026. Heights and skyline: Copernicus DEM GLO-30 (full notice at "Copernicus WorldDEM-30" below).
+
+Coast, rocks, sand, paths and roofs: Overture Maps Foundation and © OpenStreetMap contributors, [ODbL](https://opendatacommons.org/licenses/odbl/).
+
+Menu photo: the two rocks (Los Morros) at Punta de Lobos, Pichilemu, at sunset, via Pexels, https://www.pexels.com/photo/12150545/, Pexels License, cropped.
+
+Sebastian Inlet, Florida: jetty, bridge, dunes, houses and plant heights measured from the U.S. Geological Survey 3D Elevation Program laser scan "FL Peninsular FDEM Brevard 2018", public domain.
+
+Break line and ground color measured from Copernicus Sentinel-2. Contains modified Copernicus Sentinel data 2019 to 2026. Far heights: Copernicus DEM GLO-30 (full notice at "Copernicus WorldDEM-30" below).
+
+Coast, roads and roofs: Overture Maps Foundation and © OpenStreetMap contributors, [ODbL](https://opendatacommons.org/licenses/odbl/).
+
+Menu photo: "Sebastian Inlet, Florida 001" by Leonard J. DeFrancisci, https://commons.wikimedia.org/wiki/File:Sebastian_Inlet,_Florida_001.jpg, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/), cropped and resized. The cropped picture stays under the same license.
+
+Riyue Bay, Hainan: waterline, shelf, break line, wave angle and plants measured from Copernicus Sentinel-2. Contains modified Copernicus Sentinel data 2019 to 2026. Land and skyline heights: Copernicus DEM GLO-30 (full notice at "Copernicus WorldDEM-30" below). Roofs: Overture Maps Foundation, with data © OpenStreetMap contributors ([ODbL](https://opendatacommons.org/licenses/odbl/)), Microsoft and Esri Community Maps data.
+
+Menu photo: "Riyue Bay in Wanning" by Zhangmoon618, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/), from Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Riyue_Bay_in_Wanning.jpg, cropped. The cropped picture is under the same license.
+
+Tsurigasaki, Japan: waterline, ground cover and where the waves break, read from Copernicus Sentinel-2. Contains modified Copernicus Sentinel data 2021 to 2026. Heights and skyline: Copernicus DEM GLO-30 (full notice at "Copernicus WorldDEM-30" below).
+
+Menu photo: "Tsurigasaki Surfing Beach" by Xser21, https://commons.wikimedia.org/wiki/File:Tsurigasaki_Surfing_Beach.jpg, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), cropped and made smaller. The cropped picture stays under the same license.
 
 The Skeleton Bay menu photo: Bruno Almeida on Pexels (photo 27237912), the Namib dunes where they meet the Atlantic in Namibia, the same desert coast but not Skeleton Bay itself. Pexels License.
 
-Cacimba do Padre, Fernando de Noronha, Brazil: break line and ground color measured from Copernicus Sentinel-2. Contains modified Copernicus Sentinel data 2019 to 2026. Heights and skyline: Copernicus DEM GLO-30 (the wording is below).
+Cacimba do Padre, Fernando de Noronha, Brazil: break line and ground color measured from Copernicus Sentinel-2. Contains modified Copernicus Sentinel data 2019 to 2026. Heights and skyline: Copernicus DEM GLO-30 (full notice at "Copernicus WorldDEM-30" below).
 
-Coast, rocks, sand, paths and roofs: Overture Maps Foundation and OpenStreetMap contributors, ODbL (the wording is below).
+Coast, rocks, sand, paths and roofs: Overture Maps Foundation and © OpenStreetMap contributors, [ODbL](https://opendatacommons.org/licenses/odbl/).
 
-The Cacimba do Padre menu photo: https://www.pexels.com/photo/20358931/ , Pexels License, cropped.
+The Cacimba do Padre menu photo: via Pexels, https://www.pexels.com/photo/20358931/, Pexels License, cropped.
 
 The maps contain modified Copernicus Sentinel data 2024-2026.
 
@@ -139,6 +193,8 @@ These pictures and clips keep their own licenses and are not covered by the lice
 | Teahupo'o | Olivier Dugornay (Ifremer), motion made with AI (Kling 4.5 Preview) | https://commons.wikimedia.org/wiki/File:Vague_de_Teahupoo_(Tahiti)_(Ifremer_00783-89469_-_49360).jpg | CC BY 4.0 |
 | Teahupo'o | Olivier Dugornay (Ifremer) | https://commons.wikimedia.org/wiki/File:Vague_de_Teahupoo_(Tahiti)_(Ifremer_00783-89469_-_49360).jpg | CC BY 4.0 |
 | Teahupo'o | Olivier Dugornay (Ifremer) | https://commons.wikimedia.org/wiki/File:Vague_de_Teahupoo_(Tahiti)_(Ifremer_00783-89469_-_49370).jpg | CC BY 4.0 |
+
+The map outlines from Overture and OpenStreetMap are in `src/bellsdata.js`, `src/chicamadata.js`, `src/glanddata.js`, `src/jbtown.js`, `src/lobosdata.js`, `src/lowersdata.js`, `src/ninedata.js`, `src/noronhadata.js`, `src/pipedata.js`, `src/rincondata.js`, `src/sebastiandata.js`, `src/snapdata.js`, `src/teahouses.js` and `src/uluwatudata.js`. That data is shared under the [ODbL](https://opendatacommons.org/licenses/odbl/).
 
 ## The menus
 The pictures and clips of the menus are files in the folder called `menus`. They keep their own licenses and are not covered by the license of the code. Photos were cropped and resized. The photos of waves, weather and times of day show real waves from around the world, not always the beach you picked.
