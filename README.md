@@ -56,7 +56,7 @@ Want to compete? On the surfer page, set Session to Contest heats. Three waves a
 | Skip ahead to the next wave | J | X | Square |
 | Watch your last wave | T | Press the right stick | Press the right stick |
 
-V, Y or Triangle changes the camera. In the water, N and comma change the song, or right and left on the D-pad. Esc, Menu or Options pauses. G goes full screen. High scores are under the trophy on the home page, or press L.
+V, Y or Triangle changes the camera. In the water, N and comma change the song, or right and left on the D-pad. Esc, Menu or Options pauses. G goes full screen. The game shows Xbox or PlayStation buttons to match the controller you're holding, and you can pick either one in Settings. High scores are under the trophy on the home page, or press L.
 
 ### On a phone
 
@@ -77,7 +77,7 @@ After a wave, press **Watch it again** on the score card, or T on a keyboard. Yo
 
 ### Tricks and tips
 
-**Hit the lip** by riding up hard to the top of the wave. Go fast enough and you fly off it. Let go to land back on the wave, or keep holding up to ride out over the back. Your board slows down and sinks, and you paddle back out from there.
+**Hit the lip** by riding up hard to the top of the wave. Go fast enough and you fly off it. Let go to land back on the wave, or keep holding up to ride out over the back. Near the end of the wave, pushing the stick toward the wave takes you over too. Your board slows down and sinks, and you paddle back out from there.
 
 **Pump for speed** by timing it. Each push takes about half a second to build back up, so tapping fast won't help. It pays the most when you're low on the wave, coming off a turn.
 
@@ -111,11 +111,11 @@ Click the green **Code** button at the top, then **Download ZIP**. Unzip it, kee
 
 I'm not an engineer. Claude wrote the code.
 
-It started as one sentence, and what came back looked like a toy. So I played it, told Claude what was wrong, and played the next one. The first version I could play had no speed. Then the water looked fake, so we put our wave next to photos of the real Pipeline and fixed whatever looked the most fake. This is try 57.
+It started as one sentence, and what came back looked like a toy. So I played it, told Claude what was wrong, and played the next one. The first version I could play had no speed. Then the water looked fake, so we put our wave next to photos of the real Pipeline and fixed whatever looked the most fake. This is try 58.
 
 The code is Claude's. The surfers' faces, the controller pictures and every picture of The Glass House were made with Higgsfield. So were the big menu pictures of Pipeline, Lower Trestles, Jeffreys Bay, Macaronis and Snapper Rocks, and the game says so under each one. For some beaches, AI set a real photo in motion. The rest of the photos and video are real, and the people who shot them are in the credits.
 
-**The prompt is in [PROMPT.md](PROMPT.md).** It won't give you this exact game, because this one took 57 tries. It's one prompt with what we learned along the way, so you can skip the bad versions. [Here's what it gave a brand new Claude](https://nestflowai.github.io/glass-barrel-surfing/example/) on the first try, with nothing changed.
+**The prompt is in [PROMPT.md](PROMPT.md).** It won't give you this exact game, because this one took 58 tries. It's one prompt with what we learned along the way, so you can skip the bad versions. [Here's what it gave a brand new Claude](https://nestflowai.github.io/glass-barrel-surfing/example/) on the first try, with nothing changed.
 
 ## Change it
 

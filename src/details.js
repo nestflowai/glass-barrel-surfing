@@ -3,7 +3,7 @@
 import * as T from 'three';import {W,surf,rowAt} from './water.js';import {WET,LID} from './surfer.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ss=(a,b,x)=>{const t=cl((x-a)/(b-a));return t*t*(3-2*t)},mix=(a,b,t)=>a+(b-a)*t,rr=(a,b)=>a+Math.random()*(b-a);
 export function makeDetails(sf,drops,mist){const on=Object.assign({hand:1,run:0,blink:0,claim:1},window.DETAILS||{});
- const p=V(),q=V(),z=V(),M=new T.Matrix4(),best=V(),sL=V(),sW=V(),hw=V(),last=V();let hold=0,lean=0,reach=0,touch=0,wet=.5,acc={},bt=2,bp=9,cT=9,cQ=0,ux=0,tubeWas=0;const tgt=[-.4,.8,-.6];
+ const p=V(),q=V(),z=V(),M=new T.Matrix4(),best=V(),sL=V(),sW=V(),hw=V(),last=V();let hy=[1,1],hold=0,lean=0,reach=0,touch=0,wet=.5,acc={},bt=2,bp=9,cT=9,cQ=0,ux=0,tubeWas=0;const tgt=[-.4,.8,-.6];
  const every=(k,rate,dt,fn)=>{acc[k]=(acc[k]||0)+rate*dt;let n=0;while(acc[k]>=1&&n++<40){acc[k]--;fn()}if(acc[k]>2)acc[k]=0};
  return{on,get touch(){return touch},get wet(){return wet},
   soak(v){wet=Math.max(wet,v)},
@@ -25,6 +25,8 @@ export function makeDetails(sf,drops,mist){const on=Object.assign({hand:1,run:0,
   },
   // water, once the body is where it is
   water(ride,dt,time,uw){
+   // the hand in the wall belongs to the ride. End the ride with the hand still in the water and nobody told it to stop: it went on spraying while you paddled and sat
+   if(ride.state!=='ride')touch=0;if(ride.prone){touch=hold=lean=0;cT=9}
    if(uw){wet=1;return}
    const rain=0;wet=Math.max(.34+rain,wet-dt*(wet>.6?.085:.03));WET.value=on.run?wet:.5;
    if(ride.prone)wet=Math.max(wet,.62);
@@ -36,10 +38,12 @@ export function makeDetails(sf,drops,mist){const on=Object.assign({hand:1,run:0,
      // the seam: it stays on the wall while the surfer moves on
      every('hm',480*touch,dt,()=>drops.add(p.x-ride.fw.x*rr(0,v*dt),p.y+rr(-.02,.03),p.z+.02,ride.fw.x*v*rr(.0,.10),rr(.9,1.5),W.c*.99,rr(.045,.10),rr(.6,1.3),rr(.6,.95)*touch,1.7))}}
    // running off: elbows, hands, the hem of the shorts, the hair and the edge of the board, in proportion to how wet they are
-   const run=on.run&&sf.B&&sf.body.visible&&ride.state!=='wipe'?ss(.45,1,wet):0;if(run>.02&&!(ride.prone&&wet>.9)){sf.root.updateMatrixWorld(true);const B=sf.B,from=['wrist_L','wrist_R','lowerarm01_L','lowerarm01_R','lowerleg01_L','lowerleg01_R','head','upperleg02_L','upperleg02_R'];
+   const run=on.run&&sf.B&&sf.body.visible&&ride.state!=='wipe'?ss(ride.prone?.64:.45,1,wet):0;if(run>.02&&!(ride.prone&&wet>.9)){sf.root.updateMatrixWorld(true);const B=sf.B,from=['wrist_L','wrist_R','lowerarm01_L','lowerarm01_R','lowerleg01_L','lowerleg01_R','head','upperleg02_L','upperleg02_R'];
     const vx=ride.fw.x*ride.v,vy=ride.fw.y*ride.v*.5,vz=ride.prone?0:ride.fw.z*ride.v;
     every('dr',420*run*run,dt,()=>{const n=from[Math.floor(Math.random()*from.length)];B[n].getWorldPosition(p);if(n==='head')p.y+=.08;drops.add(p.x+rr(-.06,.06),p.y-rr(.0,.07),p.z+rr(-.06,.06),vx*rr(.80,.99),vy+rr(-.5,.25),vz*rr(.8,1)+rr(-.2,.3),Math.random()<.25?rr(.028,.046):rr(.013,.028),rr(.30,.60),1,1.0)});
     if(!ride.prone)every('db',200*run,dt,()=>{const a=rr(-.85,.5),k=Math.random()<.5?1:-1;p.set(a,.05,k*.25).applyMatrix4(sf.board.matrixWorld);drops.add(p.x,p.y,p.z,vx*rr(.7,.95),vy+rr(-.3,.4),vz+rr(-.4,.4),rr(.016,.04),rr(.2,.45),.9,1.2)})}
+   // paddling: one small splash where each hand goes into the water, and nothing while the hands are still
+   if(ride.prone&&sf.B){const o=ride.state==='out'&&ride.o,go=ride.stroke>.25&&!(o&&(o.sit>.3||o.dv>.2));if(go){sf.root.updateMatrixWorld(true);['wrist_L','wrist_R'].forEach((n,i)=>{sf.B[n].getWorldPosition(p);q.copy(p).sub(ride.pos);const y=q.dot(ride.up),was=hy[i];hy[i]=y;if(was>.10&&y<=.10){p.addScaledVector(ride.up,.03-y).addScaledVector(ride.fw,.16);for(let j=0,m=18+Math.round(14*(ride.hard||0));j<m;j++)drops.add(p.x+rr(-.07,.07),p.y,p.z+rr(-.07,.07),ride.fw.x*ride.v*rr(.2,.7)+rr(-.45,.45),rr(.5,2.1),ride.fw.z*ride.v*rr(.2,.7)+rr(-.6,.6),Math.random()<.25?rr(.05,.09):rr(.018,.05),rr(.24,.48),rr(.6,.95),1.5)}})}else hy[0]=hy[1]=-1}
    // just up from under a wave: for a second it pours off the back, the arms and the deck in sheets
    if(on.run&&ride.prone&&wet>.90){const B=sf.B,from=['spine01','spine03','upperarm01_L','upperarm01_R','lowerarm01_L','lowerarm01_R','upperleg01_L','upperleg01_R','head'],f=ss(.90,.99,wet);sf.root.updateMatrixWorld(true);every('sh',1700*f,dt,()=>{const n=from[Math.floor(Math.random()*from.length)];B[n].getWorldPosition(p);const k=Math.random()<.5?1:-1;drops.add(p.x+rr(-.12,.12),p.y+rr(.02,.14),p.z+k*rr(.05,.20),ride.fw.x*rr(.2,1.2),rr(-.3,.7),k*rr(.2,1.3),Math.random()<.2?rr(.05,.10):rr(.018,.05),rr(.25,.6),rr(.7,1),1.5)})}
    // blinking: every few seconds, now and then twice, and always when water hits the face

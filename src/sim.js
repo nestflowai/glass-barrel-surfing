@@ -242,10 +242,11 @@ export class Ride{static at='pipeline';static size='big';static kind='';static w
   // the stick pushed right over to the side is a hard carve. There is no angle where it stops: the board keeps coming round for as long as you hold it,
   // all the way about if you like, and tighter the longer you hold. Let go while it points back at the curl and it goes on pointing there
   {const q=Math.abs(sx)>.6?Math.sign(sx):0;this.hcK=q&&q===this.hcQ?(this.hcK||0)+dt:0;this.hcQ=q} /* a key is always pushed all the way: a tap steers, a key held down carves hard */
-  const hc=this.hc=!aim&&this.pop<=0&&!(this.set>0)&&!this.latch?ss(.60,.90,Math.abs(sx))*(1-ss(.50,.80,Math.abs(sy)))*(I.keys?ss(.45,.65,this.hcK):1):0,u=mix(c,sx,hc),hs=Math.sign(sx);this.hcT=hc>.4&&hs===this.hcS?(this.hcT||0)+dt:0;this.hcS=hs;
+  const hc=this.hc=!aim&&this.pop<=0&&!(this.set>0)&&!this.latch?ss(.60,.90,Math.abs(sx))*(1-ss(.50,.80,Math.abs(sy)))*(I.keys?ss(.45,.65,this.hcK):1)*(sx>0&&(END-W.zc)/W.c<7&&!((this.hcT||0)>.25)?0:1):0,u=mix(c,sx,hc),hs=Math.sign(sx);this.hcT=hc>.4&&hs===this.hcS?(this.hcT||0)+dt:0;this.hcS=hs;
   const bk_=aim?0:ss(-.05,-.45,Math.cos(this.psi))*(this.pop<=0&&!(this.set>0)?1:0),hw=Math.max(hc,bk_);
   // speed made at the bottom and carried up with the stick held: the board is not going to stop at the lip, it is going to leave it
-  if(this.f<.36)this.low=this.time;const up_=sy>.5&&Math.abs(sx)<.4&&hc<.2&&!hold&&!snap; /* the stick straight up: over the top is where you want to go. It only counts near the top: climbing the face with the stick up is not a decision to leave */this.upT=up_&&this.time>.8&&this.f>(this.lim_||1)-.16?(this.upT||0)+dt:0;
+  if(this.f<.36)this.low=this.time;const up_=(sy>.5&&sx>-.4&&hc<.45||sx>.45&&sy>-.3&&hc<.2)&&!hold&&!snap; /* the stick held up, or up and toward the wave, or toward the wave: over the top is where you want to go. It only counts near the top: climbing the face is not a decision to leave */
+  this.upT=up_&&this.time>.8&&this.f>(this.lim_||1)-.16?(this.upT||0)+dt*(sy>.5||(END-W.zc)/W.c<7?1:.7):0; // in the last seconds of the wave the stick pushed over to the wave is the way out too, not another 360
   const send=(hc>.4&&this.psi>1.15||bk_>.2?0:1)*ss(.62,.9,c)*ss(8.6,10.6,vn)*(this.time-(this.low??-9)<1.7?1:0)*(a<.15?1:0);this.hot=send;this.pop=Math.max(0,this.pop-dt);if(this.f<.22)this.drop=0; // the first half second is the push to your feet, then the drop
   if(this.pop>0)tgt=-1.15;else if(snap)tgt=(c>.08?88:-150)*D2R;
   else if(free){const f0=a>.4?.30:.42;tgt=cl((f0-this.f)*(this.f<.1?2.2:1.3),-.34,this.f<.1?.7:.34)} // let go and the board finds its line across the face
