@@ -1,8 +1,8 @@
 // One set of controls, whatever the player holds: an Xbox, PlayStation or any standard controller, a keyboard, or a finger on the glass.
 import {PHONE} from './touch.js';
-const KEYS={ArrowLeft:'L',KeyA:'L',ArrowRight:'R',KeyD:'R',ArrowUp:'U',KeyW:'U',ArrowDown:'D',KeyS:'D',KeyF:'pump',ShiftLeft:'pump',ShiftRight:'pump',KeyC:'stall',Space:'jump',KeyJ:'snap',KeyK:'grab',KeyQ:'spinL',KeyE:'spinR',Escape:'pause',KeyP:'pause',Enter:'ok',KeyH:'help',KeyL:'scores',KeyO:'opt',KeyR:'again',KeyV:'cam',KeyB:'behind',KeyM:'mute',KeyN:'songK',Period:'songK',Comma:'songJ'};
+const KEYS={ArrowLeft:'L',KeyA:'L',ArrowRight:'R',KeyD:'R',ArrowUp:'U',KeyW:'U',ArrowDown:'D',KeyS:'D',KeyF:'pump',ShiftLeft:'pump',ShiftRight:'pump',KeyC:'stall',Space:'jump',KeyJ:'snap',KeyK:'grab',KeyQ:'spinL',KeyE:'spinR',Escape:'pause',KeyP:'pause',Enter:'ok',KeyH:'help',KeyL:'scores',KeyO:'opt',KeyR:'again',KeyV:'cam',KeyB:'behind',KeyM:'mute',KeyN:'songK',Period:'songK',Comma:'songJ',KeyT:'replay'};
 // the standard layout: 0 bottom, 1 right, 2 left, 3 top. Same places the classic surf games used: bottom crouches and jumps, left carves, right grabs
-const PAD=['jump','grab','snap','cam',0,0,0,0,'help','pause'];
+const PAD=['jump','grab','snap','cam',0,0,0,0,'help','pause',0,'replay'];
 export const brandOf=id=>!/xbox|045e/i.test(id||'')&&/054c|playstation|dualsense|dualshock|wireless controller/i.test(id||'')?'ps':'xbox';
 export class Input{constructor(el){this.k={};this.x=0;this.y=0;this.pump=0;this.stall=0;this.lx=0;this.ly=0;this.hit={};this.rel={};this.prev={};this.held={};this.kind=PHONE?'touch':'keys';this.pad=null;this.touch=null;this.tb={};this.playing=false;this.name='';this.brand='xbox';this.shake=1;this.rs=0;this.rw=0;this.rt=0;this.menu=true; // in a menu the cross moves the choice. In the water, left and right on it change the song
  addEventListener('keydown',e=>{const m=KEYS[e.code];if(!m||e.ctrlKey||e.metaKey||e.altKey)return;if(e.code.startsWith('Arrow')||e.code==='Space'||e.code==='Enter'&&this.menu&&e.target.tagName!=='INPUT')e.preventDefault();if(!e.repeat)this.press(m);this.k[m]=1;this.kind='keys'});

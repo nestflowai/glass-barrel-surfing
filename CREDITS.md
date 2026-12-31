@@ -85,6 +85,11 @@ Real recordings from [Freesound](https://freesound.org), by way of the FSD50K co
 Home screen video: Luke Cromwell and Daniel Torobekov, via [Pexels](https://www.pexels.com/license/). Two clips: https://www.pexels.com/video/epic-wave-surfing-at-tropical-paradise-beach-30346347/ and https://www.pexels.com/video/exciting-surfing-experience-on-ocean-waves-39102633/. Trimmed, lightly colored and blended into a loop. Nothing is retouched or generated.
 
 ## The beaches
+
+The Tres Palmas photos are in the public domain: Shawn Harrison, U.S. Geological Survey (https://www.usgs.gov/media/images/tres-palmas-rincon-puerto-rico), and Stacy Hall (https://commons.wikimedia.org/wiki/File:Steps_Beach_Rincon.JPG).
+
+The land and reef at Tres Palmas use heights and depths from a NOAA laser survey. The trees, fields and houses there were placed from modified Copernicus Sentinel data.
+
 Teahupo'o photos: Olivier Dugornay (Ifremer), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), resized, one set in motion with AI.
 
 The maps contain modified Copernicus Sentinel data 2024-2026.

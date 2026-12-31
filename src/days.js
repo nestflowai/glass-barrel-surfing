@@ -39,6 +39,9 @@ export const PLACES={
  unstad:{clear:0.5,see:[.085,.08],fish:[0],bed:3,reefy:0.6,region:'europe',name:'Unstad',place:'Lofoten, Norway',later:1,ax:225,right:1,suit:2,aurora:1,h:[2.7,3.5],fat:0,sec:[[2.5,1.5,9.4,.9],[4.6,1.8,5.6,.9]],par:17,note:'Inside the Arctic Circle. Water near 41°F, snow on the peaks, and northern lights after dark.',
   sunAt:{morning:[106,4.5],midday:[184,19.6],afternoon:[232,12],dusk:[258,2.6],night:[120,24]},
   deep:C(.008,.040,.046),shallow:C(.14,.38,.31),absorb:V(1,.36,.38).multiplyScalar(1.7),sand:C(.40,.37,.32)},
+ trespalmas:{near:323,stop:420,clear:1,see:[.036,0],fish:[1,3,4],bed:1,reefy:.8,region:'namerica',name:'Rincón',place:'Puerto Rico',ax:140,right:1,best:'huge',h:[3.6,5],fat:.12,break:{from:.9,over:1.1,thick:.98,cast:.96,pace:1.02,roll:[2.4,4.6,.28],run:{near:[20,32],far:[36,52],odds:.24}},sec:[[3.0,1.8,9.4,1],[4.4,2.0,5.9,.9]],par:18,note:'Tres Palmas is Puerto Rico\'s big wave. It only wakes up at double overhead, then a long open right runs down the outer reef.',
+  sunAt:{morning:[116,9],midday:[189,49.9],afternoon:[231,30],dusk:[246,3],night:[76,34]},
+  deep:C(.004,.036,.066),shallow:C(.095,.36,.33),absorb:V(1,.25,.22).multiplyScalar(1.32),sand:C(.74,.63,.49)},
  devereux:DEVEREUX,devsand:DEVSAND};
 // Regions, in the order they are listed. One shows up as soon as a place in it is ready to surf.
 // To add a surf spot: one entry in PLACES with its region (the wave itself), one in SPOTS in spots.js (photo, clip, map, facts) and its land in beach.js

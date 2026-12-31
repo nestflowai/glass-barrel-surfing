@@ -5,6 +5,6 @@ export const outfits=who=>Object.fromEntries(Object.entries(SETS).filter(([,s])=
 // main, second and trim color, in linear light
 export const INKS={black:{name:'Black',c:[[.015,.0165,.019],[.020,.023,.028],[.30,.31,.32]]},reef:{name:'Reef red',c:[[.235,.028,.020],[.010,.024,.042],[.50,.46,.40]]},lagoon:{name:'Lagoon',c:[[.008,.075,.098],[.006,.022,.042],[.48,.25,.06]]},sun:{name:'Sunburst',c:[[.42,.17,.028],[.20,.045,.028],[.55,.50,.42]]},ink:{name:'Midnight',c:[[.011,.016,.034],[.040,.052,.075],[.010,.30,.34]]},palm:{name:'Palm',c:[[.035,.110,.055],[.010,.030,.022],[.66,.52,.24]]}};
 export const PAINTS={sunset:{name:'Sunset fade'},lagoon:{name:'Lagoon tint'},classic:{name:'Clear and pinline'},night:{name:'Black carbon'}};
-export const HOME={devereux:'suit',devsand:'suit',glassworks:'shorts',pipeline:'rash',teahupoo:'rash',macaronis:'rash',snapper:'shorty',trestles:'suit',jbay:'suit',unstad:'hood'};
+export const HOME={trespalmas:'shorts',devereux:'suit',devsand:'suit',glassworks:'shorts',pipeline:'rash',teahupoo:'rash',macaronis:'rash',snapper:'shorty',trestles:'suit',jbay:'suit',unstad:'hood'};
 export const dress=(who,set)=>{const o=outfits(who);return o[set]?set:who==='woman'?'swim':'shorts'};
 export const setOf=k=>SETS[k];

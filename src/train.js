@@ -3,7 +3,7 @@
 // The wave you are dealing with is one of them. The others are drawn from here, so nothing changes when the next one becomes yours.
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},ex=(k,dt)=>1-Math.exp(-k*dt);
 // how far apart (in wave sizes, 88 is about ten seconds), how many stand behind yours while you ride, how tall and how wide those look. Long points hold the most
-export const SETS={pipeline:{n:2,gap:90,tall:.80,wide:150},trestles:{n:3,gap:82,tall:.86,wide:230},jbay:{n:3,gap:86,tall:.88,wide:320},macaronis:{n:3,gap:82,tall:.84,wide:230},teahupoo:{n:1,gap:98,tall:.78,wide:130},devereux:{n:3,gap:84,tall:.84,wide:170},snapper:{n:3,gap:80,tall:.86,wide:300},unstad:{n:2,gap:88,tall:.84,wide:200}};
+export const SETS={pipeline:{n:2,gap:90,tall:.80,wide:150},trestles:{n:3,gap:82,tall:.86,wide:230},jbay:{n:3,gap:86,tall:.88,wide:320},macaronis:{n:3,gap:82,tall:.84,wide:230},teahupoo:{n:1,gap:98,tall:.78,wide:130},trespalmas:{n:3,gap:92,tall:.82,wide:220},devereux:{n:3,gap:84,tall:.84,wide:170},snapper:{n:3,gap:80,tall:.86,wide:300},unstad:{n:2,gap:88,tall:.84,wide:200}};
 export const MACHINE={n:1,gap:115,tall:1,wide:400}; // the wave pool: one every thirteen seconds, each the same as the last, breaking at the same spot in the middle
 export const ALONE={n:0,gap:88,tall:1,wide:1,alone:1}; // a place that is not in the list, or one with same set in PLACES, has no neighbors at all
 export const BACK=32,FRONT=2; // you can catch them from this far outside the break to this far inside it
