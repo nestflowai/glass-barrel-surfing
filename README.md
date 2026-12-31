@@ -4,7 +4,7 @@
 
 ### [Play it here](https://nestflowai.github.io/glass-barrel-surfing/)
 
-![Gameplay: a surfer hits the lip at Teahupo'o and rides deep into the barrel, then another surfer gets barreled at Pipeline at sunset](media/ride.gif)
+![Gameplay: a surfer hits the lip at Teahupo'o and rides deep into the barrel, then the menu's globe turns to the Pacific Islands, and another surfer gets barreled at Pipeline at sunset](media/ride.gif)
 
 Paddle out, catch the wave early, drop in and try to stay in the barrel. Judges score every ride out of 10.
 
