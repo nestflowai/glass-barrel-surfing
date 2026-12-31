@@ -94,12 +94,10 @@ The finished file is long, about 70,000 characters. If you run out of room, carr
 
 This is how Glass Barrel got good. Send one of these at a time, and play it again after each one.
 
-**Say what's wrong, in plain words.** These are things I really said, and each one changed the game:
+**Ask for one improvement at a time.** Say what you want to see or feel, and leave the code to Claude. For example:
 
-- "I can't gain any speed."
-- "You should be able to carve just by turning as well."
-- "It's still not letting me catch the wave early on and then going either way."
-- "The surfer needs a lot of work, definitely."
+- "Give me more speed when I drop down the face, enough to carry me back up to the lip."
+- "Make the surfer bend their knees and lean into each turn, like in real surf video."
 
 **Put a real photo next to it.** Attach a photo of a real wave and a screenshot of yours, and send this:
 
