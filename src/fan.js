@@ -22,7 +22,7 @@ export class Fan{constructor(tx,day){this.b=new Float32Array(N*3*4);this.t=new T
    vec3 ry=(wp-cameraPosition)/ds,cs_=sfr+vec3(0.,.62,0.)-cameraPosition;float al_=dot(cs_,ry),dr_=length((cs_-ry*al_)*vec3(1.,.62,1.));if(al_>ds)al*=mix(.16,1.,smoothstep(.35,1.05,dr_));}if(al<.01)discard;
   vec3 V=normalize(cameraPosition-wp);float bk=pow(max(dot(-V,sun),0.),4.);float th=smoothstep(lo,lo+.30,n);vec3 am=vec3(dot(sky0,vec3(.3,.5,.2)))*.6+sky0*.5;
   vec3 col=vec3(.95,.975,1.)*(sc*(.085+.085*th+.20*bk)+am*(.85+.35*th));col=mix(col*vec3(.70,.86,.92)+tint*(am*.35+sc*.03),col,smoothstep(.1,.8,th+ta));
-  col=mix(col*mix(1.,fw,.8),fogC,1.-exp(-ds*fogK));gl_FragColor=vec4(col,al*.94);}`}));
+  col=mix(col*mix(1.,fw,.8),fogC,1.-exp(-ds*fogK));{float gm=max(fogC.r,max(fogC.g,fogC.b)),gs=(gm-min(fogC.r,min(fogC.g,fogC.b)))/max(gm,1e-4);col=mix(vec3(dot(col,vec3(.25,.55,.2))),col,mix(.12,1.,smoothstep(.11,.20,gs)));}gl_FragColor=vec4(col,al*.94);}`}));
  this.m.frustumCulled=false;this.m.renderOrder=3}
  // one frame: where the rail is, how the water leaves it, how hard
  step(now,p,out,carry,k,run){const L=this.last,n=L?Math.min(12,Math.max(1,Math.round((now-L.t)*HZ))):1;if(L&&now<=L.t)return;const b=this.b;this.run=(this.run||0);

@@ -8,7 +8,10 @@ export const BOARDS={
  fish:{name:'Fish 5\'8"',L:68,W:21,D:2.5,vol:34.5,n:16.2,t:16.4,wp:.54,rk:[3.4,1.5],tail:'swallow',fins:'keel',p:1.6,rail:.66,turn:.98,loose:.45,note:'5\'8" x 21" x 2 1/2", 35 liters. Flat and wide, so it flies in small waves and slides in big ones.'},
  long:{name:'Longboard 9\'2"',L:110,W:22.75,D:3,vol:70,n:18.2,t:14.8,wp:.51,rk:[4.4,3.2],tail:'square',fins:'single',p:2.1,rail:.72,turn:.60,loose:.30,note:'9\'2" x 22 3/4" x 3", 70 liters. Catches waves early and glides. Slow to turn, and the nose digs in if you stand up late.'}};
 // which one a surfer would take down to the beach
-export const FIT={small:'long',medium:'fish',big:'step',huge:'step'};
+export const FIT={small:'long',medium:'fish',roll:'long',big:'step',huge:'step'};
+// How far outside the break each one still gets into a wave, in wave sizes (32 is a good usual one). A long board floats high and slides in early, on the softest rollers too.
+// A short one sits low in the water: it needs a wave with a steep face, so a small or a rolling one goes by underneath. 0: not on this wave
+export const reach=(ride,S)=>{const soft=S.set&&S.set.same?0:S.size==='roll'?2:S.size==='small'?1:0;return ride==='long'?soft?44:38:ride==='fish'?[30,24,14][soft]:soft?0:ride==='short'?26:32};
 const herm=(P,x)=>{let i=0;while(i<P.length-2&&x>P[i+1][0])i++;const m=j=>j<=0?(P[1][1]-P[0][1])/(P[1][0]-P[0][0]):j>=P.length-1?(P[j][1]-P[j-1][1])/(P[j][0]-P[j-1][0]):(()=>{const a=(P[j][1]-P[j-1][1])/(P[j][0]-P[j-1][0]),b=(P[j+1][1]-P[j][1])/(P[j+1][0]-P[j][0]);return a*b<=0?0:2*a*b/(a+b)})();
  const [x0,y0]=P[i],[x1,y1]=P[i+1],h=x1-x0,t=(x-x0)/h,t2=t*t,t3=t2*t;return y0*(2*t3-3*t2+1)+m(i)*h*(t3-2*t2+t)+y1*(-2*t3+3*t2)+m(i+1)*h*(t3-t2)};
 export function shapeOf(k){const B=BOARDS[k],L=B.L*IN,W=B.W*IN,D=B.D*IN,f=12/B.L,p=B.p,q=v=>Math.pow(v/B.W,p),tip={squash:6.2,pin:1.2,swallow:12.2,square:7.5}[B.tail];
@@ -19,13 +22,26 @@ export function shapeOf(k){const B=BOARDS[k],L=B.L*IN,W=B.W*IN,D=B.D*IN,f=12/B.L
  return{B,L,W,D,wid,rock,thk:s=>D*foil(s),dome,liters:vol(),deck:x=>{const s=x/L+.46;return rock(s)+D*foil(s)*.62}}}
 const cache={};export const shape=k=>cache[k]||(cache[k]=shapeOf(k));
 const ART={sunset:{base:'#f4efe2',ink:'rgba(40,30,32,.82)'},lagoon:{base:'#2f97a0',ink:'rgba(246,242,228,.92)'},classic:{base:'#f1ead6',c:['#16324c','#c4452c'],ink:'rgba(22,50,76,.9)'},night:{base:'#14161a',c:['#e9e4d6','#0f7f86'],ink:'rgba(236,232,220,.92)'}};
-export function makeBoard(k,paint='sunset'){const S=shape(k),{B,L,W}=S,g=new T.BufferGeometry(),P=[],U=[],I=[],N=72,K=32,pw=(v,p)=>Math.sign(v)*Math.pow(Math.abs(v),p);
+// Surf wax: rubbed on by hand, so it is a rough coat of small clumps and smeared streaks that catches the light as bumps, thick where the feet go, thin toward the nose, with a clean border at the rails. And the grooves of the grip pad.
+const waxed=(m,k)=>{const lg=k==='long';m.onBeforeCompile=q=>{q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nattribute float _rail;varying float rl_;varying vec3 bp_;varying vec2 bu_;').replace('#include <begin_vertex>','#include <begin_vertex>\nrl_=_rail;bp_=position;bu_=uv;');
+ q.fragmentShader=q.fragmentShader.replace('#include <common>',`#include <common>
+ varying float rl_;varying vec3 bp_;varying vec2 bu_;float wh_,wm_,pd_;vec2 h2w(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.xx+p.yx)*p.yx*vec2(1.7,2.3)+p);}
+ float n2w(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(h2w(i).x,h2w(i+vec2(1.,0.)).x,f.x),mix(h2w(i+vec2(0.,1.)).x,h2w(i+1.).x,f.x),f.y);}
+ float clw(vec2 p,float am){vec2 i=floor(p);float h=0.;for(int a=-1;a<2;a++)for(int b=-1;b<2;b++){vec2 c=i+vec2(float(a),float(b)),r=h2w(c+7.);float R=.30+.45*r.y;if(fract(r.x*7.3+r.y*3.1)>am)continue;vec2 d=p-c-r;d.x*=.55+.45*fract(r.y*9.);h=max(h,sqrt(max(0.,1.-dot(d,d)/(R*R)))*(.5+.5*r.x));}return h;}`).replace('#include <map_fragment>',`#include <map_fragment>
+ wh_=0.;wm_=0.;pd_=0.;float px_=length(fwidth(bp_.xz)),nr_=1.-smoothstep(.0014,.0050,px_);
+ if(rl_>0.){float s=bu_.x,v=abs(bu_.y-.5);
+  ${lg?'':'pd_=step(.045,s)*step(s,.200)*(step(v,.09)+step(.11,v)*step(v,.285))*step(.012,rl_);'}
+  float n=n2w(bp_.xz*vec2(9.,13.)),e=smoothstep(.022,.040,rl_+.010*(n2w(bp_.xz*60.)-.5)),am=smoothstep(${lg?'.05,.12':'.215,.245'},s+.02*(n-.5))*smoothstep(${lg?'.93,.66':'.84,.56'},s+.10*(n-.5))*e;float pt_=n2w(bp_.xz*vec2(34.,26.)+3.)*.6+n2w(bp_.xz*vec2(85.,70.))*.4;am*=smoothstep(.18,.62,pt_*.75+n*.40)*.92;
+  if(am>.01){vec2 g=bp_.xz+.007*vec2(n2w(bp_.zx*70.),n2w(bp_.xz*70.+5.));float a=clw(g*128.,am*.52),b=clw(g*250.+20.,am*.55),a1=.55+(n2w(bp_.xz*7.+3.)-.5)*1.6;mat2 r=mat2(cos(a1),-sin(a1),sin(a1),cos(a1));vec2 sg=r*bp_.xz;float st=smoothstep(.66-.20*am,.86,n2w(sg*vec2(45.,430.)))*am*smoothstep(.35,.6,n2w(sg*vec2(21.,60.)+9.));
+   wh_=max(max(a,b*.5),st*.55);wm_=mix(am*.62,clamp(smoothstep(.0,.35,wh_)*.85+am*.12,0.,1.),nr_);float sh=mix(1.,mix(.72,1.06,smoothstep(.1,.8,wh_)),nr_),lt=smoothstep(.35,.7,dot(diffuseColor.rgb,vec3(.3,.55,.15)));diffuseColor.rgb*=1.-lt*mix(.30*am,.34*am*(1.-smoothstep(0.,.35,wh_)),nr_);diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.80,.785,.73),vec3(.74,.72,.655),lt)*sh,wm_*mix(.88,.62,lt*(1.-nr_)));}}`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.62,wm_);roughnessFactor=mix(roughnessFactor,.88,pd_);').replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+ {float b=wh_*.0030*nr_;if(pd_>.5){vec2 gg=abs(fract(vec2(bp_.x*88.+bp_.z*88.,bp_.x*88.-bp_.z*88.))-.5);b=-smoothstep(.36,.48,max(gg.x,gg.y))*.0016*nr_;}vec3 gx=vec3(dFdx(b),dFdy(b),0.),px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);vec3 r1=cross(py,normal),r2=cross(normal,px);float dt=dot(px,r1);vec3 sl=(gx.x*r1+gx.y*r2)*sign(dt)/max(abs(dt),1e-12);normal=normalize(normal-sl*min(1.,1.2/max(length(sl),1e-6)));}`).replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.clearcoat*=(1.-.85*wm_)*(1.-pd_);')};m.customProgramCacheKey=()=>'wax3'+k;return m};
+export function makeBoard(k,paint='sunset'){const S=shape(k),{B,L,W}=S,g=new T.BufferGeometry(),P=[],U=[],R=[],I=[],N=72,K=32,pw=(v,p)=>Math.sign(v)*Math.pow(Math.abs(v),p);
  for(let i=0;i<=N;i++){const s=Math.min(.9992,i/N),w=Math.max(.0015,S.wid(s)),t=S.thk(s)+.003,y=S.rock(s);for(let j=0;j<K;j++){const a=j/K*6.2832,c=Math.cos(a),n=Math.sin(a),z=pw(c,B.rail)*w,e=Math.abs(z)/w;let x=(s-.46)*L;
    if(B.tail==='swallow'&&s<.10)x+=(1-s/.10)*.10*Math.max(0,1-e*1.7);
-   const h=n>0?pw(n,.85)*t*.62*(1-S.dome*.62*c*c):pw(n,.7)*t*.38+.004*Math.cos(e*3.1);P.push(x,y+h,z);U.push(s,n>0?.5+z/W*.92:-1)}}
+   const h=n>0?pw(n,.85)*t*.62*(1-S.dome*.62*c*c):pw(n,.7)*t*.38+.004*Math.cos(e*3.1);P.push(x,y+h,z);R.push(n>0?w-Math.abs(z):-1);U.push(s,n>0?.5+z/W*.92:-1)}}
  for(let i=0;i<N;i++)for(let j=0;j<K;j++){const a=i*K+j,b=i*K+(j+1)%K;I.push(a,a+K,b,b,a+K,b+K)}
- const c0=P.length/3;P.push(-.46*L+(B.tail==='swallow'?.10:0),S.rock(0)+.006,0);U.push(0,.5);for(let j=0;j<K;j++)I.push(c0,j,(j+1)%K);
- g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();
+ const c0=P.length/3;P.push(-.46*L+(B.tail==='swallow'?.10:0),S.rock(0)+.006,0);U.push(0,.5);R.push(-1);for(let j=0;j<K;j++)I.push(c0,j,(j+1)%K);
+ g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setAttribute('_rail',new T.Float32BufferAttribute(R,1));g.setIndex(I);g.computeVertexNormals();
  const cw=2048,ch=600,c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d'),A=ART[paint]||ART.sunset,X=s=>s*cw,Y=z=>ch*(.5+z/W*.92);let sd=k.length*7+3;const rn=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
  x.fillStyle=A.base;x.fillRect(0,0,cw,ch);
  // a line that follows the outline, d meters in from the rail
@@ -42,10 +58,8 @@ export function makeBoard(k,paint='sunset'){const S=shape(k),{B,L,W}=S,g=new T.B
  x.fillStyle=paint==='night'?'rgba(170,40,36,.9)':'rgba(120,88,52,.70)';x.fillRect(0,ch/2-3,cw,6);x.fillStyle=paint==='night'?'rgba(255,240,205,.35)':'rgba(255,240,205,.30)';x.fillRect(0,ch/2-1,cw,1.5);
  x.save();x.translate(X(k==='long'?.62:.66),ch/2);x.scale(1,-1);x.rotate(Math.PI/2);x.font='italic 700 74px Georgia,"Times New Roman",serif';x.textAlign='center';x.fillStyle=A.ink;x.fillText(SIGN,0,-26);x.restore();
  // the grip pad: grooved foam in three pieces with a kick at the tail
- if(k!=='long'){const a=X(.045),w=X(.155),kick=X(.030);for(const[z,h]of[[ch*.215,ch*.175],[ch*.410,ch*.180],[ch*.610,ch*.175]]){x.fillStyle='#15171a';x.beginPath();x.roundRect(a,z,w,h,14);x.fill();for(let i=0;i<w/11;i++){x.fillStyle=i%2?'rgba(255,255,255,.075)':'rgba(0,0,0,.35)';x.fillRect(a+4+i*11,z+5,6,h-10)}x.fillStyle='rgba(120,126,134,.45)';x.fillRect(a+3,z+6,kick,h-12)}}
- // wax: small bumps, thick where the feet and chest go, rubbed gray
- for(let i=0;i<7600;i++){const s=(k==='long'?.16:.22)+rn()*(k==='long'?.66:.46),z=(rn()+rn()-1)*.82*S.wid(s),al=.07+rn()*.20;x.fillStyle=rn()<.18?`rgba(176,168,150,${al*.8})`:`rgba(255,253,246,${al})`;x.beginPath();x.arc(X(s),Y(z),1.2+rn()*3.4,0,7);x.fill()}
- const tx=new T.CanvasTexture(c);tx.wrapT=T.RepeatWrapping;tx.repeat.y=-1;tx.offset.y=1;tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=8;const G=new T.Group();G.add(new T.Mesh(g,new T.MeshPhysicalMaterial({map:tx,roughness:.46,specularIntensity:.40,clearcoat:.42,clearcoatRoughness:.12,side:T.DoubleSide})));
+ if(k!=='long'){const a=X(.045),w=X(.155),kick=X(.030);for(const[z,h]of[[ch*.215,ch*.175],[ch*.410,ch*.180],[ch*.610,ch*.175]]){x.fillStyle='#15171a';x.beginPath();x.roundRect(a,z,w,h,14);x.fill();x.fillStyle='#0b0c0e';x.fillRect(a+kick,z+3,7,h-6)}}
+ const tx=new T.CanvasTexture(c);tx.wrapT=T.RepeatWrapping;tx.repeat.y=-1;tx.offset.y=1;tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=8;const G=new T.Group();G.add(new T.Mesh(g,waxed(new T.MeshPhysicalMaterial({map:tx,roughness:.46,specularIntensity:.40,clearcoat:.42,clearcoatRoughness:.12,side:T.DoubleSide}),k)));
  const fm=new T.MeshPhysicalMaterial({color:0x14343c,roughness:.25,side:T.DoubleSide}),sh=new T.Shape();
  if(B.fins==='keel'){sh.moveTo(.06,0);sh.quadraticCurveTo(-.02,-.10,-.17,-.125);sh.quadraticCurveTo(-.13,-.05,-.15,0)}else{sh.moveTo(0,0);sh.quadraticCurveTo(-.04,-.09,-.115,-.115);sh.quadraticCurveTo(-.085,-.05,-.10,0)}
  const tl=-.46*L,F={thruster:[[tl+.29,1,1],[tl+.29,-1,1],[tl+.11,0,.95]],keel:[[tl+.25,1,1],[tl+.25,-1,1]],single:[[tl+.36,0,2.05]]}[B.fins];

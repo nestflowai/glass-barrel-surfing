@@ -1,10 +1,10 @@
 # Glass Barrel
 
-**A surfing game that runs in your browser.** Six famous waves on a computer or a phone, and nothing to install.
+**A surfing game that runs in your browser.** Seven real beaches and a wave pool, on a computer or a phone, with nothing to install.
 
 ### [Play it here](https://nestflowai.github.io/glass-barrel-surfing/)
 
-![Gameplay: a surfer in the barrel at sunset, then throwing spray off a turn](media/ride.gif)
+![Gameplay: a surfer in the barrel at Pipeline at sunset, coming out with both arms up, then hitting the lip](media/ride.gif)
 
 Paddle out, catch the wave early, drop in and try to stay in the barrel. Judges score every ride out of 10.
 
@@ -17,11 +17,13 @@ These are real photos. The Mentawais one shows a wave in the same islands as Mac
 | Wave | Where | What it's like |
 | --- | --- | --- |
 | Pipeline | Oahu, Hawaii | Heavy, hollow left, very close to the sand |
-| Teahupo'o | Tahiti | The heaviest wave of the six |
+| Teahupo'o | Tahiti | The heaviest wave here |
 | Lower Trestles | California | A clean peak, built for turns |
 | Macaronis | The Mentawais, Indonesia | Barrel off the takeoff, then a clean wall |
 | Jeffreys Bay | South Africa | A long, fast right. Hold your line and it keeps going |
 | Snapper Rocks | Gold Coast, Australia | A quick right over sand |
+| Devereux Beach | Marblehead, Massachusetts | Cold New England water. Pick the reef or the beach break |
+| The Glassworks | A wave pool we made up | The same perfect wave every time |
 
 **Play Now** picks a beach, a swell and a sky for you. **Free Surf** lets you pick the beach, then a ready-made day like Big barrels or Sunset, then the surfer and the board. Press Customize to set the size, the wind, the time of day and the weather yourself. Offshore wind holds the wave up and opens the barrel. Onshore wind makes it crumble.
 
@@ -51,11 +53,11 @@ V, Y or Triangle changes the camera. N and comma change the song, or right and l
 
 ### On a phone
 
-Hold it sideways. Your left thumb steers: put it anywhere on the left side and drag. The buttons are under your right thumb, and they change with what you're doing.
+Hold it sideways. If the app you opened it in won't let the page turn, the game turns itself after a few seconds. Your left thumb steers: put it anywhere on the left side and drag. The buttons are under your right thumb, and they change with what you're doing.
 
 | When | Buttons |
 | --- | --- |
-| Facing out to sea | Duck dive (hold it), Paddle, Look back, Skip |
+| Facing out to sea | Duck dive (hold it), Paddle, Look back, Skip (New wave in the pool) |
 | Facing the beach | Stand up, Paddle, Look back |
 | On the wave | Jump, Speed, Hold rail, Slow |
 | In the air | Grab, Spin left, Spin right |
@@ -88,11 +90,11 @@ Click the green **Code** button at the top, then **Download ZIP**. Unzip it, kee
 
 I'm not an engineer. Claude wrote the code.
 
-It started as one sentence, and what came back looked like a toy. So I played it, told Claude what was wrong, and played the next one. The first version I could play had no speed. Then the water looked fake, so we put our wave next to photos of the real Pipeline and fixed whatever looked the most fake. This is try 37.
+It started as one sentence, and what came back looked like a toy. So I played it, told Claude what was wrong, and played the next one. The first version I could play had no speed. Then the water looked fake, so we put our wave next to photos of the real Pipeline and fixed whatever looked the most fake. This is try 44.
 
-The code is Claude's. The surfers' faces were made with Higgsfield. For some beaches, AI set a real photo in motion. The rest of the photos and video are real, and the people who shot them are in the credits.
+The code is Claude's. The surfers' faces and the controller pictures were made with Higgsfield. For some beaches, AI set a real photo in motion. The rest of the photos and video are real, and the people who shot them are in the credits.
 
-**The prompt is in [PROMPT.md](PROMPT.md).** It won't give you this exact game, because this one took 37 tries. It's one prompt with what we learned along the way, so you can skip the bad versions. [Here's what it gave a brand new Claude](https://nestflowai.github.io/glass-barrel-surfing/example/) on the first try, with nothing changed.
+**The prompt is in [PROMPT.md](PROMPT.md).** It won't give you this exact game, because this one took 44 tries. It's one prompt with what we learned along the way, so you can skip the bad versions. [Here's what it gave a brand new Claude](https://nestflowai.github.io/glass-barrel-surfing/example/) on the first try, with nothing changed.
 
 ## Change it
 
@@ -107,12 +109,12 @@ Found a bug, or want a wave added? [Open an issue](../../issues) and say which b
 
 ## Credits
 
-Photos on this page, cropped with the names added: Matt Paul Catalano (Pipeline, also the picture you see when this page is shared), Olivier Dugornay, Ifremer (Teahupo'o), Reed Naliboff (Lower Trestles), Luke Cromwell (the Mentawais), William Veitch (Jeffreys Bay) and City of Gold Coast (Snapper Rocks).
+Photos on this page, cropped with the names added: Matt Paul Catalano (Pipeline, also the picture you see when this page is shared), Olivier Dugornay, Ifremer (Teahupo'o), Reed Naliboff (Lower Trestles), Luke Cromwell (the Mentawais), William Veitch (Jeffreys Bay), City of Gold Coast (Snapper Rocks) and Russell Smith (Devereux Beach).
 
-In the game: surf video on the home screen by Luke Cromwell and Daniel Torobekov. Teahupo'o photos by Olivier Dugornay (Ifremer), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), resized, one set in motion with AI. Maps contain modified Copernicus Sentinel data 2024-2026. The surfers' skin comes from [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), used under the MIT License. Every photographer, song and license is in [CREDITS.md](CREDITS.md).
+In the game: surf video on the home screen by Luke Cromwell and Daniel Torobekov. Teahupo'o photos by Olivier Dugornay (Ifremer), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), resized, one set in motion with AI. Maps contain modified Copernicus Sentinel data 2024-2026. The land around the beaches comes from real height measurements by Copernicus, NOAA and the U.S. Army Corps of Engineers. The surfers' skin comes from [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), used under the MIT License. Every photographer, song and license is in [CREDITS.md](CREDITS.md).
 
 ## License
 
 The code is [MIT](LICENSE), so you can use it, change it and share it. The photos, video, maps, faces and songs are not part of that. Each keeps its own license, listed in [CREDITS.md](CREDITS.md).
 
-The spots are real places. This game isn't connected to any of them, or to any surf brand or contest.
+The seven beaches are real places, and the wave pool isn't. This game isn't connected to any of them, or to any surf brand or contest.

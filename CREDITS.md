@@ -1,5 +1,7 @@
 # Credits
 
+A production by Nestflow AI.
+
 **White water, foam and splashes.** The fine detail is made from these photographs, all under the [Unsplash License](https://unsplash.com/license) (free to use and change). They were cropped, made to tile, turned to gray and mixed with drawn detail.
 
 | Where it is used | Photographer | Photo |
@@ -62,6 +64,10 @@ Home screen video: Luke Cromwell and Daniel Torobekov, via [Pexels](https://www.
 Teahupo'o photos: Olivier Dugornay (Ifremer), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), resized, one set in motion with AI.
 
 The maps contain modified Copernicus Sentinel data 2024-2026.
+
+The land around Devereux Beach uses heights from the NOAA National Centers for Environmental Information, and a 2010 coastal survey by the U.S. Army Corps of Engineers and NOAA.
+
+The mountains and far skylines are measured land heights, produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.
 
 These pictures and clips keep their own licenses and are not covered by the license of the code. Where it says so, the photo is real and AI made it move.
 
@@ -127,3 +133,7 @@ In the folder called `beaches`. The game shows them on the beach pages, with the
 | Teahupo'o, photo | Olivier Dugornay (Ifremer) | https://commons.wikimedia.org/wiki/File:Surf_sur_la_Vague_de_Teahupoo_(Tahiti)_(Ifremer_00783-89468_-_49345).jpg | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Teahupo'o, photo | Lucie Dawson | https://unsplash.com/photos/sea-wave-beside-rainbow-Z4arn7dEJCU | Unsplash License |
 | Tahiti, photo | byronetmedia | https://unsplash.com/photos/a-man-riding-a-wave-on-top-of-a-surfboard-vUg96ujmmVc | Unsplash License |
+| The Glassworks, pool water photo | Komet Flicker | https://www.pexels.com/photo/turquoise-water-in-pool-20774773/ | Pexels License |
+| Devereux Beach, photo | Russell Smith | https://unsplash.com/photos/a-person-holding-a-surfboard-on-a-beach-qIMO6Xeolvo | Unsplash License |
+| Marblehead Harbor, photo | todd kent | https://unsplash.com/photos/white-sailboats-in-sea-IQbe-ba26RI | Unsplash License |
+| Marblehead, photo | Russell Smith | https://unsplash.com/photos/AicEnYljCt0 | Unsplash License |

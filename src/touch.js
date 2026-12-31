@@ -3,7 +3,7 @@
 export const PHONE=(()=>{try{return /iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent)||matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches}catch(_){return false}})();
 // what each place does right now: [control, words, is this the moment for it]
 export function roles(r){const o=r.o;
- if(r.state==='out')return o.ph==='over'?[]:[['jump',o.yours&&o.face>0?'Turn to beach':o.face<0&&o.kind>2?'Stand up':'Duck dive',o.yours&&o.face>0||o.ph==='go'&&o.kind===1&&!o.pass&&!o.top_&&o.near<1.6&&Math.sin(r.psi)>.5],['pump','Paddle'],['behind','Look back'],['snap','Skip']];
+ if(r.state==='out')return o.ph==='over'?[]:[['jump',o.yours&&o.face>0?'Turn to beach':o.face<0&&o.kind===3?'Stand up':'Duck dive',o.yours&&o.face>0||o.ph==='go'&&o.kind===1&&!o.pass&&!o.top_&&o.near<1.6&&Math.sin(r.psi)>.5],['pump','Paddle'],['behind','Look back'],['snap',r.place_&&r.place_.pool?'New wave':'Skip']];
  if(r.state==='paddle')return[['jump','Stand up',r.f>.40],['pump','Paddle',r.f<.3],['behind','Look back']];
  if(r.state!=='ride'||r.sw)return[];
  if(r.air)return[['grab','Grab',1],['spinL','Spin left'],['spinR','Spin right']];

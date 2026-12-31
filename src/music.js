@@ -3,7 +3,7 @@
 // Who made them and what you may do with them: CREDITS.md
 import {safe} from './audio.js';
 // each loop is here twice, the same sound in two wrappers: .opus is a little smaller (the one-file game), .webm opens in more browsers (the website, see build.mjs)
-import f0 from './music/rock-theme.opus';import f1 from './music/alt-rock-song.opus';import f2 from './music/welcome-to-zombie-coast.opus';
+import {RAW} from './pack91.js';import f0 from './music/rock-theme.opus';import f1 from './music/alt-rock-song.opus';import f2 from './music/welcome-to-zombie-coast.opus';
 // from and to are the exact points of the loop, in seconds
 const PACKED=[
  {title:'Rock Theme',artist:'Alexandr Zhelanov',lic:'CC BY 4.0',use:'home',src:f0,from:.16679,to:62.32629},
@@ -16,7 +16,7 @@ export const firstOf=use=>Math.max(0,TRACKS.findIndex(t=>t.use===use)),songBy=t=
 const HUSH='data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQgAAACAgICAgICAgA==';
 export class Band{constructor(snd,onsong,onend){safe(this,['play','start','level','kick','hush']);this.snd=snd;this.onsong=onsong;this.onend=onend;this.k=-1;this.want=-1;this.mem={};this.two=[]}
  // load a loop once, then keep it. If this browser can not read it, the game simply goes on without
- load(t){if(this.mem[t.title]!==undefined)return;this.mem[t.title]=null;const s=t.src;let d;if(s.startsWith('data:')){const b=atob(s.slice(s.indexOf(',')+1)),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);d=Promise.resolve(a.buffer)}else d=fetch(s).then(r=>r.arrayBuffer());d.then(a=>this.snd.c.decodeAudioData(a)).then(x=>{this.mem[t.title]=x},()=>{})}
+ load(t){if(this.mem[t.title]!==undefined)return;this.mem[t.title]=null;const s=t.src;let d;if(RAW.has(s))d=Promise.resolve(RAW.get(s).slice().buffer);else if(s.startsWith('data:')){const b=atob(s.slice(s.indexOf(',')+1)),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);d=Promise.resolve(a.buffer)}else d=fetch(s).then(r=>r.arrayBuffer());d.then(a=>this.snd.c.decodeAudioData(a)).then(x=>{this.mem[t.title]=x},()=>{})}
  play(k){const c=this.snd.c;this.want=k;if(!c||c.state!=='running')return;if(k<0){if(this.k>=0)this.stop();return}const t=TRACKS[k];if(this.k===k)return;
   if(t.file&&!t.bad){if(this.k!==k)this.stream(k);return}const p=t.back||t;this.load(p);if(this.mem[p.title])this.start(k,p)}
  room(){const c=this.snd.c;if(!this.out){this.out=c.createGain();this.out.gain.value=0;this.lp=c.createBiquadFilter();this.lp.type='lowpass';this.lp.frequency.value=18000;this.out.connect(this.lp);this.lp.connect(this.snd.tap||c.destination)}this.stop();const g=this.g=c.createGain(),t=c.currentTime;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+.4);g.connect(this.out);this.v=-1;return g}
@@ -33,5 +33,5 @@ export class Band{constructor(snd,onsong,onend){safe(this,['play','start','level
  hush(off){this.off=off;const a=this.a;if(!a)return;if(off)a.pause();else if(!a.ended)this.go(a)}
  stop(){const c=this.snd.c;if(this.g&&c){const t=c.currentTime;this.g.gain.cancelScheduledValues(t);this.g.gain.setTargetAtTime(0,t,.12);if(this.s)this.s.stop(t+.8)}if(this.a){const a=this.a;a.onended=a.onerror=a.oncanplay=null;if(a.solo)a.pause();else this.e.t=setTimeout(()=>a.pause(),600)}this.s=this.a=this.g=null;this.k=-1}
  // muffled under water, like the rest of the world
- level(v,under){if(!this.out)return;const t=this.snd.c.currentTime;if(this.a&&this.a.solo){const w=v*(under?.35:1);this.a.volume+=(w-this.a.volume)*.12}if(v!==this.v){this.v=v;this.out.gain.setTargetAtTime(v,t,.35)}if(under!==this.u){this.u=under;this.lp.frequency.setTargetAtTime(under?420:18000,t,.08)}}
+ level(v,under,tube=0){if(window.DETAILS&&window.DETAILS.music===0)tube=0;if(!this.out)return;const t=this.snd.c.currentTime;if(this.a&&this.a.solo){const w=v*(under?.35:1);this.a.volume+=(w-this.a.volume)*.12}if(v!==this.v){this.v=v;this.out.gain.setTargetAtTime(v,t,.35)}const k=Math.round(20*Math.min(1,Math.max(0,(tube-.25)/.6)))/20,f=under?420:18000*Math.pow(750/18000,k);if(f!==this.f){const up=f>(this.f||0);this.f=f;this.lp.frequency.setTargetAtTime(f,t,up?.12:.22)}}
 }
