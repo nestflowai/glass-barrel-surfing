@@ -8,7 +8,7 @@ export const REGIONS=[
  {k:'caribbean',name:'Caribbean',look:[20,-68],beaches:['trespalmas'],soon:{name:'Rincón',at:[18.3497,-67.2684]},pic:'r/caribbean',line:'Rincón, Puerto Rico. A long open right that wakes up when the big swells come.',later:'Rincón in Puerto Rico is next. It is not built yet.'},
  {k:'africa',name:'Africa',look:[-14,22],beaches:['jbay'],pic:'r/africa',line:'One of the longest, fastest rights on earth.'},
  {k:'asia',name:'Asia',look:[6,104],beaches:['macaronis'],pic:'r/asia',line:'A perfect left in the Mentawai Islands of Indonesia.'},
- {k:'australia',name:'Australia',look:[-22,143],beaches:['snapper'],pic:'r/australia',line:'A quick right over sand that can run for a very long way.'}];
+ {k:'australia',name:'Australia',look:[-22,143],beaches:['bells','snapper'],pic:'r/australia',line:'A big, powerful right under the cliffs of Victoria, and a quick one over sand on the Gold Coast.'}];
 export const BEACHES={
  pipeline:{name:'Pipeline',place:'Oahu, Hawaii',at:[21.66,-158.05],home:'rash',best:'barrels',note:'Heavy, hollow left over a shallow reef, very close to the sand.',f:['Left','Reef','4 to 15 ft','Oct to Mar']},
  teahupoo:{name:"Teahupo'o",place:'Tahiti, French Polynesia',at:[-17.87,-149.25],home:'rash',best:'barrels',note:'The heaviest wave of them all. The whole ocean folds over the reef.',f:['Left','Reef','4 to 12 ft','Apr to Oct']},
@@ -17,6 +17,7 @@ export const BEACHES={
  trespalmas:{name:'Rincón',place:'Puerto Rico',at:[18.3497,-67.2684],home:'shorts',best:'barrels',note:"Tres Palmas is Puerto Rico's big wave. It only wakes up at double overhead, then a long open right runs down the outer reef.",f:['Right','Outer reef','8 to 20 ft','Nov to Mar']},
  jbay:{name:'Jeffreys Bay',place:'Supertubes, South Africa',at:[-34.03,24.93],home:'suit',best:'long',note:'Hold your line and it keeps going.',f:['Right','Rock point','5 to 15 ft','May to Sep']},
  macaronis:{name:'Macaronis',place:'Mentawais, Indonesia',at:[-2.78,99.98],home:'rash',best:'sunset',note:'Barrel off the takeoff, then a clean wall into a calm channel.',f:['Left','Coral reef','3 to 12 ft','Apr to Oct']},
+ bells:{name:'Bells Beach',place:'Victoria, Australia',at:[-38.369,144.283],home:'suit',best:'long',note:'Long, powerful walls off the headland, and now and then a barrel. Its Easter contest goes back to 1962.',f:['Right','Rock reef','4 to 15 ft','Mar to Oct']},
  snapper:{name:'Snapper Rocks',place:'Gold Coast, Australia',at:[-28.16,153.55],home:'shorty',best:'long',note:'The start of the Superbank.',f:['Right','Sand','4 to 6 ft','Dec to Aug']},
  glassworks:{name:'The Glass House',place:'Moose Creek, Alaska',at:[64.71,-147.16],home:'shorts',best:'p_glass',pool:1,note:'Palm trees and warm water under glass. The same perfect wave every time.',f:['Same wave','Pool floor','To head high','Any day']}};
 // Devereux has two breaks. This is the second one
@@ -54,7 +55,7 @@ export const WHO={man:'Man',woman:'Woman'};
 export const OUTFITS={man:{shorts:'Boardshorts',rash:'Rash guard',shorty:'Shorty wetsuit',suit:'Full wetsuit',hood:'Hooded wetsuit'},woman:{swim:'Bikini',mix:'Bikini top and boardshorts',rash:'Rash guard',shorty:'Shorty wetsuit',suit:'Full wetsuit',hood:'Hooded wetsuit'}};
 export const INKS={black:'Black',reef:'Reef red',lagoon:'Lagoon',sun:'Sunburst',ink:'Midnight',palm:'Palm'};
 export const BOARDS={short:["Shortboard 6'0\"",'Quick and loose. At home from waist high to double overhead.'],step:["Step-up 6'6\"",'Longer, for early drops and holding on in big barrels.'],fish:["Fish 5'8\"",'Flat and wide, so it flies in small waves and slides in big ones.'],long:["Longboard 9'2\"",'Catches waves early and glides. Slow to turn.']};
-export const PAINTS={sunset:'Sunset fade',lagoon:'Lagoon tint',classic:'Clear and pinline',night:'Black carbon'};
+import {DESIGNS} from '../boardart.js';export const PAINTS=Object.fromEntries(Object.entries(DESIGNS).map(([k,d])=>[k,d.name]));
 export const STANCES={regular:['Regular','Your left foot is in front. You face the wave on rights.'],goofy:['Goofy','Your right foot is in front. You face the wave on lefts.']};
 export const FILMS=[
  {place:'The Mentawais, Indonesia',by:'Luke Cromwell'},

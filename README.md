@@ -1,6 +1,6 @@
 # Glass Barrel
 
-**A surfing game that runs in your browser.** Eight real beaches and counting, plus a wave pool, on a computer or a phone, with nothing to install.
+**A surfing game that runs in your browser.** Nine real beaches and counting, plus a wave pool, on a computer or a phone, with nothing to install.
 
 ### [Play it here](https://nestflowai.github.io/glass-barrel-surfing/)
 
@@ -23,6 +23,7 @@ These are real photos. The Mentawais one shows a wave in the same islands as Mac
 | Macaronis | The Mentawais, Indonesia | Barrel off the takeoff, then a clean wall |
 | Jeffreys Bay | South Africa | A long, fast right. Hold your line and it keeps going |
 | Snapper Rocks | Gold Coast, Australia | A quick right over sand |
+| Bells Beach | Victoria, Australia | Long, powerful walls under the cliffs, and now and then a barrel |
 | Devereux Beach | Marblehead, Massachusetts | Cold New England water. Pick the reef or the beach break |
 | The Glass House | A wave pool we made up, set in Moose Creek, Alaska | Palm trees and warm water under glass, with snow and spruce outside. The same perfect wave every time |
 
@@ -30,7 +31,7 @@ These are real photos. The Mentawais one shows a wave in the same islands as Mac
 
 **Free Surf** has no clock. Spin the globe, pick a part of the world, then a beach. Next, pick a ready-made day like Big barrels or Sunset, or press **Build your own** to set the size, the kind of wave, the weather and the time of day. Wind off the land holds the wave up and opens the barrel. Wind off the sea makes it crumble.
 
-Then pick the surfer, what they wear, the board and which foot goes in front. You can turn the surfer around to see them from every side. In a hurry? Press **Paddle out** on any of those pages and go.
+Then pick the surfer, what they wear, the board, one of seven board designs, and which foot goes in front. You can turn the surfer around to see them from every side. In a hurry? Press **Paddle out** on any of those pages and go.
 
 Want to compete? On the surfer page, set Session to Contest heats. Three waves a heat, your best two count, and four heats wins the title.
 
@@ -79,7 +80,7 @@ After a wave, press **Watch it again** on the score card, or T on a keyboard. Yo
 
 **Hit the lip** by riding up hard to the top of the wave. Go fast enough and you fly off it. Let go to land back on the wave, or keep holding up to ride out over the back. Near the end of the wave, pushing the stick toward the wave takes you over too. Your board slows down and sinks, and you paddle back out from there.
 
-**Pump for speed** by timing it. Each push takes about half a second to build back up, so tapping fast won't help. It pays the most when you're low on the wave, coming off a turn.
+**Pump for speed** by timing it. Each push takes about half a second to build back up, so tapping fast won't help. It pays the most when you're low on the wave, coming off a turn. It works on small waves too.
 
 **Turn a full 360** by getting some speed, then holding a hard carve and not letting go. On a phone, drag your thumb far to one side and keep it there.
 
@@ -87,13 +88,15 @@ After a wave, press **Watch it again** on the score card, or T on a keyboard. Yo
 
 **Save your arms.** Paddling hard tires you out, and rough water does it faster. Hold the paddle button to go easy, or lie still, and your arms come back. In the wave pool they hardly tire at all.
 
+**Look around under water** when you duck dive. Every beach has its own sea floor, with coral, rock, sand or weed, and some have fish. The reefs at Rincón and Pipeline follow real depth surveys.
+
 **Skip ahead** puts you as far out as you can be and still catch the next wave, already facing the beach. All you have to do is paddle. If you drift too far out to catch anything, the game tells you, and you paddle back in.
 
 **Three tips for your first wave**
 
 1. Start paddling before the wave reaches you, and stand up as it lifts you.
 2. Drop down the face first. That's where your speed comes from.
-3. In the barrel, slow down to stay deep. If the foam starts catching you, pump to get out.
+3. In the barrel, slow down to stay deep. Hold the rail and you keep your line in there for about five seconds, then slide out in front. If the foam starts catching you, pump to get out.
 
 On a computer, it's been tested in Chrome on Windows with a keyboard and a controller. Macs and Firefox haven't been tested yet. Phone buttons are the newest part, so if something feels off, tell me which phone you're on.
 
@@ -111,11 +114,11 @@ Click the green **Code** button at the top, then **Download ZIP**. Unzip it, kee
 
 I'm not an engineer. Claude wrote the code.
 
-It started as one sentence, and what came back looked like a toy. So I played it, told Claude what was wrong, and played the next one. The first version I could play had no speed. Then the water looked fake, so we put our wave next to photos of the real Pipeline and fixed whatever looked the most fake. This is try 58.
+It started as one sentence, and what came back looked like a toy. So I played it, told Claude what was wrong, and played the next one. The first version I could play had no speed. Then the water looked fake, so we put our wave next to photos of the real Pipeline and fixed whatever looked the most fake. This is try 59.
 
 The code is Claude's. The surfers' faces, the controller pictures and every picture of The Glass House were made with Higgsfield. So were the big menu pictures of Pipeline, Lower Trestles, Jeffreys Bay, Macaronis and Snapper Rocks, and the game says so under each one. For some beaches, AI set a real photo in motion. The rest of the photos and video are real, and the people who shot them are in the credits.
 
-**The prompt is in [PROMPT.md](PROMPT.md).** It won't give you this exact game, because this one took 58 tries. It's one prompt with what we learned along the way, so you can skip the bad versions. [Here's what it gave a brand new Claude](https://nestflowai.github.io/glass-barrel-surfing/example/) on the first try, with nothing changed.
+**The prompt is in [PROMPT.md](PROMPT.md).** It won't give you this exact game, because this one took 59 tries. It's one prompt with what we learned along the way, so you can skip the bad versions. [Here's what it gave a brand new Claude](https://nestflowai.github.io/glass-barrel-surfing/example/) on the first try, with nothing changed.
 
 ## Change it
 
@@ -124,18 +127,18 @@ npm install
 node build.mjs
 ```
 
-That builds `index.html` and the `files` folder again. The code is in `src`, and the pictures for the menus are in `menus`. It uses [three.js](https://threejs.org) to draw everything. Each beach is one entry in `src/days.js` plus its pictures, so adding your local spot is a good first change.
+That builds `index.html` and the `files` folder again. The code is in `src`, and the pictures for the menus are in `menus`. Bells Beach loads from its own small file in `beaches` when you pick it. It uses [three.js](https://threejs.org) to draw everything. Each beach is one entry in `src/days.js` plus its pictures, so adding your local spot is a good first change.
 
 Found a bug, or want a wave added? [Open an issue](../../issues) and say which browser you're on.
 
 ## Credits
 
-Photos on this page, cropped with the names added: Matt Paul Catalano (Pipeline, also the picture you see when this page is shared), Olivier Dugornay, Ifremer (Teahupo'o), Reed Naliboff (Lower Trestles), Shawn Harrison, U.S. Geological Survey (Rincón), Luke Cromwell (the Mentawais), William Veitch (Jeffreys Bay), City of Gold Coast (Snapper Rocks) and Russell Smith (Devereux Beach).
+Photos on this page, cropped with the names added: Matt Paul Catalano (Pipeline, also the picture you see when this page is shared), Olivier Dugornay, Ifremer (Teahupo'o), Reed Naliboff (Lower Trestles), Shawn Harrison, U.S. Geological Survey (Rincón), Luke Cromwell (the Mentawais), William Veitch (Jeffreys Bay), City of Gold Coast (Snapper Rocks), Doug Bagg (Bells Beach) and Russell Smith (Devereux Beach).
 
-In the game: surf video on the home screen by Luke Cromwell, Sean Johnston and Lukas Rodriguez. The globe is made from NASA pictures of the earth. Teahupo'o photos by Olivier Dugornay (Ifremer), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), resized, one set in motion with AI. Maps contain modified Copernicus Sentinel data 2024-2026. The land around the beaches comes from real height measurements by Copernicus, NOAA and the U.S. Army Corps of Engineers. Many of the plants, rocks and sand on the land were made from free models and photos by [Poly Haven](https://polyhaven.com). The surfers' skin comes from [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), used under the MIT License. Every photographer, song, sound recording and license is in [CREDITS.md](CREDITS.md).
+In the game: surf video on the home screen by Luke Cromwell, Sean Johnston and Lukas Rodriguez. The globe is made from NASA pictures of the earth. Teahupo'o photos by Olivier Dugornay (Ifremer), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), resized, one set in motion with AI. Maps contain modified Copernicus Sentinel data 2024-2026. The land around the beaches comes from real height measurements by Copernicus, NOAA, the U.S. Army Corps of Engineers and Geoscience Australia ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed for the game). The paths and roofs at Bells use Overture Maps data, © OpenStreetMap contributors ([ODbL](https://opendatacommons.org/licenses/odbl/)). Many of the plants, rocks, buildings and sand were made from free models and photos by [Poly Haven](https://polyhaven.com). The surfers' skin comes from [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), used under the MIT License. Every photographer, song, sound recording and license is in [CREDITS.md](CREDITS.md).
 
 ## License
 
 The code is [MIT](LICENSE), so you can use it, change it and share it. The photos, video, maps, faces and songs are not part of that. Each keeps its own license, listed in [CREDITS.md](CREDITS.md).
 
-The eight beaches are real places, and the wave pool isn't. This game isn't connected to any of them, or to any surf brand or contest.
+The nine beaches are real places, and the wave pool isn't. This game isn't connected to any of them, or to any surf brand or contest.

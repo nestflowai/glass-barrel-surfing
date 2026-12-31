@@ -17,6 +17,8 @@ A production by Nestflow AI.
 
 **Plants, rocks and sand on the land.** Pictures of detailed models, taken in Blender with the light from six sides. From [Poly Haven](https://polyhaven.com), CC0: the models island_tree_01, island_tree_02, island_tree_03, didelta_spinosa, pachira_aquatica_01, searsia_lucida and othonna_cerarioides, and the ground photos coast_sand_01, aerial_beach_01, rock_face_03, rock_boulder_dry and forrest_ground_01. The coconut palms and the Norfolk pine are our own models.
 
+**Buildings on the shore.** Our own models, no real business names or logos. Surface photos from [Poly Haven](https://polyhaven.com), CC0: roof_slates_02, corrugated_iron_02, worn_corrugated_iron, clay_roof_tiles_02, grey_roof_tiles_02, thatch_roof_angled, painted_plaster_wall, weathered_planks, wood_planks_grey, wood_plank_wall, blue_painted_planks, white_planks_clean, concrete_wall_004 and brick_wall_006.
+
 **Surfers.** Bodies from MakeHuman data in the npm package `ara3d-data`, CC0. The man and the woman are not real people: their heads were made with AI (photos with Seedream 5.5, 3D with Hunyuan3D 3.1, on Higgsfield), then rebuilt and fitted to the bodies by code. The board shorts were cut, sewn and draped by a cloth simulation written for this game.
 
 **Skin.** Body skin derived from Microsoft Rocketbox (https://github.com/microsoft/Microsoft-Rocketbox), used under the MIT License:
@@ -86,6 +88,10 @@ Real recordings from [Freesound](https://freesound.org), by way of the FSD50K co
 The Tres Palmas photos are in the public domain: Shawn Harrison, U.S. Geological Survey (https://www.usgs.gov/media/images/tres-palmas-rincon-puerto-rico), and Stacy Hall (https://commons.wikimedia.org/wiki/File:Steps_Beach_Rincon.JPG).
 
 The land and reef at Tres Palmas use heights and depths from a NOAA laser survey. The trees, fields and houses there were placed from modified Copernicus Sentinel data.
+
+The Bells Beach menu photo: Doug Bagg, https://unsplash.com/photos/a-view-of-a-beach-with-a-cliff-in-the-background-Qphgjl48i2o, Unsplash License, cropped and resized.
+
+The land at Bells Beach uses the 5 metre laser survey of Australia, © Commonwealth of Australia (Geoscience Australia) 2015, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed for the game. The hills farther away are Copernicus WorldDEM-30 (the wording and the liability sentence are already below). The roads, paths, stairs and roofs come from the Overture Maps Foundation, with data © OpenStreetMap contributors ([ODbL](https://opendatacommons.org/licenses/odbl/)), Microsoft and Esri Community Maps. The map data for them in `src/bellsdata.js` is shared under the ODbL. Where the waves break and the edge of the reef were measured on pictures that contain modified Copernicus Sentinel data.
 
 Teahupo'o photos: Olivier Dugornay (Ifremer), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), resized, one set in motion with AI.
 
@@ -163,6 +169,7 @@ The pictures and clips of the menus are files in the folder called `menus`. They
 | Home, clip 3, Pipeline | Lukas Rodriguez | https://www.pexels.com/video/17517258/ | Pexels License |
 | Home, clip 4, Indonesia | Luke Cromwell | https://www.pexels.com/video/30319710/ | Pexels License |
 | Beach: Tres Palmas | Shawn Harrison, U.S. Geological Survey | https://www.usgs.gov/media/images/tres-palmas-rincon-puerto-rico | Public domain |
+| Beach: Bells Beach | Doug Bagg | https://unsplash.com/photos/a-view-of-a-beach-with-a-cliff-in-the-background-Qphgjl48i2o | Unsplash License |
 
 Made with AI (Higgsfield): the pictures of Pipeline, Lower Trestles, Jeffreys Bay, Macaronis and Snapper Rocks, and every picture of The Glass House, which is a made up place. They were matched to real photos and to maps that contain modified Copernicus Sentinel data.
 
@@ -214,3 +221,16 @@ In the folder called `beaches`. The game shows them on the beach pages, with the
 | Devereux Beach, photo | Russell Smith | https://unsplash.com/photos/a-person-holding-a-surfboard-on-a-beach-qIMO6Xeolvo | Unsplash License |
 | Marblehead Harbor, photo | todd kent | https://unsplash.com/photos/white-sailboats-in-sea-IQbe-ba26RI | Unsplash License |
 | Marblehead, photo | Russell Smith | https://unsplash.com/photos/AicEnYljCt0 | Unsplash License |
+
+## The underwater world
+
+| What | Who | Where | License |
+|---|---|---|---|
+| Fish: sergeant major and striped parrotfish, cut from a photo | Karl Callwood | https://unsplash.com/photos/6weUNvdwz3w | Unsplash License |
+| Fish: ocean surgeonfish, cut from a photo | Karl Callwood | https://unsplash.com/photos/2jZY2KUofY8 | Unsplash License |
+| Fish: blue tang, cut from a photo | Martin Hayes | https://unsplash.com/photos/sMhO-Beh_SM | Unsplash License |
+| Rock and sand surfaces: coral_mud_01, coast_sand_01 | Poly Haven | https://polyhaven.com | CC0 |
+| Corals, sea fans, sponges, rocks, stones, weeds, the other fish, the turtle and the stingray | Built for this game | | Ours |
+| Shape of the reef at Rincón | NOAA | Laser depth survey | Public domain |
+| Shape of the reef at Pipeline | U.S. Army Corps of Engineers | Depth survey | Public domain |
+| Outline of the reef at Teahupo'o (the depths are estimated) | Contains modified Copernicus Sentinel data 2025 | Drawn from satellite pictures | Copernicus free and open data |

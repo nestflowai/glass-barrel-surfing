@@ -12,7 +12,7 @@ const fan=(ground,mask,nx=820,ny=190)=>{const X0=-190,Z0=-230,pos=[],col=[],uv=[
 const open_=(x,z)=>x>-850&&x<22&&z<(x>-560?(x>-20?26:70):mix(-60,70,ss(-850,-640,x)))||x>-600&&x<-560&&z<90;
 // the lighthouse, from its published coordinates
 const LX=1134,LZ=1530;
-export function devereux(K){const{terrain,inst,put,leafy,pine,plm,rockM,box,tris,GL,rnd,rr,ground,nz,fb,wl,mat,grp,HP,HN,HC}=K;
+export function devereux(K){const{terrain,inst,put,leafy,pine,plm,rockM,box,tris,GL,rnd,rr,ground,nz,fb,wl,mat,grp,HP,HN,HC,bld,br,of}=K;
  // a boulder. d: how finely it is cut (0 to 4), rough: how broken up it is
  const rockG=(k,sq=.8,d=1,rough=.75,cut=0)=>{let g=new T.IcosahedronGeometry(1,d);if(cut&&g.index)g=g.toNonIndexed();const p=g.attributes.position,C=[];for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),n=1-rough*.5+rough*fb(x*1.3+k*7+5,y*1.3+z*1.1+9)+rough*.28*nz(x*4+k,z*4+y*3)+(d>2?rough*.12*nz(x*11+k,z*11+y*9):0);p.setXYZ(i,x*n,y*n*sq,z*n);C.push(.5,.5,.5,0)}g.computeVertexNormals();g.setAttribute('color',new T.Float32BufferAttribute(C,4));return g};
  // a roof with two slopes and closed ends. L along the ridge, w across it, h high, o: how far it hangs over
@@ -59,13 +59,9 @@ export function devereux(K){const{terrain,inst,put,leafy,pine,plm,rockM,box,tris
  // the low rock out in the bay, dark and wet, awash in a big swell
  inst(rockG(21,.6,2,1,1),dark,9,(i,o)=>{const x=-200-1197+rr(-9,9),z=-185-508+rr(-5,5);o.position.set(x,-.3,z);o.scale.set(rr(4,8),rr(1.6,3),rr(3,6));o.rotation.y=rr(0,6)});
  // ---- New England houses: clapboard and shingle, steep dark roofs, chimneys, small windows in rows
- const wall=[[.42,.415,.395],[.42,.415,.395],[.235,.228,.212],[.165,.140,.110],[.195,.225,.240],[.305,.280,.220],[.115,.135,.155],[.360,.340,.285],[.140,.058,.045],[.250,.235,.205]],roof=[[.052,.052,.056],[.082,.079,.076],[.098,.080,.064],[.062,.070,.070]],WH=[.44,.435,.415];
- const home=(x,z,ry,s,full)=>{const y=ground(x,z)-.6,w=rr(10,15)*s,d=rr(7.5,9.5)*s,h=(rnd()<.75?6.0:3.7)*s,c=wall[Math.floor(rnd()*10)],rf=roof[Math.floor(rnd()*4)],turn=rnd()<.35,cs=Math.cos(ry),sn=Math.sin(ry),P=(a,b)=>[x+a*cs+b*sn,z-a*sn+b*cs],B=(a,yy,b,ww,hh,dd,cc)=>{const[p,q]=P(a,b);box(p,yy,q,ww,hh,dd,cc,ry)},R=(a,yy,b,L,ww,hh,o,q)=>{const[p,r_]=P(a,b);roof_(p,yy,r_,L,ww,hh,o,ry+q,rf,c)};
-  const cross=!turn&&rnd()<.6,rh=(turn?w*.42:d*.44);B(0,y+h/2,0,w,h,d,c);if(turn)R(0,y+h,0,d,w,rh,.4,Math.PI/2);else R(0,y+h,0,w,d,rh,.4,0);
-  B(w*rr(-.35,.35),y+h+rh*.9,d*.15,.9,2.2,.8,[.150,.066,.048]);const top=h>5?2:1,fl=2.9*s;const wn=(a,yy,b,k)=>{if(full)B(a,yy,b-.03,1.25,1.75,.08,WH);B(a,yy,b-.08,.95,1.45,.08,GL)};
-  for(let f=0;f<top;f++){const n=Math.round(w/(full?2.4:3.4));for(let i=0;i<n;i++)wn(-w/2+(i+.5)*w/n,y+1.9+f*fl,-d/2);if(full)for(const k of[-1,1])for(const b of[-.25,.25])B(k*(w/2+.05),y+1.9+f*fl,b*d,.08,1.45,.95,GL)}if(turn&&h>5)wn(0,y+h+rh*.3,-d/2);
-  if(cross){const gw=w*rr(.30,.42),a=w*rr(-.26,.26);B(a,y+h/2,-d/2-1.1,gw,h,2.4,c);R(a,y+h,-d/2+d*.12,d*.25+4.6,gw,gw*.44,.3,Math.PI/2);wn(a,y+h*.72,-d/2-2.3);wn(a,y+h*.28,-d/2-2.3);if(h>5)wn(a,y+h+.5,-d/2-2.3)}
-  if(full&&rnd()<.6){const u=cross?1.1:0;B(0,y+2.95,-d/2-1.5-u,w*.9,.2,2.8,rf);for(const k of[-.43,-.15,.15,.43])B(k*w,y+1.5,-d/2-2.7-u,.18,2.9,.18,WH)}};
+ const WH=[.44,.435,.415];
+ const SH=[[1,1,1],[.86,.80,.70],[1.12,1.1,1.05],[.72,.84,.92]],CL=[[1,1,1],[1,1,1],[.56,.62,.70],[.86,.80,.60],[.62,.70,.58],[.55,.22,.17],[.80,.86,.92]],RF=[[1,1,1],[.8,.78,.76],[1.15,1.05,.95]];
+ const home=(x,z,ry,s,full)=>{const a=BLR();bld(a<.5?'ne1':'ne2',x+Math.sin(ry)*-4,z-Math.cos(ry)*4,{ry,s:s*.94,w:of(a<.5?SH:CL),rf:of(RF)})},BLR=()=>br(0,1);
  // a normal to the waterline points out to sea, so the houses along the rocks look at the water
  const spotsUsed=[],free=(x,z,r)=>{for(const p of spotsUsed)if(Math.hypot(p[0]-x,p[1]-z)<r)return false;spotsUsed.push([x,z]);return true};
  const seaward=x=>Math.atan2(-(wl(x+14)-wl(x-14)),28);
@@ -82,7 +78,7 @@ export function devereux(K){const{terrain,inst,put,leafy,pine,plm,rockM,box,tris
  inst(leafy(4,.55,[.070,.058,.030]),plm,1300,(i,o)=>{const e=i<560,x=e?rr(16,470):i<740?rr(-1100,-760):rr(-1000,-600),z=i>=1000?wl(Math.min(o.X=rr(24,540),520))+rr(40,420):i>=740?rr(60,400):wl(x)+(e?(x<70?rr(60,130):rr(13,36)):rr(34,70)),s=i>=1000?rr(2,3.6):rr(.9,2.3);put(o,i>=1000?o.X:x,z,s);o.rotation.y=rr(0,6)});
  // ---- the far shores: the rest of the Neck out to the lighthouse, and the town along the other side of the harbor. Plain homes, trees and docks, small from everywhere you can be
  const neck=(x,z)=>x>-60+z*.42&&z<1510,far=(x,z)=>z>400||x>505;
- const cot=(x,z,ry,s)=>{const y=ground(x,z)-.6,w=rr(10,16)*s,d=rr(8,10)*s,h=(rnd()<.7?6.2:4)*s,c=wall[Math.floor(rnd()*10)];box(x,y+h/2,z,w,h,d,c,ry);roof_(x,y+h,z,w,d,d*.42,.4,ry,roof[Math.floor(rnd()*4)],c);const cs=Math.cos(ry),sn=Math.sin(ry);for(const k of[-1,1])for(let i=0;i<3;i++){const a=(i-1)*w*.3,b=k*(d/2+.05);box(x+a*cs+b*sn,y+h*.55,z-a*sn+b*cs,1.1,h*.55,.1,GL,ry)}};
+ const cot=(x,z,ry,s)=>home(x,z,ry,s);
  {let a=0,b=0;for(let i=0;i<6000&&(a<230||b<300);i++){const e=i%2,x=e?rr(60,1190):rr(-1350,240),z=e?rr(-40,1470):rr(420,1950);if(e?a>=230:b>=300)continue;if(!far(x,z)||e&&!neck(x,z)||!e&&x>-60+z*.42||ground(x,z)<2.6||Math.hypot(x-LX,z-LZ)<150||!free(x,z,e?23:20))continue;e?a++:b++;cot(x,z,rr(-.7,.7)+(rnd()<.3?1.57:0),rr(.95,1.3))}}
  {const spot=(o,s)=>{let x,z,h,k=0;do{const e=rnd()<.5;x=e?rr(60,1160):rr(-1350,240);z=e?rr(-40,1460):rr(420,1950);h=ground(x,z);k++}while(k<60&&(!far(x,z)||h<3||Math.hypot(x-LX,z-LZ)<215));put(o,x,h<2.4||!far(x,z)?-900:z,s);if(h<2.4||!far(x,z))o.position.y=-60};
   for(const[c,b]of[[[.058,.049,.037],2],[[.080,.052,.029],2],[[.030,.038,.020],2]])inst(leafy(b,1.5,c),plm,470,(i,o)=>{const s=rr(4.2,7);spot(o,s);o.scale.y=s*rr(1,1.35);o.rotation.y=rr(0,6)});

@@ -44,12 +44,15 @@ export function makeStudio(wd){
   off(){if(!was)return;api.stance('');const R=sf.root,w=was;was=null;w.p.add(R);R.position.copy(w.pos);R.quaternion.copy(w.q);sf.body.scale.z=w.z;sf.body.visible=w.vis;sf.body.position.copy(w.bp);sf.body.quaternion.copy(w.bq);sf.board.visible=w.bv;for(const[c,v]of w.kids)c.visible=v;for(const[m,[a,b,c]]of w.sh){m.castShadow=a;m.receiveShadow=b;m.frustumCulled=c}if(w.flip)sf.turn(true);sf.cur.breath=0},
   // the shaders for this light are made while another page is still open
   async warm(){const had=!!was;api.on();hide();const o=r.getRenderTarget(),tm=r.toneMapping;r.toneMapping=T.NoToneMapping;r.setRenderTarget(rt);const a=r.compileAsync(s,cam);r.setRenderTarget(null);const b=r.compileAsync(qs,qc);r.setRenderTarget(o);r.toneMapping=tm;if(!had)api.off();await Promise.race([Promise.all([a,b]),new Promise(k=>setTimeout(k,8000))])},
+  compile(s,cam){const o=r.getRenderTarget(),tm=r.toneMapping;r.toneMapping=T.NoToneMapping;r.setRenderTarget(rt);const a=r.compileAsync(s,cam);r.setRenderTarget(o);r.toneMapping=tm;return a},
   // x y w h: where on the page, from the top left. H: how tall the page is
   frame(dt,V,x,y,w,h,H){if(!was)return;t+=dt;yaw+=(to-yaw)*(1-Math.exp(-9*dt));turn.rotation.y=yaw;const b=Math.sin(t*1.5),P=way?RIDE:STAND;sf.cur.breath=b;const Q={...P,p:[P.p[0]+Math.sin(t*.5)*.006,P.p[1]+b*.0015,P.p[2]],cp:P.cp+b*.008,look:[P.look[0]+Math.sin(t*.37)*.10,P.look[1]+Math.sin(t*.51)*.03]};sf.apply(Q,.12,t);shadows();sf.root.updateMatrixWorld(true);sf.shadeSelf();hide();
-   cam.fov=V.fov;cam.aspect=w/h;cam.position.set(V.x||0,V.y,V.d);cam.lookAt(V.tx||0,V.ty,0);cam.updateProjectionMatrix();const pr=r.getPixelRatio(),W=Math.max(4,Math.round(w*pr)),G=Math.max(4,Math.round(h*pr));if(rt.width!==W||rt.height!==G)rt.setSize(W,G);
+   cam.fov=V.fov;cam.aspect=w/h;cam.position.set(V.x||0,V.y,V.d);cam.lookAt(V.tx||0,V.ty,0);cam.updateProjectionMatrix();api.draw(s,cam,x,y,w,h,H,exp_)},
+  // any scene into its place on the page, with see-through edges
+  draw(s,cam,x,y,w,h,H,e=1){const pr=r.getPixelRatio(),W=Math.max(4,Math.round(w*pr)),G=Math.max(4,Math.round(h*pr));if(rt.width!==W||rt.height!==G)rt.setSize(W,G);
    const cc=r.getClearColor(new T.Color()),ca=r.getClearAlpha(),ac=r.autoClear,tm=r.toneMapping,o=r.getRenderTarget(),wet=WET.value,uw=LU.uwK.value,bn=LU.bnc.value.clone(),vp=r.getViewport(new T.Vector4()),st=r.getScissorTest();
    WET.value=.04;LU.uwK.value=0;LU.bnc.value.setRGB(0,0,0);r.toneMapping=T.NoToneMapping;r.autoClear=true;r.setClearColor(0,0);r.setScissorTest(false);r.setRenderTarget(rt);r.render(s,cam);
-   r.setRenderTarget(null);r.clear();r.autoClear=false;r.setViewport(x,H-y-h,w,h);qm.uniforms.e.value=exp_;r.render(qs,qc);
+   r.setRenderTarget(null);r.clear();r.autoClear=false;r.setViewport(x,H-y-h,w,h);qm.uniforms.e.value=e;r.render(qs,qc);
    r.setViewport(vp);r.setScissorTest(st);r.setRenderTarget(o);r.setClearColor(cc,ca);r.autoClear=ac;r.toneMapping=tm;WET.value=wet;LU.uwK.value=uw;LU.bnc.value.copy(bn)},
   // the middle of the surfer and the board from where the camera stands, however they are turned
   middle(){if(way)return 0;const w=wide_*.5,c=Math.cos(yaw),n=Math.sin(yaw),b=-(.37+w)*c-.10*n,B=w*Math.abs(c)+.06,A=.40*Math.abs(c)+.20*Math.abs(n);return(Math.min(b-B,-A)+Math.max(b+B,A))/2},

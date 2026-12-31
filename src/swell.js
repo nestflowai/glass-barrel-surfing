@@ -47,7 +47,7 @@ export function makeSwell({at='pipeline',size='big',wind='light',len='mix',seed=
  // run: seconds from standing up to the sand. The bigger the wave, the likelier it breaks outside
  // roll: seconds the swell runs on green, with a rider already on it, before it feels the bottom and stands up. A beach that drops off fast has almost none
  const L=b.run||{near:[13,22],far:[25,36],odds:.18},odds=len==='far'?1:len==='near'?0:cl(L.odds+(h1-2.6)*.13,.08,.62),a_=r(),b_=r(),far=a_<odds,run=mix(...(far?L.far:L.near),b_),G=b.roll||[1.6,3.4],slow_=r()<(G[2]??.25),roll=mix(G[0],G[1],r())+(slow_?mix(3.5,6.5,r()):0)+(far?1.5:0);
- const reef=!far?'':at==='trespalmas'?'The outer reef':at!=='pipeline'?'An outside wave':h1>4.4&&b_>.66?'Third Reef':h1>2.9?'Second Reef':'An outside wave';
+ const reef=!far?'':at==='trespalmas'?'The outer reef':at==='bells'?'The outside reef':at!=='pipeline'?'An outside wave':h1>4.4&&b_>.66?'Third Reef':h1>2.9?'Second Reef':'An outside wave';
  const S={at,sand:p.sand_||0,lines:p.lines,size,kind:K.soft?'roll':K.fat?kind:'',wind,seed,wall:0,set:st,h:[h0,h1],fat,run,far,reef,roll,slow:slow_,
   thick,       // how heavy the lip is
   cast,                          // how far it throws: wide or almond-shaped barrel

@@ -23,6 +23,12 @@ export const POSES={
  // heel side, off the top: everything unwinds together, head and front arm first
  heel:{p:[-.13,.46,.21],py:.70,pp:.58,pr:.04,cy:.50,cp:.26,cr:.10,hf:[.52,.27,.50],hb:[-.52,1.16,-.30],look:[1.85,-.02],...F_},
  snap:{p:[-.33,.50,.17],py:.78,pp:.62,pr:.10,cy:.76,cp:.30,cr:.12,hf:[.26,.36,.70],hb:[-.52,1.34,-.44],look:[2.2,-.14],...F_},
+ // the slash: thrown back over the tail with the legs driving it through the lip, front arm swung across, back hand trailing in the spray
+ slash:{p:[-.42,.60,.22],py:.86,pp:.16,pr:.20,cy:1.02,cp:.10,cr:.20,hf:[.06,.74,.72],hb:[-.86,.62,-.06],look:[2.5,-.22],...F_},
+ // the cutback, heel side: sat deep into the turn, the head and the front arm already back at the foam, the inside hand over the water
+ cut:{p:[-.20,.47,.20],py:.80,pp:.34,pr:.06,cy:1.05,cp:.14,cr:.12,hf:[.10,.66,.74],hb:[-.62,1.02,.02],look:[2.75,.04],...F_},
+ // the same turn with the back to the wave: on the toes, chest low over the knees, the back hand drawing a line in the face
+ cutb:{p:[-.10,.48,-.12],py:.50,pp:.60,pr:-.06,cy:.10,cp:.34,cr:-.18,hf:[.34,.56,-.66],hb:[-.40,.18,-.62],look:[.15,.10],...F_},
  crouch:{p:[-.09,.44,.05],py:.50,pp:.66,pr:0,cy:.32,cp:.24,cr:0,hf:[.54,.44,-.26],hb:[-.44,.52,-.46],look:[1.45,.10],...F_},
  spring:{p:[.01,.82,.04],py:.48,pp:.12,pr:0,cy:.28,cp:.06,cr:0,hf:[.44,1.44,-.28],hb:[-.44,1.40,-.04],look:[1.40,.12],...F_},
  air:{p:[-.06,.40,.10],py:.40,pp:.78,pr:0,cy:.25,cp:.45,cr:0,hf:[.62,1.08,-.10],hb:[-.06,.09,-.27],look:[1.25,-.35],...F_},
@@ -246,7 +252,7 @@ roughnessFactor=mix(roughnessFactor,thin_>.5?.78:.62,sk_);`).replace('#include <
  round();
  return{wearIt:s=>{hoodOn(s.top>3.5);wearIt(s);cuff.over(s.low>2.5)},cuff,body,B,rest,par,skin,shorts,drape,get head(){return head},h:K.tall/1.8}}
 export async function makeSurfer(who='man'){
- const occ_=[];const root=new T.Group(),board=new T.Group(),body=new T.Group(),quiver={};let kind_='step',coat='sunset',turned=false;const read=o=>{const t=o.userData.tx;if(t){t.repeat.y=turned?1:-1;t.offset.y=turned?0:1}};
+ const occ_=[];const root=new T.Group(),board=new T.Group(),body=new T.Group(),quiver={};let kind_='step',coat='sunset',turned=false;const read=o=>o.userData.mirror&&o.userData.mirror(turned);
  const ride_=(k=kind_,c=coat)=>{kind_=k;coat=c;const id=k+c;if(!quiver[id]){board.add(quiver[id]=makeBoard(k,c));quiver[id].traverse(o=>{if(o.isMesh)occ_.push(o.material)});occ_.flush&&occ_.flush()}for(const n in quiver){quiver[n].visible=n===id;read(quiver[n])}deck=shape(k).deck};ride_();root.add(board);root.add(body);
  // The body shades itself. Fourteen balls ride on the bones, and every point of the skin, the shorts and the board is darker where they fill its view of the sky
  const OC=[['head','neck03',-.9,.115],['spine02','spine01',.3,.175],['spine04','spine03',.3,.16],['root','spine05',.2,.175]];for(const s of ['_L','_R'])OC.push(['upperleg01'+s,'lowerleg01'+s,.30,.095],['upperleg01'+s,'lowerleg01'+s,.78,.075],['lowerleg01'+s,'foot'+s,.45,.06],['upperarm01'+s,'lowerarm01'+s,.5,.055],['lowerarm01'+s,'wrist'+s,.55,.043]);

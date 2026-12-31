@@ -12,8 +12,8 @@ export function makePlants(tx,mat){
   vec2 z=vec2(abs(q.x)*length(M[0].xyz),q.y*length(M[1].xyz));float sw=(sin(t*1.5+b.x*.2+b.z*.13)*.6+sin(t*2.7+b.x*.5)*.25)*q.z*y*y*.35;
   wp=b+R*(position.x*z.x+sw)+U*(y*z.y);vu=r.xy+vec2(fl*position.x+.5,y)*r.zw;vc=k;ps=vec3(y,abs(q.w),q.w<.01?.10:.26);
   vec3 s=vec3(dot(sun,R)*fl,dot(sun,U),dot(sun,F)),S=s*s;l1=vec3(s.x>0.?S.x:0.,s.x>0.?0.:S.x,s.y>0.?S.y:0.);l2=s.z>0.?vec2(S.z,0.):vec2(0.,S.z);gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`,
- `uniform sampler2D pA,pL,pM;varying vec3 l1,ps;varying vec2 l2;void main(){vec4 a=texture2D(pA,vu);vec2 g=fwidth(vu)*vec2(2048.,1024.);float lod=max(0.,.5*log2(max(dot(g,g)*.5,1e-4)));float al=a.a*(1.+lod*ps.z);al=(al-.5)/max(fwidth(al),.08)+.5;if(al<.25)discard;
-  vec3 A=texture2D(pL,vu).rgb,B=texture2D(pM,vu).rgb;A*=A*1.6;B*=B*1.6;float s=dot(A,l1)+dot(B.rg,l2);vec3 al_=a.rgb*.5*vc;float ft=mix(1.,smoothstep(-.25,.5,ps.x),ps.y);
+ `uniform sampler2D pA,pL,pM;varying vec3 l1,ps;varying vec2 l2;void main(){vec4 a=texture2D(pA,vu);vec2 g=fwidth(vu)*vec2(2048.,1024.);float lod=max(0.,.5*log2(max(dot(g,g)*.5,1e-4)));float al=a.a*(1.+lod*ps.z)*clamp((1.-ps.x)/max(fwidth(ps.x)*1.5,1e-4)-.3,0.,1.);/* the picture's top edge touches the next plant's: from far away its foot showed as a thin line in the sky */al=(al-.5)/max(fwidth(al),.08)+.5;if(al<.25)discard;
+  vec3 A=texture2D(pL,vu).rgb,B=texture2D(pM,vu).rgb;A*=A*1.6;B*=B*1.6;float s=dot(A,l1)+dot(B.rg,l2);vec3 al_=a.rgb*.5*mix(vc,vec3(.75*(vc.r*.3+vc.g*.6+vc.b*.1)),smoothstep(.05,.16,1.-a.g/max(a.r,1e-3)));float ft=mix(1.,smoothstep(-.25,.5,ps.x),ps.y);
   vec3 c=al_*(sc*.318*s*1.25*ft+amb*B.b*1.05*ft)+al_*al_*sc*.5*B.g*l2.y;if(snowy>0.)c=mix(c,vec3(.7,.74,.8)*(amb+sc*.1),snowy*smoothstep(.25,.7,A.b)*.8);hz(c);gl_FragColor=vec4(c,min(al,1.));}`,{side:T.DoubleSide});
  m.uniforms=Object.assign(m.uniforms,{pA:{value:tx.plants},pL:{value:tx.plantsA},pM:{value:tx.plantsB}});m.alphaToCoverage=true;
  // kind, color wanted (or none), how strongly

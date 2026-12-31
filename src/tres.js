@@ -14,7 +14,7 @@ export const tresHeight=(x,z,nz,fb)=>{const h=height(x,z),k=ss(-1540,-1470,x)*(1
 // a fan of triangles seen from the wave: fine near, coarse far, about the same size on screen everywhere
 const fan=(ground,mask,nx=600,ny=176)=>{const X0=-160,Z0=-330,pos=[],col=[],uv=[],ix=[];for(let j=0;j<=ny;j++){const d=225*Math.pow(2720/225,Math.pow(j/ny,.86));for(let i=0;i<=nx;i++){const a=(-4+162*i/nx)*Math.PI/180,x=X0+Math.cos(a)*d,z=Z0+Math.sin(a)*d;pos.push(x,ground(x,z),z);uv.push(x,z);col.push(...mask(x,z))}}
  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+nx+1;if(Math.max(pos[a*3+1],pos[b*3+1],pos[a*3+4],pos[b*3+4])<-1.2)continue;ix.push(a,a+1,b,b,a+1,b+1)}return{pos,col,uv,ix}};
-export function tres(K){const{terrain,inst,put,palm,leafy,plm,rockM,box,house,block,add,crowd,shade,GL,rnd,rr,ground,nz,wl,mm,sph,walls}=K;
+export function tres(K){const{terrain,inst,put,palm,leafy,plm,rockM,box,block,add,crowd,shade,GL,rnd,rr,ground,nz,wl,mm,sph,bld,br,of,BL}=K;
  terrain({sand:[[.62,.48,.37],[.74,.605,.48],[.32,.245,.18]],grass:[[.085,.135,.030],[.165,.205,.058]],hill:[[.018,.050,.012],[.062,.115,.028]],earth:[.20,.15,.08],bush:[0,1.3,5.2,8.8,1e5],leaf:[[.018,.050,.011],[.066,.118,.027]],fan,
   mask:(x,z)=>{const c=cover(x,z)+(nz(x*.05,z*.05)-.5)*1.1,v=ss(20,30,z-wl(x)+7*(nz(x*.12,z*.12)-.5)),e=1-ss(34,52,z-wl(x));return[v*(.80+.20*Math.max(e,ss(.1,.9,c))),v*Math.max(e*.5,ss(1.5,2.3,c)),0]}});
  // ---- the brown rock shelf along the waterline
@@ -29,12 +29,11 @@ export function tres(K){const{terrain,inst,put,palm,leafy,plm,rockM,box,house,bl
  for(const[c,f]of[[g1,1.1],[g2,1.2],[[.040,.080,.026],1.4]]){inst(leafy(5,f,c),plm,430,(i,o)=>{const s=rr(3.2,5.6);wood(o,s,0);o.scale.y=s*rr(.7,1.05);o.position.y-=s*.34;o.rotation.y=rr(0,6)});inst(leafy(8,f,c),plm,100,(i,o)=>{const s=rr(3.4,6);wood(o,s,1);o.rotation.y=rr(0,6)})}
  inst(palm(),plm,60,(i,o)=>{wood(o,rr(.9,1.3),i%2);o.rotation.y=rr(0,6)});
  // ---- the houses, each where the satellite shows a roof: painted concrete, flat roofs, a shaded porch. The ones by the water are built in full
- const paint=[[.80,.78,.72],[.82,.79,.68],[.74,.68,.52],[.78,.60,.46],[.62,.72,.74],[.80,.80,.78],[.72,.48,.38]],kw=walls.splice(0,6,...paint.slice(0,6));let full=0;const yard=[];const P=bytes(TH);
- for(let i=0;i<P.length;i+=2){const x=P[i]*14-1300+rr(-5,5),z=P[i+1]*8-300+rr(-4,4),y=ground(x,z);if(y<2.2||z<wl(x)+34)continue;if(z<wl(x)+130&&x>-950&&x<700&&full<16){full++;house(x,z);continue}
+ const paint=[[.80,.78,.72],[.82,.79,.68],[.74,.68,.52],[.78,.60,.46],[.62,.72,.74],[.80,.80,.78],[.72,.48,.38]];let full=0;const yard=[];const P=bytes(TH);
+ for(let i=0;i<P.length;i+=2){const x=P[i]*14-1300+rr(-5,5),z=P[i+1]*8-300+rr(-4,4),y=ground(x,z);if(y<2.2||z<wl(x)+34)continue;if(z<wl(x)+130&&x>-950&&x<700&&full<16){full++;bld('fare',x,z);continue}
   const w=rr(9,16),d=rr(8,12),h=(rnd()<.45?2:1)*3+.4,c=paint[Math.floor(rnd()*7)],q=z-d/2;box(x,y+h/2-2,z,w,h+4,d,c);box(x,y+h+.1,z-.6,w+1.2,.32,d+2,c.map(v=>v*.9));box(x,y+1.5,q-.03,w*.8,1.5,.1,GL);if(h>4)box(x,y+4.6,q-.03,w*.8,1.4,.1,GL);if(z<900)yard.push([x,z])}
  // every yard has its trees
  for(const c of[g1,g2])inst(leafy(5,1.1,c),plm,Math.min(200,yard.length*2),(i,o)=>{const[x,z]=yard[i%yard.length],a=rr(0,6.28),s=rr(2.6,4.8);put(o,x+Math.cos(a)*rr(10,17),z+Math.sin(a)*rr(9,15)+3,s);o.position.y-=s*.12;o.rotation.y=rr(0,6)});
- walls.splice(0,6,...kw);
  // the hotels and apartments by the marina, down the line
  for(const[x,z,w,d,n]of[[820,110,46,16,4],[880,175,52,18,4],[1085,190,40,18,5],[1130,235,44,18,4],[1420,165,70,16,3],[1560,170,60,16,3]])block(x,z,w,d,n,[.80,.77,.70],rr(-.1,.1));
  // the lighthouse on the point, white with a black top, and the pale dome beside it
