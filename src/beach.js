@@ -72,7 +72,10 @@ export function makeBeach(tx,day,env){
   ${c.bounce?'c+=bc;':''}if(wet>.05){float fr=pow(1.-max(dot(n,normalize(cameraPosition-wp)),0.),4.),sd=(1.-max(vc.x,vc.y));
    // the last of each wave: a thin sheet of water that slides up the sand and back, with a line of foam at its front and shine behind it
    float sw=.30+.34*sin(t*.55+vu.x*.013+f*3.)+.10*sin(vu.x*.31+k*9.)+.07*sin(vu.x*.73+t*.2)+(g-.5)*.16+(h-.5)*.10,fl=smoothstep(sw+.025,sw-.02,wp.y)*sd*lie,lc=fl>.01?texture2D(foamT,vu*vec2(.15,.19)+vec2(0.,t*.012)).r:0.,fr_=smoothstep(sw-.055,sw-.012,wp.y),bh=smoothstep(sw-.42,sw-.05,wp.y);
-   c*=1.-.22*fl;c+=fogC*(.20*smoothstep(.4,.95,wet)+.50*fl)*fr*sd;c=mix(c,(sc*.318*max(sun.y,0.)+amb)*.80,fl*clamp(smoothstep(.52,.80,lc*(.70+.45*bh)+.34*fr_)*(.35+.60*max(fr_,bh*bh)),0.,1.));}hz(c);gl_FragColor=vec4(c,1.);}`)));grp.children[grp.children.length-1].userData.ground=true};
+   c*=1.-.22*fl;c+=fogC*(.20*smoothstep(.4,.95,wet)+.50*fl)*fr*sd;c=mix(c,(sc*.318*max(sun.y,0.)+amb)*.80,fl*clamp(smoothstep(.52,.80,lc*(.70+.45*bh)+.34*fr_)*(.35+.60*max(fr_,bh*bh)),0.,1.));
+   ${c.photo?`// up close the sea never ends in a straight cut: a film of water with lace and a ragged front always lies over the seam
+   {float nr=smoothstep(60.,25.,d)*sd*lie*step(wp.y,.5);if(nr>.01){float s0=.13+.10*(g-.5)+.045*sin(vu.x*.55+t*.5+k*6.)+.03*sin(vu.x*1.9-t*.8)+.035*sin(vu.x*.17+t*.31),q=clamp(wp.y/max(s0,.03),0.,1.3),e=smoothstep(1.02,.90,q)*nr,l2=texture2D(foamT,vu*vec2(.19,.23)+vec2(t*.006,t*.014)).r+.35*texture2D(foamT,vu*vec2(.61,.66)-t*.01).g-.17;vec3 L=sc*.318*max(sun.y,0.)+amb;
+    c=mix(c,L*vec3(.27,.43,.40),e*mix(.72,.22,smoothstep(0.,.9,q)));c=mix(c,L*mix(vec3(.58,.68,.70),vec3(.80),smoothstep(0.,.65,q)),e*clamp(smoothstep(.50,.78,l2+.26*smoothstep(.72,.96,q)),0.,1.)*mix(.72,.92,smoothstep(0.,.5,q)));}}`:''}}hz(c);gl_FragColor=vec4(c,1.);}`)));grp.children[grp.children.length-1].userData.ground=true};
  // ---- coconut palms, instanced
  const palm3d=()=>{const P=[],N=[],C=[],I=[];const H=rr(9,14),lx=rr(-3.2,3.2),lz=-rr(1.,4.5);const sp=f=>[lx*f*f,H*f,lz*Math.pow(f,1.7)];
   for(let j=0;j<=10;j++){const f=j/10,p=sp(f),r=.21-.09*f+(j===0?.14:0);for(let i=0;i<=7;i++){const a=i/7*6.2832;P.push(p[0]+Math.cos(a)*r,p[1],p[2]+Math.sin(a)*r);N.push(Math.cos(a),.1,Math.sin(a));const q=.8+.2*Math.sin(j*4.);C.push(.30*q,.235*q,.165*q,0)}}

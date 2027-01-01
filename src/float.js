@@ -20,4 +20,6 @@ export function makeFloat(){const F={y:0,p:0,r:0,knee:0,nose:0,up:0},s={y:0,v:0,
   // ---- the pump
   const e=on?ride.kickT??9:9,q=on?RIDEFEEL.pump*(1-.7*(ride.inTube||0))*(1-ss(.4,1,Math.abs(ride.psiV||0)/4)):0,nose=q*ss(0,.10,e)*ss(.34,.17,e),up=q*ss(.20,.36,e)*ss(.80,.46,e);F.nose=nose;F.up=up;
   F.y+=by-.035*nose+.03*up;F.p+=bp-.17*nose+.075*up;F.knee=by*.85;return F};
+ // lying still on it from the first moment, for when you come from land
+ F.rest=y=>{s.y=s.v=s.wv=0;s.wy=y;s.lie=1;s.st='out'};
  return F}

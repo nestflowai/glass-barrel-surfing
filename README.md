@@ -37,7 +37,7 @@ These are real photos. Four were taken nearby and not at the wave itself: the Me
 | Riyue Bay | Hainan, China | A long left off a green headland, over boulders and into the bay |
 | The Silver Dragon | Hangzhou, China | A tidal wave that runs up a brown river through the middle of a city. It comes alone, with no set behind it. Surfing the real one is mostly forbidden |
 | Tsurigasaki | Japan | Short, punchy peaks that run along the beach where surfing was first in the Olympics |
-| Snapper Rocks | Gold Coast, Australia | A quick right over sand |
+| Snapper Rocks | Gold Coast, Australia | A quick right over sand. You can walk on the beach |
 | Bells Beach | Victoria, Australia | Long, powerful walls under the cliffs, and now and then a barrel |
 | The Glass House | A wave pool we made up, set in Moose Creek, Alaska | Palm trees and warm water under glass, with snow and spruce outside. The same perfect wave every time, from waist high to overhead and a half. You can climb out and walk around |
 
@@ -66,7 +66,7 @@ Want to compete? On the surfer page, set Session to Contest heats. Three waves a
 | --- | --- | --- | --- |
 | Paddle. Hold for easy, tap for hard | F | RT | R2 |
 | Stand up as the wave lifts you | Space | A | Cross |
-| Duck dive, facing any way | Space | A | Cross |
+| Duck dive. One tap is a whole dive. Facing the beach, hold it | Space | A | Cross |
 | Sit up. Push again to turn around | S or down arrow | Left stick down | Left stick down |
 | Turn on the spot while you sit | A or D | Left stick to the side | Left stick to the side |
 | Lie back down | W or up arrow | Left stick up | Left stick up |
@@ -76,13 +76,17 @@ Want to compete? On the surfer page, set Session to Contest heats. Three waves a
 
 V, Y or Triangle changes the camera. In the water, N and comma change the song, or right and left on the D-pad. Esc, Menu or Options pauses. G goes full screen. The game shows Xbox or PlayStation buttons to match the controller you're holding, and you can pick either one in Settings. High scores are under the trophy on the home page, or press L.
 
-### Walk around The Glass House
+### Get out and walk around
 
-Paddle up to a ladder on the pool wall and press the button when it says **Climb out**. Your board floats behind you on its leash until you're up, then you pull it in and carry it under your arm. For now you can only walk at The Glass House.
+You can walk at Snapper Rocks and The Glass House so far. You carry your board under your arm.
 
-| On the deck | Keyboard | Xbox | PlayStation |
+**At Snapper Rocks,** paddle in to the sand and press the button when it says **Walk out**. To surf again, wade back in until it tells you to lie down and paddle.
+
+**At The Glass House,** paddle up to a ladder on the pool wall and press the button when it says **Climb out**. To surf again, dive in from the edge.
+
+| On land | Keyboard | Xbox | PlayStation |
 | --- | --- | --- | --- |
-| Climb out at a ladder, dive back in at the edge | Space | A | Cross |
+| Get out, and get back in | Space | A | Cross |
 | Walk | WASD | Left stick | Left stick |
 | Jog | Hold Shift | Hold RT | Hold R2 |
 | Look around | Q and E | Right stick | Right stick |
@@ -93,14 +97,15 @@ Hold it sideways. If the app you opened it in won't let the page turn, the game 
 
 | When | Buttons |
 | --- | --- |
-| Paddling | Duck dive (hold it), Paddle, Look back, Skip (New wave in the pool) |
+| Paddling | Duck dive, Paddle, Look back, Skip (New wave in the pool) |
 | A wave is lifting you | Duck dive turns into Stand up |
 | On the wave | Jump, Speed, Slash, Slow |
 | Out on the open wave | Slash turns into Cutback |
 | In the barrel | Slash turns into Hold rail |
 | In the air | Grab, Spin left, Spin right |
 | Beside a pool ladder | Duck dive turns into Climb out |
-| On the deck | Dive in, Jog, Look left, Look right |
+| By the sand at Snapper Rocks | Duck dive turns into Walk out |
+| On land | Dive in or Paddle out, Jog, Look left, Look right |
 
 Hold Paddle to go easy and tap it fast to go hard. One tap on Jump drives you up the wave and off the lip. Pause is at the top right, and you can change the song from there.
 
@@ -130,7 +135,7 @@ After a wave, press **Watch it again** on the score card, or T on a keyboard. Yo
 
 **Save your arms.** Paddling hard tires you out, and rough water does it faster. Hold the paddle button to go easy, or lie still, and your arms come back. In the wave pool they hardly tire at all.
 
-**Look around under water** when you duck dive. Every beach has its own sea floor, with coral, rock, sand or weed, and some have fish. The reefs at Rincón and Pipeline follow real depth surveys.
+**Look around under water** when you duck dive. You, the board and the view all go under. Every beach has its own sea floor, with coral, rock, sand or weed, and some have fish. The reefs at Rincón and Pipeline follow real depth surveys.
 
 **Skip ahead** puts you as far out as you can be and still catch the next wave, already facing the beach. All you have to do is paddle. If you drift too far out to catch anything, the game tells you, and you paddle back in.
 
