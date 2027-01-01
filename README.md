@@ -119,9 +119,9 @@ After a wave, press **Watch it again** on the score card, or T on a keyboard. Yo
 
 **Slash it** by riding up the wave and pressing the slash button near the top. The board whips round from straight up to straight down and throws spray.
 
-**Launch off it** by pressing the crouch button on the way up. You can hold it or just tap it, and the jump comes at the top. Without the crouch, you ride over the back of the wave and stay low. The longer you crouch and the faster you climb, the higher you go. When you land, the board slides for about half a second before it grips again.
+**Launch off it** by pressing the crouch button on the way up. You can hold it or just tap it, and the jump comes at the top. You fly along with the wave and come down on the same one, so there's time for a spin or a grab. The longer you crouch and the faster you climb, the higher you go. When you land, the board slides for about half a second before it grips again.
 
-**Get off the wave** by holding up until you ride out over the back. Near the end of the wave, pushing the stick toward the wave takes you over too. Your board slows down and sinks, and you paddle back out from there.
+**Get off the wave** by riding to the top and holding up for about a second, until you go out over the back. A shorter push keeps you on the wave, running along the top. Near the end of the wave, pushing the stick toward the wave takes you over too. Your board slows down and sinks, and you paddle back out from there.
 
 **Pick the board for the wave.** A longboard gets into almost anything, even small waves, and from farther out. On a short board, small waves take fast tapping to catch. In the wave pool, every board gets in just as easily.
 

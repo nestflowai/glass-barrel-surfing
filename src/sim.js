@@ -1,6 +1,6 @@
 // The ride. Everything is worked out in the wave's own frame: the wave runs to the beach at W.c, and water is drawn up its face.
 // Gravity pulls the board down the slope, the steep face gives it drive, drag takes it away. The barrel is the lip's real fall time.
-import * as T from 'three';import {placeOf} from './days.js';import {W,surf,phase,rowAt,level,bend,tallAt,above} from './water.js';import {makeSwell,setOf} from './swell.js';import {half,POOL} from './pool.js';import {turnsOf,BOARDS,shape,reach,effort,floats} from './boards.js';import {Train,BACK,FRONT} from './train.js';import {SO} from './solid.js';import {PT,breakAt} from './point.js';
+import * as T from 'three';import {placeOf} from './days.js';import {W,surf,phase,rowAt,level,bend,tallAt,above} from './water.js';import {lean,LIPVY,TLAND} from './profile.js';import {makeSwell,setOf} from './swell.js';import {half,POOL} from './pool.js';import {turnsOf,BOARDS,shape,reach,effort,floats} from './boards.js';import {Train,BACK,FRONT} from './train.js';import {SO} from './solid.js';import {PT,breakAt} from './point.js';
 const NEED=.74; // how much of the speed of the wave a short board needs before it can stand up in a small one
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ex=(k,dt)=>1-Math.exp(-k*dt),D2R=Math.PI/180;
 export const START=-300,END=-46;
@@ -122,7 +122,7 @@ export class Ride{static at='pipeline';static size='big';static kind='';static w
    // one that is already breaking can still be caught, on the part the lip has not reached
    else if(o.open_=o.kind===1&&!rk_&&!(o.pool&&o.ov>2.4*rel/W.c)&&!o.pass&&W.zc<END-(o.pool?0:30*kk)&&lead>mix(4.5,2,cl(.6*o.soft+.6*this.work_))&&lead<30&&beach&&a_+1<(3.5+.5*o.soft)*rel/W.c+.5*this.work_&&(this.x>W.xm+2*kk||this.work_>.72-.9*o.soft),o.open_&&paddling&&dry){o.brk=Math.abs(this.x-W.xm)<2.5*kk&&a_<.2?2:1;this.lineup();return}
    // looking out, the next wave takes over while the last one runs in behind you. Looking back, the last one stays the fine one for as long as it can
-   if(o.pass&&!(o.pass==='hit'&&o.pt<1)&&rel<-3-.5*H&&nz<(o.back?27:46)*kk)this.next()}
+   if(o.pass&&!(o.pass==='hit'&&o.pt<1)&&rel<-3-.5*H&&(!(o.sy>.3)||rel<-3-3*H)/* not while you are still high on its back: the water would drop away under you */&&nz<(o.back?27:46)*kk)this.next()}
   // where that puts the board
   o.look=wrap(o.look+wrap(this.psi-o.look)*ex(2.4,dt));
   const cp=Math.cos(this.psi),sp=Math.sin(this.psi);this.x+=this.wall_(cp*(this.v+(o.pool?Math.max(0,o.adv):0))*dt,dt,o.z);o.z+=(-sp*this.v+o.carry)*dt;this.shore_(dt);const y=o.late>0&&!o.pass?Math.min(level(this.x,o.z),.35*W.H):level(this.x,o.z);
@@ -163,6 +163,7 @@ export class Ride{static at='pipeline';static size='big';static kind='';static w
   if(this.brk&&this.state==='ride'&&!this.mid&&this.cT<3.2)pv=Math.max(pv,Math.cos(this.psi)*this.v+(-1.0-this.a)*W.Vp*W.g*1.1);
   W.xp+=pv*dt;W.pv+=(pv-W.pv)*ex(1.2,dt);
   const x_=this.x,f_=this.f,r_=this.state==='ride',m_=this.place_.pool&&r_&&this.mid?W.xm-this.x:null;
+  if(this.state==='ride'&&I.jump&&!this.air&&(this.smk||this.cut||this.tt)&&!this.gearB.T.tail&&this.inTube<.35){/* A in the middle of a slash or a cutback still counts: up at the lip it takes you off, lower down it waits for the top */I.jump=0;const c_=this.a<(W.fat>.4?1.1:.15);if(this.smk&&this.f>.70&&c_){this.smk=null;this.launch(2.5*this.k,true,Math.max(this.load||0,.45))}else{this.jq=2.2;this.jl=.45;this.jp=0}}
   if(this.state==='ride')this.air?this.fly(dt,I):this.smk?this.smk.sl?this.slash(dt):this.smack(dt):this.cut?this.cutback(dt):this.mid?(this.middle(dt,I),this.mid&&this.state==='ride'&&this.mark(dt,1.7)):this.surf(dt,I);
   else if(this.state==='wipe')this.tumble(dt);
   else this.cruise(dt);
@@ -256,7 +257,7 @@ export class Ride{static at='pipeline';static size='big';static kind='';static w
   const {a,L,k}=this,TB=this.gearB.T,st=this.steep,S=this.swell,vn=this.v/k; // vn: speed as it would be on the reference wave, so every size rides the same way
   // ---- steering: up climbs the face, down drops down it. Pushing toward the wave or the beach does the same, so either reading of the screen works
   // crouch: hold to fold down low and load up, let go to spring. Low and tucked is also a little faster
-  const TT=this.gearB.T.tail,hold=I.crouch&&!(TT&&this.inTube<.35)?1:0,AIR=1.1,can=this.inTube<.35&&!TT,hj=can&&(hold||this.jq>0)?1:0; /* hj: a jump is asked for, the button is down or was just let go. The top is open as far as AIR, where the lip is already pitching */
+  const TT=this.gearB.T.tail,hold=I.crouch&&!(TT&&this.inTube<.35)?1:0,AIR=W.fat>.4?1.1:.15/* under a lip that is already throwing nobody jumps: you would come up through the water. The jump waits until you are out in front of it */,can=this.inTube<.35&&!TT,hj=can&&(hold||this.jq>0)?1:0; /* hj: a jump is asked for, the button is down or was just let go. The top is open as far as AIR, where the lip is already pitching */
   // on a longboard the same button walks you up to the nose. You stay there while you hold it, and walk back when you let go, or steer down the wave. A turn round the tail waits until you are back there
   if(TT){I.jump=0;const w=I.crouch&&!hold&&!this.tt&&!this.tq&&this.pop<=0&&this.cT>.8&&Math.abs(this.psi)<1&&this.f>.10&&!I.aim;this.nw=cl((this.nw||0)+(w?1:this.tq?-1.7:-1)*dt);
    if(this.nw>.8&&this.a>-3.5){this.nt=(this.nt||0)+dt;this.pts+=dt*.9}else if(this.nw<.6&&this.nt){if(this.nt>.5)this.move('Nose ride',.4+.55*Math.min(6,this.nt),this.nt.toFixed(1)+' s');this.nt=0}}
@@ -277,10 +278,10 @@ export class Ride{static at='pipeline';static size='big';static kind='';static w
   const bk_=aim?0:ss(-.05,-.45,Math.cos(this.psi))*(this.pop<=0&&!(this.set>0)?1:0),hw=Math.max(hc,bk_);
   // speed made at the bottom and carried up with the stick held: the board is not going to stop at the lip, it is going to leave it
   if(this.f<.36)this.low=this.time;if(sy<.3)this.upA=0;const up_=(sy>.5&&sx>-.4&&hc<.45||sx>.45&&sy>-.3&&hc<.2)&&!hold&&!hj&&!snap&&!this.tlU; /* the stick held up, or up and toward the wave, or toward the wave: over the top is where you want to go. It only counts near the top: climbing the face is not a decision to leave */
-  this.upT=up_&&this.time>.8&&this.f>(this.lim_||1)-.16?(this.upT||0)+dt*(sy>.5||(END-W.zc)/W.c<7?1:.7):0; // in the last seconds of the wave the stick pushed over to the wave is the way out too, not another 360
+  this.upT=up_&&this.time>.8&&this.f>(this.lim_||1)-.16?(this.upT||0)+dt*(sy>.5||(END-W.zc)/W.c<7?1:.55):0; // in the last seconds of the wave the stick pushed over to the wave is the way out too, not another 360
   const send=(hc>.4&&this.psi>1.15||bk_>.2?0:1)*ss(.62,.9,c)*ss(8.6,10.6,vn)*(this.time-(this.low??-9)<1.7?1:0)*(a<.15&&!this.tlU?1:0);this.hot=send;this.sendT=send>.5&&this.f>.6?.5:Math.max(0,(this.sendT||0)-dt);this.pop=Math.max(0,this.pop-dt);if(this.f<.22)this.drop=0; // the first half second is the push to your feet, then the drop
   if(this.pop>0)tgt=-1.15;else if(snap)tgt=(c>.08?88:-150)*D2R;
-  else if(free&&this.jq>0&&can&&this.psi>.3&&this.f>.2)tgt=1.05; /* let go of everything on the way up: the jump you asked for still goes to the top */
+  else if(this.jq>0&&can&&(free&&this.psi>.3&&this.f>.2||this.f>.45&&this.psi>-1.7))tgt=1.05; /* let go of everything on the way up: the jump you asked for still goes to the top */
   else if(free){const f0=tl?this.tlF:a>.4?.30:.42;tgt=cl((f0-this.f)*(this.f<.1?2.2:1.3),-.34,this.f<.1?.7:.34)} // let go and the board finds its line across the face
   else if(c>0)tgt=c*mix(58,64,ss(.3,.8,sx))*D2R*(1-.86*ss(mix(.72,.56,ss(.3,.8,sx)),.95,this.f)*(1-Math.max(hold,hj))*(1-send)*(1-ss(.12,.34,this.upT)));   // the board levels out by itself near the top
   else{const lo=mix(.17,-.05,ss(-.45,-.8,sx));tgt=mix(0,c*68*D2R,ss(lo,mix(.55,.28,ss(-.45,-.8,sx)),this.f));if(this.f<lo)tgt=cl((lo-this.f)*2.2,0,.45);
@@ -294,6 +295,8 @@ export class Ride{static at='pipeline';static size='big';static kind='';static w
   const rg=this.rg=this.pop<=0&&!snap?this.grabT*ss(-.55,.1,this.f):0;
   this.want=mix(tgt-this.psi,u*1.3,hw);const rate=(this.set>0?5.2:snap?6.1:mix(3.6,4.5,Math.abs(sx)))*mix(.55,1.1,ss(3,10,vn))*(I.stall>.3?1.12:1)*(this.front===false?(c>0?.94:1.05):1)*mix(1,TB.carve,hw)*(1-.5*(this.nw||0))*mix(1,1/k,.35)*(snap||free?1:mix(.55,1.12,Math.abs(c)))*this.gearB.turn(this.v)*(1-.34*rg);
   // a pump moves the board: the front foot pushes the nose down, then you stand tall and it climbs back. Only with the stick near the middle, your own steering always wins
+  // A held down up there: folded under the lip you run along the top, ready to go, instead of sliding away down the face
+  if(!hold||c<-.3)this.hT_=0;else if(!this.hW_&&can&&this.f>.62&&this.psi>-1.25)this.hT_=1;this.hW_=hold;if(this.hT_&&this.pop<=0&&this.f<.9)tgt=Math.max(tgt,.25+.9*(.9-this.f));
   {const e=this.kickT??9;if(FEEL.pump&&e<.80&&this.pk_&&!snap&&this.pop<=0&&!(this.set>0)&&Math.abs(sx)<.4&&hc<.1)tgt+=this.pk_*(e<.32?-.15*ss(0,.12,e):.16*ss(.80,.45,e))*(1-ss(.5,.9,Math.abs(sy)))}
   const low_=FEEL.calm*ss(.50,.24,this.f)*ss(5,8,vn)*(1-ss(.10,.45,hw))*(snap||this.set>0||this.pop>0?0:1)*ss(-.1,.35,tgt-this.psi),calm=1-.30*low_;
   let d=tgt-this.psi;const past=ss(.75,1.15,Math.abs(this.psi)),rr=snap?rate:mix(rate,mix(1.9*TB.carve,rate*.80,ss(.15,.90,this.hcT)),past),want_v=this.tt?this.tailV(dt):mix(cl(d*5.2,-rate,rate)*calm,u*rr,hw);this.psiV+=(want_v-this.psiV)*ex(snap?15:12.5,dt);
@@ -339,7 +342,7 @@ export class Ride{static at='pipeline';static size='big';static kind='';static w
   // the button still down at the top: it does not wait for the perfect moment
   this.topT=hold&&can&&this.f>lim-.10&&this.psi>-.1?(this.topT||0)+dt:0;if(this.topT>.28&&a<AIR&&this.pop<=0){this.launch(Math.max(climbing,0),true,this.load);return}
   if(I.jump){I.jump=0;const q=this.load0??this.load;if(can&&this.pop<=0&&a<AIR){
-    if(this.f>lim-.14&&this.psi>-.35){this.launch(Math.max(climbing,0),true,Math.max(q,.35));return}
+    if(this.f>lim-.14&&this.psi>-.35||this.f>lim-.30&&this.psi>-.95&&this.psi<1.9){this.launch(Math.max(climbing,0),true,Math.max(q,.35));return}
     this.jq=2.2;this.jl=Math.max(q,.35);this.jp=cn /* let go, or only tapped, before the top: the jump comes at the top */}
    {
    if(q>.25&&this.pop<=0&&this.time-(this.sprT||0)>.7){this.sprT=this.time;const g_=q*(this.psiV>.1||c>0?1:.55)*ss(1.05,.3,this.f);this.v+=1.35*g_*k;this.spring=1;this.say('spring',g_)}}}
@@ -349,11 +352,13 @@ export class Ride{static at='pipeline';static size='big';static kind='';static w
    if(cn>3.4&&a<AIR&&hold&&can){this.launch(climbing,true,this.load);return} // only a crouch gets you into the air. Without one you ride over the top, however fast you come up
    this.f=Math.max(lim,f0_-.5*dt);if(this.psi>0&&!(up_&&a<.40)){if(top_)this.psi=Math.PI-(Math.PI-this.psi)*Math.exp(-dt*4);else this.psi*=Math.exp(-dt*4);if(cn>3){this.lipHit(climbing)}}}
   // over the top: keep holding up at the crest of the open wave and you ride out the back
-  const last=W.zc>END-60*k;this.lim_=lim;this.over=this.upT>(this.sendT>0?.30:this.easy?.80:.70)&&!top_&&this.f>lim-.06&&a<.40&&this.psi>-.2?1:0;if(this.over){this.offV=cl(climbing*.12,0,1);this.turnA=0;this.finish('out');return}
+  const last=W.zc>END-60*k;this.lim_=lim;this.over=this.upT>1.1&&!top_&&this.f>lim-.06&&a<(W.fat>.4?.40:-.10)&&this.psi>-.2?1:0/* the top holds you: you run along under the lip until you have clearly pushed on for more than a second. Where the lip is already throwing there is no way out through it */;if(this.over){this.offV=cl(climbing*.12,0,1);this.turnA=0;this.finish('out');return}
   // ---- turns are judged on speed, how far round, and how high on the wave
   if(Math.sign(turning)!==this.turnDir&&Math.abs(turning)>.35){this.endTurn();this.turnDir=Math.sign(turning);this.turnA=0;this.turnV=0;this.turnF=0}
   this.turnA+=Math.abs(turning)*dt;this.turnV=Math.max(this.turnV||0,vn);this.turnF=Math.max(this.turnF||0,this.f);if(snap)this.turnSnap=1;if(this.turnA>6.1){this.turns++;this.move('Carving 360',(3.2+.35*vn)*mix(.8,1.15,ss(1,3,W.H)));this.turnA=0}
   // ---- the barrel
+  /* on a wave too small to stand up in, the lip comes down at head height: fold down under it in good time, or the head sticks out through the curtain */
+  {let w=0;if(a>.05&&W.H<1.9&&W.H>.8&&S.fat<.5){const t=W.cast*Math.min((W.wall?a:lean(a))+.25,TLAND),z=(this.pos.z-W.zc-bend(this.x)+.35)/W.H;if(t>.05&&z>0&&z<t+.15){const q=Math.min(z,t)/W.cast;w=ss(1.62,1.25,(1+LIPVY*q-.5*q*q)*W.H-this.pos.y)}}this.tuck=(this.tuck||0)+(w-(this.tuck||0))*ex(w>(this.tuck||0)?9:3.5,dt)}
   const inside=S.fat<.5&&W.H>1.55&&a>.55&&a<W.land+1.5&&this.f>-.05&&this.f<.8;this.inTube+=((inside?1:0)-this.inTube)*ex(5,dt);
   if(inside){if(!this.tube){this.say('tubeIn');this.tubeRg=0}this.tubeRg+=rg*dt;this.tube+=dt;this.tubeTotal+=dt;this.comboT=Math.max(this.comboT,2.5);if(this.tube>this.tick+.35){this.tick=this.tube;this.say('tick',this.tube)}this.pts+=dt*(1.9+a*.9)*mix(.35,1,Math.max(this.flow,this.deep||0));this.tubeBest=Math.max(this.tubeBest,this.tube)}
   else if(this.tube&&a<.35){if(this.tube>.55){const h=this.tubeRg>this.tube*.45;this.move((this.tube>3?'Deep barrel':this.tube>1.5?'Barrel':'Cover-up')+(h?', rail in hand':''),this.tube*(h?.65:.55),this.tube.toFixed(1)+' s');this.say('spit',this.tube)}this.tube=0;this.tick=0}
@@ -430,9 +435,10 @@ export class Ride{static at='pipeline';static size='big';static kind='';static w
  move(n,p,extra=''){let same=0;for(const m of this.moves)if(m[0]===n)same++;p*=Math.max(.30,Math.pow(this.place_.rep||.76,same));if(p>.2||n==='Bottom turn'){this.combo=this.comboT>0?n===this.last?this.combo:Math.min(8,this.combo+1):1;this.comboT=4.6;this.last=n}const mult=1+.15*Math.max(0,this.combo-1);p*=mult;this.moves.push([n,p]);this.best=Math.max(this.best||0,this.combo);this.pts+=p;if(Math.floor(this.pts/10)>this.mile){this.mile=Math.floor(this.pts/10);this.say('mile',this.mile)}this.say('move',{n,p,extra,combo:this.combo,mult})}
  get points(){return Math.round(this.pts*20)*5}
  // how high: mostly the speed you climbed with, and a crouch let go at the top adds the rest. Aimed so that the wave is there again when you come down
+ crest(x){let t=-9;const p2_=this.p2_||(this.p2_=V());for(let u=0;u<=1;u+=.03){surf(x,u,p2_);t=Math.max(t,p2_.y)}return t}
  launch(c,pop,q=.5){const hp=mix(...this.gearB.T.hop,ss(.75,1.15,this.k));if(!hp){if(this.f>.80&&c/this.k>1.2&&this.a<.45&&this.psi>-.2){this.load=0;this.over=1;this.offV=cl(c*.12,0,1);this.turnA=0;this.finish('out')}return} /* too long and heavy to jump: it rides up and over the back */
-  this.trail?.lift();this.load=0;this.over=0;this.jq=this.topT=0;const k=this.k;let up=(.3+.7*hp)*cl(c*(pop?mix(.52,.64,q):.64)+(pop?1.2+2.0*q:.7)*Math.min(1,k+.25),1.8,(pop?6.7:8.9)*Math.sqrt(Math.min(1.15,k+.1)));if(pop)up=Math.max(up,3.3*Math.min(1,k+.3));this.endTurn();this.turnA=this.turnV=this.turnF=0;const vx=this.v*Math.max(.55,Math.cos(this.psi)),z0=this.pos.z-W.zc;let zt=z0,yt=this.pos.y*.8,T=1;for(let i=0;i<3;i++){T=(up+Math.sqrt(Math.max(0,up*up+20.6*(this.pos.y-yt))))/10.3;const x=this.x+(vx-W.pv*.8)*T;surf(x,rowAt(x,.74),this.p1);zt=this.p1.z-W.zc;yt=this.p1.y}this.air={T,c0:c,vx,vy:up,vz:(zt+.15-z0)/T,up:0,z:z0,y:this.pos.y+.05,spin:0,sv:0,t:0,base:this.pos.y,peak:0,grab:0,psi0:this.psi,hu:pop?-1:0,pop};this.say('launch',up)}
- fly(dt,I){const A=this.air;A.t+=dt;A.vy-=9.81*1.05*dt;A.y+=A.vy*dt;A.z+=A.vz*dt;if(!(I.grab>.3))A.vz+=I.x*.8*dt;if(Math.abs(I.x)<.3)A.free=1;this.x+=A.vx*dt;A.peak=Math.max(A.peak,A.y-A.base);A.up=(I.y||0)>.6&&Math.abs(I.x||0)<.5&&!(I.grab>.3)&&!I.aim?A.up:-1;if(A.up>=0&&(A.up+=dt)>.62)A.vz-=9*dt; /* still pushing straight up after the take off: you go over the back. Let go, and you come down on the wave */
+  this.trail?.lift();this.load=0;this.over=0;this.jq=this.topT=0;const k=this.k;let up=(.3+.7*hp)*cl(c*.64+.7*Math.min(1,k+.25),1.8,8.9*Math.sqrt(Math.min(1.15,k+.1)));if(pop){/* the jump is measured from the top of the wave, wherever you leave it: about your own height over the lip, a little more with a deep crouch and with speed */const top=this.crest(this.x),over=(.45+.55*hp)*(mix(.95,1.50,q)+.045*cl(c/k,0,7))*cl(.50+.25*W.H,.5,1.25);up=Math.sqrt(20.6*(Math.max(0,top-this.pos.y)+over))}this.endTurn();this.turnA=this.turnV=this.turnF=0;const vx0=this.v*Math.max(.55,Math.cos(this.psi)),z0=this.pos.z-W.zc;/* you come down in front of the lip, on the open face: the curl runs along under you while you fly, so you travel with it, never behind it */const to=Math.min(this.a-.1,W.fat>.4?-.3:-.9);let dx=0;while(dx<14&&phase(this.x+dx)>to)dx+=.1;let vx=vx0;let zt=z0,yt=this.pos.y*.8,T=1;for(let i=0;i<3;i++){T=(up+Math.sqrt(Math.max(0,up*up+20.6*(this.pos.y-yt))))/10.3;vx=Math.max(vx0,W.pv+dx/T);const x=this.x+(vx-W.pv)*T;surf(x,rowAt(x,.74),this.p1);zt=this.p1.z-W.zc;yt=this.p1.y}this.air={T,c0:c,vx,v0:vx0,vy:up,vz:(zt+.15-z0)/T,up:0,z:z0,y:this.pos.y+.05,spin:0,sv:0,t:0,base:this.pos.y,peak:0,grab:0,psi0:this.psi,hu:pop?-1:0,pop};this.say('launch',up)}
+ fly(dt,I){const A=this.air;A.t+=dt;A.vy-=9.81*1.05*dt;A.y+=A.vy*dt;A.z+=A.vz*dt;if(!(I.grab>.3))A.vz+=I.x*.8*dt;if(Math.abs(I.x)<.3)A.free=1;this.x+=mix(A.v0??A.vx,A.vx*1.0,ss(0,.35,A.t))*dt;A.peak=Math.max(A.peak,A.y-A.base);A.up=!A.pop&&(I.y||0)>.6&&Math.abs(I.x||0)<.5&&!(I.grab>.3)&&!I.aim?A.up:-1;if(A.up>=0&&(A.up+=dt)>.62)A.vz-=9*dt; /* still pushing straight up after the take off: you go over the back. Let go, and you come down on the wave */
   A.hu=(I.y||0)>.5&&(Math.abs(I.x||0)<.5||(I.x||0)<0&&!A.free)&&!(I.grab>.3)&&!I.aim&&!(A.hu<0)?(A.hu||0)+dt:-1; // held up, or up and toward the wave, ever since the take off
   const w=(I.spin||(A.free&&I.grab<.3&&Math.abs(I.x)>.55?Math.sign(I.x):0))*7.6;A.sv+=(w-A.sv)*ex(w?9:5,dt);A.spin+=A.sv*dt;if(!w){const near=Math.round(A.spin/Math.PI/2)*Math.PI*2,e=near-A.spin;if(Math.abs(e)<1.5)A.spin+=e*ex(7,dt);else A.spin+=((Math.floor(A.spin/Math.PI/2)+.5)*Math.PI*2-A.spin)*ex(6,dt)/* let go halfway round: you come down backwards, and slide the rest */}
   // which grab: where the stick points while the button is held. Straight ahead the nose, back the tail, to the sides the two rails, and nothing is an Indy
