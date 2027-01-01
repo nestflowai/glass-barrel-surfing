@@ -91,6 +91,8 @@ export function locks(geo,H,c0){let s=23;const rnd=()=>{s=(s*16807)%2147483647;r
  const back=new T.Vector3(0,.1,-.8),fwd=new T.Vector3(0,.2,.9),non=new T.Vector3();
  LOCK.forEach(([a,e,L,sw,up,wd,c])=>one(a,e,L,sw,up,wd,c>0?fwd:c<0?back:non));
  for(let i=0;i<46;i++){const a=rr(.70,5.58);one(a,rr(.05,.95),rr(.050,.095),rr(-.45,.45),rr(.002,.007),rr(.0022,.0040),Math.cos(a)<-.2?non:back)} // the rest of the head, less combed
+ // the back of the head: wet clumps that lie over each other, part, and end unevenly on the neck
+ for(let i=0;i<84;i++){const a=3.1416+rr(-1.45,1.45),e=.95-1.25*Math.pow((i+rnd())/84,.85);one(a,e,rr(.050,.088)*(e<0?.72:1),rr(-.30,.30)+.25*Math.sin(a*3),rr(.004,.0095),rr(.0042,.0082),non)}
  for(let i=0;i<26;i++)one(3.14+rr(-1.1,1.1),rr(-.35,.10),rr(.060,.095),rr(-.3,.3),rr(.001,.005),rr(.0022,.0040),non); // down the back of the neck
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('hr',new T.Float32BufferAttribute(hr,2));g.setIndex(idx);
  const mat=strand([.052,.034,.023]),f0=mat.onBeforeCompile;mat.roughness=.34;mat.onBeforeCompile=q=>{f0(q);q.fragmentShader=q.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>

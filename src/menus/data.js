@@ -70,7 +70,7 @@ export const TIMES={morning:'Early morning',midday:'Midday',afternoon:'Afternoon
 export const SESSIONS={off:['Just surf','No clock. Surf as long as you like.'],timed:['3 minutes','As many waves as you can. Beat your high score.'],on:['Contest heats','Three waves a heat, best two count.']};
 export const WHO={man:'Man',woman:'Woman'};
 export const OUTFITS={man:{shorts:'Boardshorts',rash:'Rash guard',shorty:'Shorty wetsuit',suit:'Full wetsuit',hood:'Hooded wetsuit'},woman:{swim:'Bikini',mix:'Bikini top and boardshorts',rash:'Rash guard',shorty:'Shorty wetsuit',suit:'Full wetsuit',hood:'Hooded wetsuit'}};
-export const INKS={black:'Black',reef:'Reef red',lagoon:'Lagoon',sun:'Sunburst',ink:'Midnight',palm:'Palm'};
+export const INKS={white:'White',black:'Black',reef:'Reef red',lagoon:'Lagoon',sun:'Sunburst',ink:'Midnight',palm:'Palm'};
 export const BOARDS={short:["Shortboard 6'0\"",'Quick and loose. At home from waist high to double overhead.'],step:["Step-up 6'6\"",'Longer, for early drops and holding on in big barrels.'],fish:["Fish 5'8\"",'Flat and wide, so it flies in small waves and slides in big ones.'],long:["Longboard 9'2\"",'Catches waves early and glides. Slow to turn.']};
 import {DESIGNS} from '../boardart.js';export const PAINTS=Object.fromEntries(Object.entries(DESIGNS).map(([k,d])=>[k,d.name]));
 export const STANCES={regular:['Regular','Your left foot is in front. You face the wave on rights.'],goofy:['Goofy','Your right foot is in front. You face the wave on lefts.']};

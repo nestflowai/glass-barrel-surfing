@@ -7,6 +7,8 @@ import {works} from './works.js';
 import {hall,hallA,HALL,HALLFN} from './hall.js';
 import {spa,BEDS} from './spa.js';
 import {DAP,HUE} from './flora.js';
+import {EARTH} from './leaves.js';
+import {ladders3D} from './ladder.js';
 export const POOL={
  back:-236-EX,        // where the engine wall stands
  z0:-196-EX,w0:40,k:.80, // half as wide as this where the wave breaks, and how fast the sides open up toward the beach
@@ -18,6 +20,8 @@ export const CX=-200; // the peak, on the beach's own map
 export const half=z=>cl(P.w0+(z-P.z0)*P.k,P.min,P.max);
 // how far inside the walls a spot is, in meters. Under zero is dry land
 export const inside=(x,z)=>Math.min((half(z)-Math.abs(x-CX))*(z>P.z0-8&&half(z)<P.max?.78:1),z-P.back);
+// the ladders: where each one meets the water's edge, and which way the deck lies. One in front of every planted bed, and two beside the wave machine
+export const ladders=()=>{const L=[],q=Math.hypot(1,P.k);for(const s of[-1,1])for(let i=0;i<BEDS.n;i++){const z=BEDS.z0+i*BEDS.step;if(z<-36)L.push({x:CX+s*half(z),z,nx:s/q,nz:-P.k/q})}for(const s of[-1,1])L.push({x:CX+s*22,z:P.back,nx:0,nz:-1});return L};
 export const depth=z=>Math.min(P.deep,Math.max(0,-z*.052+.02));
 const F=x=>'('+x.toFixed(4)+')';
 export const POOLFN=`uniform vec4 pool; // x: the peak in the world, z: 1 when this is the pool, w: 1 with the lights on
@@ -91,7 +95,7 @@ const LITE=55*55,seen=(grp,parts)=>{const L=[],m=new T.Matrix4(),pv=new T.Matrix
   const P_=cam.projectionMatrix.elements,p0=P_[0]+P_[5]*7;if(c.distanceToSquared(lc)<4&&d.dot(ld)>.9994&&u.dot(lu)>.9994&&Math.abs(p0-lp)<.02&&grp.matrixWorld.elements[0]===lm)return;lc.copy(c);ld.copy(d);lu.copy(u);lp=p0;lm=grp.matrixWorld.elements[0];
   fr.setFromProjectionMatrix(pv);const E=fr.planes,far=(x,y,z,r)=>{const t=Math.hypot(x-c.x,y-c.y,z-c.z)*.045+2.5+r;for(let k=0;k<4;k++){const e=E[k].normal;if(e.x*x+e.y*y+e.z*z+E[k].constant<-t)return true}return false};
   for(const p of parts){const b=p.geometry.boundingSphere;p.visible=!far(b.center.x,b.center.y,b.center.z,b.radius)}
-  for(const{q,lo,R2,n,A,S,D,O,K}of L){let k=0;for(let i=0;i<n;i++){const j=i*4,x=S[j],y=S[j+1],z=S[j+2];if(far(x,y,z,S[j+3]))continue;D[i]=(x-c.x)**2+(y-c.y)**2+(z-c.z)**2;O[k++]=i}O.length=k;q.visible=k>0;if(lo)lo.visible=k>0;q.count=k;if(!k)continue;if(!q.material.transparent)O.sort((a,b)=>D[a]-D[b]);let h=k;if(lo){h=0;while(h<k&&D[O[h]]<R2)h++;q.count=h;q.visible=h>0;lo.count=k-h;lo.visible=k>h}const M=q.instanceMatrix.array,M2=lo&&lo.instanceMatrix.array;for(let i=0;i<k;i++){const s=O[i]*16,R=i<h?M:M2,t=(i<h?i:i-h)*16;for(let e=0;e<16;e++)R[t+e]=A[s+e]}q.instanceMatrix.needsUpdate=true;if(lo)lo.instanceMatrix.needsUpdate=true;
+  for(const{q,lo,R2,n,A,S,D,O,K}of L){let k=0;for(let i=0;i<n;i++){const j=i*4,x=S[j],y=S[j+1],z=S[j+2];if(far(x,y,z,S[j+3]))continue;D[i]=(x-c.x)**2+(y-c.y)**2+(z-c.z)**2;O[k++]=i}O.length=k;q.visible=k>0;if(lo)lo.visible=k>0;q.count=k;if(!k)continue;if(lo||!q.material.transparent)O.sort((a,b)=>D[a]-D[b]);let h=k;if(lo){h=0;while(h<k&&D[O[h]]<R2)h++;q.count=h;q.visible=h>0;lo.count=k-h;lo.visible=k>h}const M=q.instanceMatrix.array,M2=lo&&lo.instanceMatrix.array;for(let i=0;i<k;i++){const s=O[i]*16,R=i<h?M:M2,t=(i<h?i:i-h)*16;for(let e=0;e<16;e++)R[t+e]=A[s+e]}q.instanceMatrix.needsUpdate=true;if(lo)lo.instanceMatrix.needsUpdate=true;
    for(const[a,src,w]of K){for(let i=0;i<k;i++)for(let e=0;e<w;e++)a.array[i*w+e]=src[O[i]*w+e];a.needsUpdate=true}}};
  grp.add(o);grp.children.unshift(grp.children.pop())};
 // corners that several triangles share exactly are worked out once, not once per triangle. The picture stays the same
@@ -141,8 +145,8 @@ export function land(h){const parts=[];const{grp,mat,box,add,inst,put,palm,leafy
    float gr_=texture2D(cl,vec2(al*.045+id*7.,ow*1.9)).g*.6+texture2D(cl,vec2(al*.17+id*3.,ow*5.3)).a*.4;vec3 wood=mix(vec3(.225,.112,.047),vec3(.43,.245,.115),clamp(mix(.5,id,near_)*.55+gr_*.62-.05,0.,1.));wood*=1.-.72*gap;wood*=.86+.26*f;
    vec2 q=vec2(al,ow)/vec2(1.8,.9);q.x+=.5*mod(floor(q.y),2.);vec2 e=abs(fract(q)-.5)*vec2(1.8,.9);float jn=max(1.-smoothstep(.0,.012+px,.9-e.x),1.-smoothstep(.0,.012+px,.45-e.y))*min(1.,.02/(px+.01));float i2=h1_(floor(q)+31.);
    vec3 trav=mix(vec3(.46,.40,.32),vec3(.60,.545,.455),i2*.5+.5*texture2D(cl,vec2(al*.05+i2*3.,ow*.9)).g)*(.90+.18*h);trav*=1.-.4*jn;
-   vec3 earth=mix(vec3(.045,.060,.020),vec3(.095,.135,.040),smoothstep(.35,.65,g*.5+h*.5))*(.7+.6*h);
-   float e1=w0+.95+front*.0,wd=smoothstep(e1-px,e1+px,ow),tv=smoothstep(w0+11.5-px,w0+11.5+px,ow),so_=smoothstep(w0+16.6,w0+16.9,ow+(g-.5)*.8);
+   vec3 earth=vec3(.04);if(ow>w0+16.6&&back<.5){earth=soil(px,g,h,ow-w0-16.72);earth=mix(vec3(.105,.108,.108)*(.8+.4*h),earth,smoothstep(w0+16.84-px,w0+16.84+px,ow));earth*=mix(.55,1.,smoothstep(0.,.10,abs(ow-w0-16.86)));} // a low edge of dark stone keeps the bark off the path
+   float e1=w0+.95+front*.0,wd=smoothstep(e1-px,e1+px,ow),tv=smoothstep(w0+11.5-px,w0+11.5+px,ow),so_=smoothstep(w0+16.72-px,w0+16.72+px,ow);
    vec3 c=mix(slate,wood,wd);c=mix(c,trav,max(tv,back*wd));c=mix(c,earth,so_*(1.-back));float sm_=smoothstep(w0-1.5,w0+1.,ow+(g-.5)*4.);if(front>.5)c=mix(sand_,c,sm_);else sm_=1.;
    float spl=smoothstep(3.4,.3,ow+(g-.5)*2.6)*(1.-front);c*=mix(1.,.60,spl*wd);float glo=mix(.10,.34,spl)*mix(1.,.5,tv)*(1.-so_)*sm_;
    // plants throw broken shade on everything near them
@@ -154,7 +158,7 @@ export function land(h){const parts=[];const{grp,mat,box,add,inst,put,palm,leafy
    c=lit(c,normalize(n+(vec3(g,0.,h)-.5)*mix(.05,.4,so_)),dap(wp)*ls);c*=mix(1.,.80+.20*ls,1.);c+=em*(.5+.5*ls);
    {vec3 V=normalize(cameraPosition-wp);float fr=pow(1.-max(dot(n,V),0.),4.),k2=texture2D(cl,vu*vec2(.09,.21)).g;c+=(fogC*.55+amb*.4+vec3(.55,.32,.14)*night*.6)*fr*glo*1.6*(.6+.8*k2);}
    hz(c);gl_FragColor=vec4(c,1.);}`
-   .replace('void main()',HALLFN()+DAP+HUE+'float h1_(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n   void main()'));for(const[i,c]of cut.entries())if(c.length){const q=new T.BufferGeometry();for(const k in g.attributes)q.setAttribute(k,g.attributes[k]);q.setIndex(c);const b=new T.Box3(),v=new T.Vector3();for(const e of c)b.expandByPoint(v.fromArray(pos,e*3));q.boundingSphere=new T.Sphere();b.getCenter(q.boundingSphere.center);let r=0;for(const e of c)r=Math.max(r,v.fromArray(pos,e*3).distanceTo(q.boundingSphere.center));q.boundingSphere.radius=r;const o=new T.Mesh(q,gm);o.renderOrder=.5+i*.001;grp.add(o);parts.push(o)}}
+   .replace('void main()',HALLFN()+DAP+HUE+EARTH+'float h1_(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n   void main()'));for(const[i,c]of cut.entries())if(c.length){const q=new T.BufferGeometry();for(const k in g.attributes)q.setAttribute(k,g.attributes[k]);q.setIndex(c);const b=new T.Box3(),v=new T.Vector3();for(const e of c)b.expandByPoint(v.fromArray(pos,e*3));q.boundingSphere=new T.Sphere();b.getCenter(q.boundingSphere.center);let r=0;for(const e of c)r=Math.max(r,v.fromArray(pos,e*3).distanceTo(q.boundingSphere.center));q.boundingSphere.radius=r;const o=new T.Mesh(q,gm);o.renderOrder=.5+i*.001;grp.add(o);parts.push(o)}}
  // ---- the walls: glass tile, dark at the waterline and light above it, under a curb of dark stone
  const own=boxes(h),W0=[.115,.40,.47],TL=[.05,.20,.30],zs=P.z0+(P.min-P.w0)/P.k,ze=P.z0+(P.max-P.w0)/P.k;
  for(const s of[-1,1]){const run=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),ry=-Math.atan2(z1-z0,x1-x0),nx=(z1-z0)/L,nz_=-(x1-x0)/L,k=Math.sign(nx*s)||1,ox=nx*k*.25,oz=nz_*k*.25,cx=(x0+x1)/2+ox,cz=(z0+z1)/2+oz;own.box(cx,-1.35,cz,L,3.5,.5,TL,ry);own.box(cx,.66,cz,L,.54,.5,W0,ry);own.box(cx+ox*.5,P.deck+.03,cz+oz*.5,L+.4,.12,.95,[.105,.110,.112],ry)};
@@ -165,5 +169,5 @@ export function land(h){const parts=[];const{grp,mat,box,add,inst,put,palm,leafy
   for(let i=0;i<9;i++){const x=-28+i*7;pier(i?x-4.7:-X-.25,x-2.3);own.box(CX+x,y1+.02,b+.02,4.72,.06,.10,st);own.box(CX+x,y0,b+.02,4.72,.06,.10,st);for(const e of[-1,1])own.box(CX+x+e*2.33,mid,b+.02,.06,hh+.06,.10,st);for(const e of[-.78,.78])own.box(CX+x+e,mid,b-.10,.045,hh,.06,st);for(let j=0;j<6;j++)own.box(CX+x,y0+(j+.5)*hh/6,b-.16,4.57,.020,.17,st,0,.62);for(const e of[-1,1])own.box(CX+x+e*2.29,mid,b-.50,.02,hh,.92,[.010,.013,.015])}pier(30.3,X+.25);
   // a long trough of the same stone holds the plants behind it
   own.box(CX,P.deck+.24,b-3.35,182,.50,.24,[.105,.110,.112]);own.box(CX,P.deck+.24,b-6.25,182,.50,.24,[.105,.110,.112]);own.box(CX,P.deck+.18,b-4.8,182,.44,2.7,[.042,.034,.022])}
- h={...h,box:own.box};works({...h,spot,ang});hall({...h,gy});spa({...h,spot,ang});own.done();for(const q of grp.children){if(q.userData.ro)q.renderOrder=q.userData.ro;if(q.isMesh)weld(q.geometry)}seen(grp,parts);
+ ladders3D(h,ladders());h={...h,box:own.box};works({...h,spot,ang});hall({...h,gy});spa({...h,spot,ang});own.done();for(const q of grp.children){if(q.userData.ro)q.renderOrder=q.userData.ro;if(q.isMesh)weld(q.geometry)}seen(grp,parts);
  setWl(x=>P.z0+(Math.min(P.max-6,Math.max(P.min+1,Math.abs(x-CX)))-P.w0)/P.k);}

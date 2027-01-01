@@ -15,6 +15,13 @@ const kindOf=S=>S.set&&S.set.same?'pool':S.size==='roll'||S.kind==='roll'?'roll'
 export const reach=(ride,S)=>{const s=kindOf(S),q=(a,b,c,d)=>s==='roll'?a:s==='small'?b:s==='medium'?c:d;return ride==='long'?q(62,62,56,56):ride==='fish'?q(22,26,30,30):ride==='short'?q(12,12,22,26):q(14,14,26,32)};
 // How hard it is to get into, 0 to 1. Nothing is out of reach, but a small wave barely moves a short board: you have to dig, in a rhythm, right up to the moment it lifts you
 export const effort=(ride,S)=>{const s=kindOf(S);return({short:{small:1,roll:.85,medium:.5},step:{small:1,roll:.85,medium:.45},fish:{small:.3,roll:.4}}[ride]||{})[s]||0};
+// How each board turns, against the shortboard. carve: how fast the hard carve comes round. slash: can it whip round at the lip, whip: how much longer that takes, far: how far past straight down it goes, skid: the tail lets go.
+// cut: how long a cutback takes. spin: does it come all the way round, and if not, back: where it stops (minus pi is straight back at the foam). hop: how high it leaves the lip, on a small wave and on a big one, 0 is never: it goes over the back. tail: weight on the back foot, the nose comes up and it swings round the tail.
+// Set BOARDTURNS to 0 and all four turn the same way again
+export const BOARDTURNS=1;
+const SAME={carve:1,slash:1,whip:1,far:1,skid:0,cut:1,spin:1,back:-3.05,hop:[1,1],tail:0};
+const TURNS={short:{},fish:{carve:.90,whip:1.36,far:.67,skid:1,cut:1.2,hop:[.6,.6]},step:{carve:.84,whip:1.36,far:.67,cut:1.3,hop:[.6,1]},long:{carve:.56,slash:0,cut:2.8,spin:0,back:-2.45,hop:[0,0],tail:1}};
+export const turnsOf=k=>BOARDTURNS?{...SAME,...TURNS[k]}:SAME;
 // Where a board floats with somebody on it. y: the board against the water in meters (minus is under), pitch: how far the nose lifts. Lying down it carries you flat.
 // Sitting puts all of you behind the middle: what the board can't carry, you sink into the water yourself. A short one goes under at the tail with the nose in the air, a lighter surfer stays higher, a longboard stays flat on top
 // Standing still, a board only carries you while it moves: 'stand' is how deep it would go in the end

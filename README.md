@@ -39,7 +39,7 @@ These are real photos. Four were taken nearby and not at the wave itself: the Me
 | Tsurigasaki | Japan | Short, punchy peaks at the beach where surfing was first in the Olympics |
 | Snapper Rocks | Gold Coast, Australia | A quick right over sand |
 | Bells Beach | Victoria, Australia | Long, powerful walls under the cliffs, and now and then a barrel |
-| The Glass House | A wave pool we made up, set in Moose Creek, Alaska | Palm trees and warm water under glass, with snow and spruce outside. The same perfect wave every time, from waist high to overhead and a half |
+| The Glass House | A wave pool we made up, set in Moose Creek, Alaska | Palm trees and warm water under glass, with snow and spruce outside. The same perfect wave every time, from waist high to overhead and a half. You can climb out and walk around |
 
 **Play Now** picks the place, the swell and the sky for you, and gives you three minutes. Every trick adds points, and they add up from wave to wave. Fall and you lose half of what that wave was worth. The first two waves you ever surf are practice, with some help. After that, the clock starts on your first wave, and if you're on one when time runs out, it still counts. Your five best scores at each place are saved on your device.
 
@@ -76,6 +76,17 @@ Want to compete? On the surfer page, set Session to Contest heats. Three waves a
 
 V, Y or Triangle changes the camera. In the water, N and comma change the song, or right and left on the D-pad. Esc, Menu or Options pauses. G goes full screen. The game shows Xbox or PlayStation buttons to match the controller you're holding, and you can pick either one in Settings. High scores are under the trophy on the home page, or press L.
 
+### Walk around The Glass House
+
+Paddle up to a ladder on the pool wall and press the button when it says **Climb out**. Your board floats behind you on its leash until you're up, then you pull it in and carry it under your arm. For now you can only walk at The Glass House.
+
+| On the deck | Keyboard | Xbox | PlayStation |
+| --- | --- | --- | --- |
+| Climb out at a ladder, dive back in at the edge | Space | A | Cross |
+| Walk | WASD | Left stick | Left stick |
+| Jog | Hold Shift | Hold RT | Hold R2 |
+| Look around | Q and E | Right stick | Right stick |
+
 ### On a phone
 
 Hold it sideways. If the app you opened it in won't let the page turn, the game turns itself after a few seconds. Your left thumb steers: put it anywhere on the left side and drag. While you're paddling, dragging down sits you up, and dragging down again turns you around. The buttons are under your right thumb, and they change with what you're doing.
@@ -88,6 +99,8 @@ Hold it sideways. If the app you opened it in won't let the page turn, the game 
 | Out on the open wave | Slash turns into Cutback |
 | In the barrel | Slash turns into Hold rail |
 | In the air | Grab, Spin left, Spin right |
+| Beside a pool ladder | Duck dive turns into Climb out |
+| On the deck | Dive in, Jog, Look left, Look right |
 
 Hold Paddle to go easy and tap it fast to go hard. One tap on Jump drives you up the wave and off the lip. Pause is at the top right, and you can change the song from there.
 
@@ -106,6 +119,8 @@ After a wave, press **Watch it again** on the score card, or T on a keyboard. Yo
 **Get off the wave** by holding up until you ride out over the back. Near the end of the wave, pushing the stick toward the wave takes you over too. Your board slows down and sinks, and you paddle back out from there.
 
 **Pick the board for the wave.** A longboard gets into almost anything, even small waves, and from farther out. On a short board, small waves take fast tapping to catch.
+
+**Ride a longboard like a longboard.** It turns wide and slow, and it won't jump or spin a 360. Hold the crouch button and the surfer walks up to the nose. Let go and they walk back.
 
 **Pump for speed** by timing it. Each push takes about half a second to build back up, so tapping fast won't help. It pays the most when you're low on the wave, coming off a turn. It works on small waves too.
 
@@ -141,11 +156,11 @@ Click the green **Code** button at the top, then **Download ZIP**. Unzip it, kee
 
 I'm not an engineer. Claude wrote the code.
 
-It started as one sentence, and what came back looked like a toy. So I played it, told Claude what was wrong, and played the next one. The first version I could play had no speed. Then the water looked fake, so we put our wave next to photos of the real Pipeline and fixed whatever looked the most fake. This is try 70.
+It started as one sentence, and what came back looked like a toy. So I played it, told Claude what was wrong, and played the next one. The first version I could play had no speed. Then the water looked fake, so we put our wave next to photos of the real Pipeline and fixed whatever looked the most fake. We're past 70 tries now.
 
 The code is Claude's. The surfers' faces, the controller pictures and every picture of The Glass House were made with Higgsfield. So were the big menu pictures of Pipeline, Lower Trestles, Jeffreys Bay, Macaronis and Snapper Rocks, and the game says so under each one. For some beaches, AI set a real photo in motion. The rest of the photos and video are real, and the people who shot them are in the credits.
 
-**The prompt is in [PROMPT.md](PROMPT.md).** It won't give you this exact game, because this one took 70 tries. It's one prompt with what we learned along the way, so you can skip the bad versions. [Here's what it gave a brand new Claude](https://nestflowai.github.io/glass-barrel-surfing/example/) on the first try, with nothing changed.
+**The prompt is in [PROMPT.md](PROMPT.md).** It won't give you this exact game, because this one took more than 70 tries. It's one prompt with what we learned along the way, so you can skip the bad versions. [Here's what it gave a brand new Claude](https://nestflowai.github.io/glass-barrel-surfing/example/) on the first try, with nothing changed.
 
 ## Change it
 

@@ -42,8 +42,8 @@ export function riyue(K){const{terrain,inst,put,leafy,palm,plm,rockM,rockG,box,a
  inst(palm(),plm,110,(i,o)=>{let x,z,k=0;do{x=rr(470,900);z=riyueCoast(x)+rr(34,110)}while(roof(x,z)<2&&++k<30);put(o,x,k<30?z:5000,rr(.75,1.35));o.rotation.y=rr(0,6)});
  // ---- granite: big round boulders at the foot of the headland, and the shelf the wave breaks on, some of it dry between two waves
  const rm=rockM('.13,.115,.095','.36,.31,.245',1.1);
- for(let v=0;v<3;v++){inst(rockG(3+v*4,.78),rm,v?620:170,(i,o)=>{let x,z,k=0;do{x=rr(-640,-60);z=riyueCoast(x)+(i%3?rr(-7,7):rr(-12,20))}while((x>-215&&rnd()<ss(-215,-60,x))&&++k<12);const s=v?rr(.6,1.8):rr(1.7,3.9);put(o,x,z,s);o.position.y=Math.max(-.6,ground(x,z))+s*rr(-.25,.25);o.rotation.set(rr(-.4,.4),rr(0,6),rr(-.4,.4))});
-  inst(rockG(2+v*3,.5),rm,v?200:60,(i,o)=>{const x=rr(-235,85),z=riyueLine(x)+rr(8,34),s=v?rr(.6,1.5):rr(1.4,2.7);put(o,x,z,s);o.position.y=-s*.42+rr(-.35,.28);o.rotation.set(rr(-.3,.3),rr(0,6),rr(-.3,.3))})}
+ for(let v=0;v<3;v++){inst(rockG(3+v*4,.78,v?3:6),rm,v?620:170,(i,o)=>{let x,z,k=0;do{x=rr(-640,-60);z=riyueCoast(x)+(i%3?rr(-7,7):rr(-12,20))}while((x>-215&&rnd()<ss(-215,-60,x))&&++k<12);const s=v?rr(.6,1.8):rr(1.7,3.9);put(o,x,z,s);o.position.y=Math.max(-.6,ground(x,z))+s*rr(-.25,.25);o.rotation.set(rr(-.4,.4),rr(0,6),rr(-.4,.4))});
+  inst(rockG(2+v*3,.5,v?3:6),rm,v?200:60,(i,o)=>{const x=rr(-235,85),z=riyueLine(x)+rr(8,34),s=v?rr(.6,1.5):rr(1.4,2.7);put(o,x,z,s);o.position.y=-s*.42+rr(-.35,.28);o.rotation.set(rr(-.3,.3),rr(0,6),rr(-.3,.3))})}
  // ---- the town, a roof where the map has one. How many floors each has isn't on the map: the wide ones get more
  const CR=[[.60,.57,.51],[.56,.50,.41],[.63,.60,.56],[.49,.45,.39]];
  for(let i=0;i<NR.length;i+=5){const[x,z,w,d,a]=NR.slice(i,i+5),A=w*d,q=a*Math.PI/180;if(w<7)continue;if(A<340&&x<520){bld(i%2?'fare':'bung',x,z,{ry:br(-.3,.3),s:cl(w/11,.8,1.35),w:of([[.95,.93,.88],[.80,.72,.60]]),rf:of([[.72,.32,.20],[.55,.50,.45]])});continue}

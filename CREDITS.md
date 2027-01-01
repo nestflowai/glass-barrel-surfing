@@ -15,7 +15,9 @@ A production by Nestflow AI.
 
 **Skies.** [Poly Haven](https://polyhaven.com), CC0: kloofendal_48d_partly_cloudy, sunflowers, kloppenheim_06, belfast_sunset, overcast_soil.
 
-**Plants, rocks and sand on the land.** Pictures of detailed models, taken in Blender with the light from six sides. From [Poly Haven](https://polyhaven.com), CC0: the models island_tree_01, island_tree_02, island_tree_03, didelta_spinosa, pachira_aquatica_01, searsia_lucida and othonna_cerarioides, and the ground photos coast_sand_01, aerial_beach_01, rock_face_03, rock_boulder_dry and forrest_ground_01. The coconut palms and the Norfolk pine are our own models.
+**Plants, rocks and sand on the land.** Pictures of detailed models, taken in Blender with the light from six sides. From [Poly Haven](https://polyhaven.com), CC0: the models island_tree_01, island_tree_02, island_tree_03, didelta_spinosa, pachira_aquatica_01, searsia_lucida and othonna_cerarioides, and the ground photos coast_sand_01, aerial_beach_01, aerial_sand, rock_face_03, rock_boulder_dry and forrest_ground_01. The shapes of the shade trees and the dune grass are our own. The coconut palms and the Norfolk pine are our own models.
+
+**Plants in The Glass House.** The leaves are cut from scans of real plants from [Poly Haven](https://polyhaven.com), CC0: potted_plant_02, calathea_orbifolia_01, anthurium_botany_01, fern_02, pachira_aquatica_01 and periwinkle_plant. The shapes of the plants and all the palms are our own.
 
 **Buildings on the shore.** Our own models, no real business names or logos. Surface photos from [Poly Haven](https://polyhaven.com), CC0: roof_slates_02, corrugated_iron_02, worn_corrugated_iron, clay_roof_tiles_02, grey_roof_tiles_02, thatch_roof_angled, painted_plaster_wall, weathered_planks, wood_planks_grey, wood_plank_wall, blue_painted_planks, white_planks_clean, concrete_wall_004 and brick_wall_006.
 
