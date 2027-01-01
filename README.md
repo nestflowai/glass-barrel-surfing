@@ -55,7 +55,7 @@ Want to compete? On the surfer page, set Session to Contest heats. Three waves a
 | --- | --- | --- | --- |
 | Steer. Down for speed, up to climb | WASD or arrows | Left stick | Left stick |
 | Pump for speed, one push at a time | F | RT | R2 |
-| Crouch, let go at the top to jump | Space | A | Cross |
+| Crouch to jump off the top. A tap works too | Space | A | Cross |
 | Carve hard | Hold A or D | Left stick all the way over | Left stick all the way over |
 | Slash, or a cutback out on the open wave | J | X | Square |
 | Slow down for the barrel | C | LT | L2 |
@@ -119,11 +119,13 @@ After a wave, press **Watch it again** on the score card, or T on a keyboard. Yo
 
 **Slash it** by riding up the wave and pressing the slash button near the top. The board whips round from straight up to straight down and throws spray.
 
-**Launch off it** by holding the crouch button on the way up and letting go at the top. Without the crouch, you ride over the back of the wave and stay low. The longer you crouch and the faster you climb, the higher you go. When you land, the board slides for about half a second before it grips again.
+**Launch off it** by pressing the crouch button on the way up. You can hold it or just tap it, and the jump comes at the top. Without the crouch, you ride over the back of the wave and stay low. The longer you crouch and the faster you climb, the higher you go. When you land, the board slides for about half a second before it grips again.
 
 **Get off the wave** by holding up until you ride out over the back. Near the end of the wave, pushing the stick toward the wave takes you over too. Your board slows down and sinks, and you paddle back out from there.
 
-**Pick the board for the wave.** A longboard gets into almost anything, even small waves, and from farther out. On a short board, small waves take fast tapping to catch.
+**Pick the board for the wave.** A longboard gets into almost anything, even small waves, and from farther out. On a short board, small waves take fast tapping to catch. In the wave pool, every board gets in just as easily.
+
+**Catch it from farther in.** You don't have to be right at the takeoff spot. If a wave is still going, turn to the beach and paddle, and you can usually get on it.
 
 **Ride a longboard like a longboard.** It turns wide and slow, and it won't jump or spin a 360. Hold the crouch button and the surfer walks up to the nose. Let go and they walk back.
 

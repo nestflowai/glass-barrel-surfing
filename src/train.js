@@ -19,7 +19,7 @@ export class Train{
  pos(i){const n=this.S.set.n+1;return(((this.s0+i)%n)+n)%n}
  lull(i){return!this.S.set.same&&this.pos(i)===this.S.set.n}
  size(i){return this.S.set.same?1:this.lull(i)?this.low||.34:[.95,1.03,1.07,1][this.pos(i)%4]}
- brk(i){return this.zl+(this.lull(i)?34:0)*this.S.k-(this.S.set.same?0:(this.rn(i,1)-.5)*7*this.S.k)} // a small one breaks closer in, and no two on exactly the same spot
+ brk(i){const e_=this.pool&&this.w.get(i);return(e_&&e_.bz!==undefined?e_.bz:this.zl)+(this.lull(i)?34:0)*this.S.k-(this.S.set.same?0:(this.rn(i,1)-.5)*7*this.S.k)} // a small one breaks closer in, and no two on exactly the same spot
  // how far along a wave is at its peak, by where it stands: under zero it is still green
  // It stands up little by little over many seconds, not all in the last two: q/8.87 is the seconds left
  age(i,z){const S=this.S,q=(z-this.brk(i))/S.k,s=q/8.87;return q<0?-.7*(1-Math.exp(s/.7))-3.9*(1-Math.exp(s/6.5)):Math.min(this.pool?60:13,q*S.k*6.6*S.k/(this.u*S.c))}
@@ -39,7 +39,7 @@ export class Train{
   for(let i=lo;i<=hi;i++){if(!out&&i===this.i||i===this.no||this.pool&&i<this.first)continue;const z=this.z(i,zc),d=i-this.i;if(z>-13){this.w.delete(i);continue}if(this.pool){if(z<-300-EX)continue}else if(!out&&d<-1&&!this.w.has(i))continue; // in the pool a wave starts behind the factory wall
    const e=this.get(i,z);e.z=z;let a,h,ra=1.6,rh=1.6;if(this.pool&&!e.own&&e.ap!==undefined)e.a=e.ap;
    if(e.own){e.a=Math.min(13,e.a+dt*4/this.u);e.H=e.h*this.sh(z);e.h*=Math.exp(-dt*.035);if(this.pool){e.px+=4*dt;this.lay(e,e.px)}continue}
-   if(this.pool){a=this.age(i,z);h=this.tall(i,z);if(e.a<-1.5&&d>=0||e.new)e.xt=this.x0+cl(x-this.x0,-9,9);e.b=1}
+   if(this.pool){/* turned to the beach somewhere inside, the waves that are still smooth break there, and not at the one spot by the wall */if(out&&(e.new||e.a<-.3)&&d>=0){const t=this.zf??this.zl;e.bz=e.bz===undefined||t>=e.bz?t:Math.max(t,Math.min(e.bz,z+6*k));e.in_=t>this.zl+8*k}a=this.age(i,z);h=this.tall(i,z);if(e.a<-1.5&&d>=0||e.new)e.xt=e.in_?x:this.x0+cl(x-this.x0,-9,9);e.b=1}
    else if(out){a=this.age(i,z);h=this.tall(i,z);if(e.a<-1.5&&d>=0||e.new)e.xt=x-mix(0,(4+11*this.rn(i,3))*k,ss(6,24,g));e.b=Math.min(1,e.b+dt*.7)}
    else if(d<0){a=4.5;h=H*.66*ss(-14,-62,z);e.xt=x;e.b=Math.max(0,e.b-dt*.5);ra=.7}
    else{a=-1.35-.55*d;h=H*c.tall*mix(1,.78,cl((d-1)/2))*(.86+.28*this.rn(i,4))*(this.lull(i)?(this.low||.34)+.02:1);if(z>this.zl)a=Math.max(a,-1.9);e.xt=x;e.b=Math.max(0,e.b-dt*.5);ra=.8;rh=.7}

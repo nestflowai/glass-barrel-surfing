@@ -57,6 +57,8 @@ export const SHORE={same:1,key:'',now:null,nxt:null,it:null,grp:null,y:0,
  wall(x,y,z,r=.22){if(!this.now)return false;const[u,v]=loc(x,z);let hit=false;this.now.body(u,v,r,y-r,y+r,()=>{hit=true});return hit},
  ladders:()=>[],edge:()=>({d:99,nx:0,nz:1}),deep:()=>1.7,
  // how far ahead the rock ends over water deep enough to jump into. 0 when it doesn't
- brink(x,z,fx,fz){const y=this.y;if(y<.15||y>3.2)return 0;let d=0;for(let s=.1;s<1.7;s+=.1)if(this.high(x+fx*s,z+fz*s)<y-.55){d=s;break}if(!d)return 0;for(const a of[1.0,1.7,2.5,3.3,4.2])for(const b of[-.35,.35])if(this.top(x+fx*(d+a)-fz*b,z+fz*(d+a)+fx*b)>(a<1.2?-.45:-.85))return 0;return d},
+ brink(x,z,fx,fz){const y=this.y;if(y<.15||y>3.2)return 0;let d=0;for(let s=.1;s<1.7;s+=.1)if(this.high(x+fx*s,z+fz*s)<y-.55){d=s;break}if(!d||!this.water(x+fx*(d+2.2),z+fz*(d+2.2)))return 0;for(const a of[1.0,1.7,2.5,3.3,4.2])for(const b of[-.35,.35])if(this.top(x+fx*(d+a)-fz*b,z+fz*(d+a)+fx*b)>(a<1.2?-.45:-.85))return 0;return d},
+ // room here for the board, and a way out to the open sea
+ water(x,z){const[u,v]=loc(x,z);return!!SO.sea(u,v,.7)},
  // the way to the nearest sand you can walk out on, from the water: [meters, direction in the game's map]
  sand(x,z){let b=null;const[u,v]=loc(x,z);for(let i=-14;i<=14;i++){const a=u+i*5,c=PT.co(a);if(!this.inside(a,c))continue;const d=Math.hypot(a-u,c-v);if(b&&d>b[0])continue;const[p,q]=PT.sea(a,c-4);let clear=true;for(let k=0;k<=12&&clear;k++){const X=x+(p-x)*k/12,Z=z+(q-z)*k/12;for(const o of[-1.5,0,1.5])if(SO.hit(X+o,Z)||SO.hit(X,Z+o))clear=false}if(clear)b=[d,Math.atan2(-(q-z),p-x)]}return b}};
