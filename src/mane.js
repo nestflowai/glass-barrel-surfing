@@ -2,7 +2,7 @@
 // held together sideways, that rest on the real shape of the neck and the back. Only the strings are worked out here: the graphics card bends the strands along them.
 import * as T from 'three';
 const G=7,N=6,SEG=.081,TH=1.12;const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,sm=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
-export const LONG=[.092,.050,.027]; // the color of the hair, dry it would be a light brown
+export const LONG=[.138,.074,.042]; // the color of the hair, dry it would be a light brown
 export function mane({face,skin,rest,B}){
  let sd=31;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647},rr=(a,b)=>a+(b-a)*rnd(),H=rest.head,CZ=.065;
  // how far out the head reaches, for every angle round the back and every height
@@ -22,10 +22,10 @@ export function mane({face,skin,rest,B}){
  // under everything a closed layer, so no skin shows through
  for(let i=0;i<30;i++){const u=i/29*(G-1);card(u,ang(u)*.96,1.618+rr(-.008,.014),.0066,0,.78+.12*Math.sin(i*2.4)+rr(-.04,.04),u,.0,i*.37%1)}
  // wet hair hangs in ropes: each has its own length, and its strands close in on it toward the tip
- const RO=[];for(let i=0;i<19;i++)RO.push({u:cl((i+.5+rr(-.3,.3))/19*(G-1),.05,G-1.05),L:rr(.70,1.0)*(1-.10*Math.pow(Math.abs((i-9)/9),2)),l:rr(.25,1),r:rnd()});
- for(const q of RO)for(let i=0;i<13;i++){const u=cl(q.u+rr(-.34,.34),0,G-1),a=ang(u);card(u,a*rr(.95,1.12)+rr(-.05,.05),1.612+.052*Math.pow(rnd(),.8)-.008*Math.pow(a/TH,2)*rnd(),rr(.0022,.0042),cl(q.l+rr(-.35,.25)),q.L*rr(.86,1.02),q.u,rr(.75,.96),(q.r*.6+rnd()*.4))}
+ const RO=[];for(let i=0;i<31;i++)RO.push({u:cl((i+.5+rr(-.45,.45))/31*(G-1),.05,G-1.05),L:rr(.70,1.0)*(1-.10*Math.pow(Math.abs((i-15)/15),2)),l:rr(.25,1),r:rnd()});
+ for(const q of RO)for(let i=0;i<9;i++){const u=cl(q.u+rr(-.30,.30),0,G-1),a=ang(u);card(u,a*rr(.95,1.12)+rr(-.05,.05),1.612+.052*Math.pow(rnd(),.8)-.008*Math.pow(a/TH,2)*rnd(),rr(.0018,.0037),cl(q.l+rr(-.45,.35)),q.L*rr(.78,1.04),q.u,rr(.40,.88),(q.r*.6+rnd()*.4))}
  // and a few thin ones that went their own way
- for(let i=0;i<26;i++){const u=rr(0,G-1);card(u,ang(u)*rr(.95,1.15),1.612+.052*rnd(),rr(.0011,.0018),rr(.8,1.25),rr(.62,.98),cl(u+rr(-.7,.7),0,G-1),1,rnd())}
+ for(let i=0;i<44;i++){const u=rr(0,G-1);card(u,ang(u)*rr(.95,1.15),1.612+.052*rnd(),rr(.0011,.0018),rr(.8,1.25),rr(.62,.98),cl(u+rr(-.7,.7),0,G-1),1,rnd())}
  const g=new T.BufferGeometry(),f=(k,a,s)=>g.setAttribute(k,new T.Float32BufferAttribute(a,s));f('position',pos,3);f('normal',nor,3);f('hg',hg,4);f('hr',hr,2);f('uv',uv,2);g.setIndex(idx);
  const U={g_:{value:Array.from({length:G*(N+1)},()=>V())},wn_:{value:new T.Vector2()}};
  const VS=`uniform vec3 g_[${G*(N+1)}];uniform vec2 wn_;attribute vec4 hg;attribute vec2 hr;varying vec3 tv_;
@@ -41,22 +41,22 @@ export function mane({face,skin,rest,B}){
 varying vec2 hr_,hu_;varying vec3 tv_;float sh1_,sh2_,oc1_;float h1_(float x){return fract(sin(x*127.1+hr_.x*311.7)*43758.5);}float hn_(float x){float i=floor(x),f=x-i;return mix(h1_(i),h1_(i+1.),f*f*(3.-2.*f));}`).replace('#include <map_fragment>',`float sx_=hu_.x+.10*sin(hu_.y*5.+hr_.x*9.)*hu_.y,s1_=hn_(sx_*7.),s2_=hn_(sx_*17.+40.),w_=fwidth(hu_.x),fr_=smoothstep(.10,.40,w_);
    diffuseColor.a=smoothstep(1.02,.86,hu_.y+(1.-s1_)*.30*hu_.y)*smoothstep(0.,.14,hu_.x)*smoothstep(1.,.86,hu_.x);diffuseColor.a*=mix(1.,smoothstep(.12,.42,s1_*.6+s2_*.4),hu_.y*hu_.y*.8);diffuseColor.a=mix(diffuseColor.a,step(hu_.y,.93-.18*fract(hr_.x*7.)),fr_);diffuseColor.a*=smoothstep(.0,.07,hu_.y+(s1_-.5)*.05);
    // the sun bleaches the top layer and the ends; every rope has its own shade
-   {float st_=smoothstep(.30,.85,hr_.x+.22*(s2_-.5))*(.35+.65*hr_.y),tip_=smoothstep(.25,.95,hu_.y);oc1_=mix(.34,1.,smoothstep(0.,.75,hr_.y));diffuseColor.rgb*=mix(vec3(.66,.60,.57),vec3(2.8,2.85,2.75),st_*(.16+.84*smoothstep(.10,.85,hu_.y)))*mix(1.,1.05,tip_*.8)*mix(mix(.60,1.30,s1_*.45+s2_*.55),.95,fr_);diffuseColor.rgb*=mix(.55,1.,oc1_)*mix(vec3(1.25,1.2,1.15),vec3(.86),smoothstep(.12,.42,hu_.y));}`).replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
+   {float st_=smoothstep(.30,.85,hr_.x+.22*(s2_-.5))*(.35+.65*hr_.y),tip_=smoothstep(.25,.95,hu_.y);oc1_=mix(.34,1.,smoothstep(0.,.75,hr_.y));diffuseColor.rgb*=mix(vec3(.66,.60,.57),vec3(3.35,3.12,2.95),st_*(.26+.74*smoothstep(.10,.85,hu_.y)))*mix(1.,1.05,tip_*.8)*mix(mix(.60,1.30,s1_*.45+s2_*.55),.95,fr_);diffuseColor.rgb*=mix(.55,1.,oc1_)*mix(vec3(1.25,1.2,1.15),vec3(.86),smoothstep(.12,.42,hu_.y));}`).replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
    normal=normalize(vNormal);if(dot(normal,normalize(vViewPosition))<-.25)normal=-normal;nonPerturbedNormal=normal;
    sh1_=(s2_-.5)*.30+(hr_.x-.5)*.16;sh2_=(s1_-.5)*.34+(hr_.x-.5)*.20;`).replace('#include <lights_physical_pars_fragment>',T.ShaderChunk.lights_physical_pars_fragment.replace('reflectedLight.directSpecular += irradiance * specularBRDF * material.multiScatteringCompensation;',`{vec3 T_=normalize(tv_),h_=normalize(directLight.direction+geometryViewDir);float w1=clamp((dot(geometryNormal,directLight.direction)+.35)/1.35,0.,1.),a1=dot(normalize(T_+geometryNormal*(sh1_-.06)),h_),a2=dot(normalize(T_+geometryNormal*(sh2_+.10)),h_);
    reflectedLight.directSpecular+=directLight.color*w1*oc1_*(.0085*pow(max(1.-a1*a1,0.),110.)*vec3(1.,.95,.88)+.10*pow(max(1.-a2*a2,0.),18.)*material.diffuseColor);
    float b_=clamp(-dot(directLight.direction,geometryViewDir),0.,1.),e_=1.-clamp(abs(dot(geometryNormal,geometryViewDir)),0.,1.);reflectedLight.directDiffuse+=directLight.color*b_*b_*e_*e_*material.diffuseColor*.55;}`).replace('float dotNL = saturate( dot( geometryNormal, directLight.direction ) );','float dotNL=clamp((dot(geometryNormal,directLight.direction)+.25)/1.25,0.,1.);')).replace('#include <aomap_fragment>',`#include <aomap_fragment>
-   {float gi_=dot(reflectedLight.indirectDiffuse,vec3(.3,.5,.2)),al_=dot(diffuseColor.rgb,vec3(.3,.5,.2));reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,gi_*diffuseColor.rgb/max(al_,1e-4),.75)*oc1_*1.1;float sp_=dot(reflectedLight.indirectSpecular,vec3(.3,.5,.2));reflectedLight.indirectSpecular=sp_*vec3(1.,.93,.84)*oc1_*.16;}`)};mat.customProgramCacheKey=()=>'mane12';
+   {float gi_=dot(reflectedLight.indirectDiffuse,vec3(.3,.5,.2)),al_=dot(diffuseColor.rgb,vec3(.3,.5,.2));reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,gi_*diffuseColor.rgb/max(al_,1e-4),.75)*oc1_*1.1;float sp_=dot(reflectedLight.indirectSpecular,vec3(.3,.5,.2));reflectedLight.indirectSpecular=sp_*vec3(1.,.93,.84)*oc1_*.16;}`)};mat.customProgramCacheKey=()=>'mane14';
  const mesh=new T.Mesh(g,mat);mesh.frustumCulled=false;mesh.castShadow=mesh.receiveShadow=true;mesh.name='mane';
  {const d=new T.MeshDepthMaterial({side:T.DoubleSide});d.onBeforeCompile=q=>{q.uniforms.g_=U.g_;q.uniforms.wn_=U.wn_;q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\n'+VS).replace('#include <begin_vertex>','vec3 transformed=position,hn2_=normal,ht_;hair_(transformed,hn2_,ht_);tv_=ht_;')};d.customProgramCacheKey=()=>'maned6';mesh.customDepthMaterial=d}
  // the back, as a sheet of depths, in the space of the chest at rest
  const XN=15,ZN=16,X0=-.21,DX=.03,BY=1.02,BD=.028,Z=new Float32Array(XN*ZN).fill(9),SP=skin.attributes.position;for(let i=0;i<SP.count;i++){const x=SP.getX(i),y=SP.getY(i),z=SP.getZ(i);if(y<BY-.02||y>1.455)continue;const u=(x-X0)/DX,v=(y-BY)/BD;for(let a=0;a<2;a++)for(let b=0;b<2;b++){const i=Math.floor(u)+a,j=Math.floor(v)+b;if(i>=0&&i<XN&&j>=0&&j<ZN)Z[j*XN+i]=Math.min(Z[j*XN+i],z)}}
  const back=(x,y)=>{const u=(x-X0)/DX,v=(y-BY)/BD;if(u<0||v<0||u>=XN-1||v>=ZN-1)return 9;const i=u|0,j=v|0,f=u-i,g=v-j,a=Z[j*XN+i],b=Z[j*XN+i+1],c=Z[j*XN+XN+i],d=Z[j*XN+XN+i+1];return Math.max(a,b,c,d)>5?9:mix(mix(a,b,f),mix(c,d,f),g)};
  let m_=0;const W=[],O=[],A=[],A1=anch.map(()=>V()),m0=V(),m1=V(),d=V(),w=V(),q=V(),nk=V(),nk2=V(),hc=V(),CR=rest.spine01.clone(),wind=V(),D0=anch.map(()=>V()),dl=anch.map((a,g)=>{const t=ang(g);return V(-Math.sin(t)*.04,-1,-Math.cos(t)*.16).normalize()}),qt=new T.Quaternion(),q0=new T.Quaternion();for(let i=0;i<G*(N+1);i++){W.push(V());O.push(V())}for(let i=0;i<G;i++)A.push(V());
- const wide0=anch.map((a,i)=>i?a.distanceTo(anch[i-1]):0),wide=(g,i)=>wide0[g]*mix(1.0,1.16,i/N);let on=false;
+ const wide0=anch.map((a,i)=>i?a.distanceTo(anch[i-1]):0),wide=(g,i)=>wide0[g]*mix(1.0,1.42,i/N);let on=false;
  const cd=V(),step=(h,head,chest)=>{cd.set(0,-1,0).transformDirection(chest.matrixWorld); // wet hair clings to the back
 
-  for(let g=0;g<G;g++){W[g*(N+1)].copy(A[g]);for(let i=1;i<=N;i++){const k=g*(N+1)+i,a=W[k];d.copy(a).sub(O[k]).multiplyScalar(Math.exp(-h*(i<3?7:4.6)));O[k].copy(a);a.add(d);a.y-=9.8*h*h;a.addScaledVector(wind,h*h*(.4+.6*i/N)).addScaledVector(cd,h*h*5.5)}}
+  for(let g=0;g<G;g++){W[g*(N+1)].copy(A[g]);for(let i=1;i<=N;i++){const k=g*(N+1)+i,a=W[k];d.copy(a).sub(O[k]).multiplyScalar(Math.exp(-h*(i<3?7:4.6)));O[k].copy(a);a.add(d);a.y-=9.8*h*h;a.addScaledVector(wind,h*h*(.4+.6*i/N)).addScaledVector(cd,h*h*3.6)}}
   for(let t=0;t<5;t++)for(let g=0;g<G;g++)for(let i=1;i<=N;i++){const k=g*(N+1)+i,a=W[k],b=W[k-1];
     d.copy(a).sub(b);const l=d.length()||1e-4;if(i===1){d.multiplyScalar(1/l).addScaledVector(D0[g],.28).normalize();a.copy(b).addScaledVector(d,SEG)}else{const c=(l-SEG)/l*.5;a.addScaledVector(d,-c);b.addScaledVector(d,c)}
     if(g){const c=W[k-N-1];d.copy(a).sub(c);const l=d.length()||1e-4,m=wide(g,i),e=l>m?(l-m)/l*.42:l<m*(m_=mix(.97,.90,i/N))?(l-m*m_)/l*.4:0;if(e){a.addScaledVector(d,-e);c.addScaledVector(d,e)}}

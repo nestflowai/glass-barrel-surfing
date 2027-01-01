@@ -5,9 +5,9 @@ let deck=x=>shape('step').deck(x),wide=x=>shape('step').wid(x/shape('step').L+.4
 // p pelvis, py/pp/pr its yaw (toward the nose), lean, tilt; cy/cp/cr the chest on top of that; hf/hb front and back hand; ff/fb feet x; look: yaw, pitch
 const F_={ff:.21,fb:-.47,tf:.70,tb:.30,prone:0,sit:0,kf:0,kb:0,hl:0,fo:0}; // the feet stay where they are planted: only the pop-up moves them. hl: how far the back heel is lifted off the deck (radians, .55 is a lot), fo: 1 opens the fingers flat
 export const POSES={
- trim:{p:[-.15,.55,.13],py:.80,pp:.62,pr:-.03,cy:.26,cp:.40,cr:-.03,hf:[.50,.56,-.26],hb:[-.34,.62,-.42],look:[1.46,-.02],...F_,gf:0,gb:0,gt:0},
+ trim:{p:[-.235,.52,.13],py:.72,pp:.38,pr:.02,cy:.30,cp:.27,cr:.02,hf:[.46,.72,-.36],hb:[-.54,.70,-.42],look:[1.46,-.02],...F_,gf:0,gb:0,gt:0},
  // between turns: up a little, the arms hanging loose, the back hand by the hip
- easy:{p:[-.13,.66,.10],py:.74,pp:.40,pr:-.02,cy:.20,cp:.30,cr:0,hf:[.44,.74,-.20],hb:[-.44,.80,-.28],look:[1.42,.02],...F_},
+ easy:{p:[-.20,.61,.10],py:.70,pp:.28,pr:.02,cy:.24,cp:.22,cr:.02,hf:[.44,.80,-.30],hb:[-.52,.80,-.34],look:[1.42,.02],...F_},
  // the long clean part of a wave: weight settled back over a bent back knee, front arm out ahead
  lean:{p:[-.27,.54,.12],py:.72,pp:.20,pr:.10,cy:.16,cp:.14,cr:.05,hf:[.46,.86,-.36],hb:[-.62,.66,-.34],look:[1.48,.04],...F_},
  // a big round barrel with room to spare: standing tall, arms low, looking out at the light
@@ -18,13 +18,13 @@ export const POSES={
  // up on the nose of a longboard: front leg long, back knee soft, leaning back
  perch:{p:[-.13,.77,.05],py:.86,pp:.02,pr:.20,cy:.30,cp:-.02,cr:.16,hf:[.36,.86,-.34],hb:[-.62,.98,-.24],look:[1.50,-.06],...F_},
  kick:{p:[-.50,.45,.12],py:.74,pp:-.30,pr:.12,cy:.20,cp:.02,cr:.04,hf:[.36,1.00,-.40],hb:[-.74,.80,-.44],look:[1.50,.02],...F_},
- speed:{p:[-.08,.47,.11],py:.78,pp:.66,pr:-.06,cy:.26,cp:.42,cr:-.04,hf:[.60,.50,-.24],hb:[-.42,.64,-.42],look:[1.50,-.06],...F_},
+ speed:{p:[-.17,.45,.11],py:.72,pp:.50,pr:-.02,cy:.28,cp:.34,cr:0,hf:[.58,.58,-.32],hb:[-.54,.66,-.44],look:[1.50,-.06],...F_},
  // measured from real rides: thighs up against the chest, the bend in the back and not in the hips, back knee dropped in with its heel off the deck, front arm long toward the way out, back hand low by the knee
  tube:{p:[-.16,.35,.10],py:.46,pp:.36,pr:0,cy:.40,cp:.72,cr:.02,hf:[.66,.70,-.40],hb:[-.32,.38,-.44],look:[1.50,.14],...F_,hl:.45,fo:1},
  // toe side, out of the bottom: folded deep at the knees, chest open up the wave, front arm low, back hand reaching for the water
  bottom:{p:[-.09,.56,-.07],py:.48,pp:.44,pr:-.04,cy:.48,cp:.20,cr:-.16,hf:[.48,.58,-.50],hb:[-.40,.28,-.64],look:[.80,.42],...F_},
  // up the face: standing out of the turn, chest wound back toward the foam, back arm behind
- rise:{p:[-.05,.57,.04],py:.42,pp:.48,pr:.02,cy:.08,cp:.34,cr:.02,hf:[.64,.76,-.40],hb:[-.52,.84,-.34],look:[1.55,.18],...F_},
+ rise:{p:[-.14,.55,.04],py:.44,pp:.34,pr:.03,cy:.10,cp:.26,cr:.03,hf:[.64,.76,-.40],hb:[-.52,.84,-.34],look:[1.55,.18],...F_},
  // heel side, off the top: everything unwinds together, head and front arm first
  heel:{p:[-.13,.46,.21],py:.70,pp:.58,pr:.04,cy:.50,cp:.26,cr:.10,hf:[.52,.27,.50],hb:[-.52,1.16,-.30],look:[1.85,-.02],...F_},
  snap:{p:[-.33,.50,.17],py:.78,pp:.62,pr:.10,cy:.76,cp:.30,cr:.12,hf:[.26,.36,.70],hb:[-.52,1.34,-.44],look:[2.2,-.14],...F_},
@@ -81,7 +81,7 @@ const CUT=`uniform vec3 sh_,el_,wl_,bu_;uniform vec4 m1_,m2_;uniform vec2 fit_; 
   else if(t>.5){ // a surf bikini top: two shaped cups, open between them, on a slim band. The straps and the tie are strings.js
    float f=smoothstep(-.02,.045,q.z),u=q.x-.070,e=q.y-bu_.y,r_=sqrt(u*u+.0003)-.01732,T=mix(-.031,.058-r_*(u<0.?1.30:1.02),f);
    c=min(min(e+mix(.051,.063,f),(T-e)*mix(1.,.66,f)),.172-q.x);}
-  if(b>.5&&b<1.5&&a.y<.5){float zf=smoothstep(-.05,.05,q.z),lo=m1_.z-.012-.024*(1.-smoothstep(.030,.085,q.x))+mix(.046,.088,zf)*pow(clamp(q.x/.165,0.,1.),mix(1.8,1.05,zf));c=max(c,min(m1_.z+.103+.42*q.x*q.x+.046*smoothstep(.03,-.07,q.z)-q.y,(q.y-lo)*.8));}
+  if(b>.5&&b<1.5&&a.y<.5){float zf=smoothstep(-.05,.05,q.z),lo=m1_.z-.012-.024*(1.-smoothstep(.030,.085,q.x))+mix(.046,.088,zf)*pow(clamp(q.x/.165,0.,1.),mix(1.8,1.05,zf));c=max(c,min(m1_.z+.103+.42*q.x*q.x+.060*smoothstep(.03,-.07,q.z)-q.y,(q.y-lo)*.8));}
   return c;}`;
 export const WET={value:.5},LID={value:0};const FIT_={value:new T.Vector2()},INK=[0,1,2].map(()=>({value:new T.Vector3()})),CLOTH={value:0}; // shared by both people: what is worn now, its colors, and if it is thin cloth or neoprene
 const faceSkin=(map,W,K0,U,Y=0,PH=0,BAND=0,NM=null,HC='')=>{const E_=(PH&&PH.length?PH:[.0320,1.6590,.0128,.0050]).map(v=>v.toFixed(5));const f=(v,k=1)=>(v+Y*k).toFixed(4),z=Y?PH?-.034:-.014:0;map.anisotropy=8;if(NM)NM.anisotropy=8;const m=new T.MeshPhysicalMaterial({map,normalMap:NM,vertexColors:true,color:new T.Color(2*W[0],2*W[1],2*W[2]),roughness:.55,clearcoat:.3,clearcoatRoughness:.3,specularIntensity:.8,sheen:.10,sheenColor:new T.Color(.5,.17,.09),sheenRoughness:.55,polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:-8});
@@ -182,7 +182,7 @@ const clothMat=(U,fold,CM)=>{const m=new T.MeshPhysicalMaterial({color:0xffffff,
    {vec3 Y_=vec3(.3,.5,.2);reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,dot(reflectedLight.indirectDiffuse,Y_)*diffuseColor.rgb/max(dot(diffuseColor.rgb,Y_),1e-4),.72);reflectedLight.indirectSpecular=mix(vec3(dot(reflectedLight.indirectSpecular,Y_)),reflectedLight.indirectSpecular,.30);clearcoatSpecularIndirect=mix(vec3(dot(clearcoatSpecularIndirect,Y_)),clearcoatSpecularIndirect,.30);sheenSpecularIndirect=mix(vec3(dot(sheenSpecularIndirect,Y_)),sheenSpecularIndirect,.30);
     clearcoatSpecularDirect=mix(vec3(dot(clearcoatSpecularDirect,Y_)),clearcoatSpecularDirect,.35);clearcoatSpecularIndirect*=mix(1.,.6,drip_);float fe=smoothstep(.45,.10,dot(normal,normalize(vViewPosition)));vec3 lm=vec3(mix(.40,.05,fe));reflectedLight.directSpecular=min(reflectedLight.directSpecular,lm);clearcoatSpecularDirect=min(clearcoatSpecularDirect,lm*2.4);clearcoatSpecularIndirect=min(clearcoatSpecularIndirect,vec3(mix(.6,.12,fe)));reflectedLight.indirectSpecular=min(reflectedLight.indirectSpecular,vec3(mix(.3,.06,fe)));
     // little light gets in between the legs of the shorts
-    {float k=1.-.95*io_;reflectedLight.directSpecular*=k;reflectedLight.indirectSpecular*=k;clearcoatSpecularDirect*=k;clearcoatSpecularIndirect*=k;sheenSpecularIndirect*=k;sheenSpecularDirect*=k;vec3 b_=diffuseColor.rgb*dot(reflectedLight.indirectDiffuse,Y_)/max(dot(diffuseColor.rgb,Y_),1e-4);reflectedLight.directDiffuse=mix(reflectedLight.directDiffuse,b_*.25,io_*.92);}}`).replace('#include <lights_physical_pars_fragment>',T.ShaderChunk.lights_physical_pars_fragment.replace('reflectedLight.directDiffuse += irradiance * diffuseBRDF * ( 1.0 - F );',m=>m+RIM('vec3(.34)*(.45+.55*drip_)'))).replace('#include <opaque_fragment>','if(!gl_FrontFacing)outgoingLight*=.30;\n#include <opaque_fragment>')};m.customProgramCacheKey=()=>'garment38';return m};
+    {float k=1.-.95*io_;reflectedLight.directSpecular*=k;reflectedLight.indirectSpecular*=k;clearcoatSpecularDirect*=k;clearcoatSpecularIndirect*=k;sheenSpecularIndirect*=k;sheenSpecularDirect*=k;vec3 b_=diffuseColor.rgb*dot(reflectedLight.indirectDiffuse,Y_)/max(dot(diffuseColor.rgb,Y_),1e-4);reflectedLight.directDiffuse=mix(reflectedLight.directDiffuse,b_*.25,io_*.92);}}`).replace('#include <lights_physical_pars_fragment>',T.ShaderChunk.lights_physical_pars_fragment.replace('reflectedLight.directDiffuse += irradiance * diffuseBRDF * ( 1.0 - F );',m=>m+RIM('vec3(.34)*(.45+.55*drip_)'))).replace('#include <opaque_fragment>','if(!gl_FrontFacing)outgoingLight*=.30;\n#include <opaque_fragment>')};m.customProgramCacheKey=()=>'garment39';return m};
 const PHOTO=[1.0,.98,.95]; // skin that comes from photographs is already the right color
 async function person(file,occ,cut){
  const cib=window.createImageBitmap;window.createImageBitmap=undefined; // read the skin pictures as plain images: locked-down pages refuse the faster way and the surfer turns white
@@ -213,7 +213,7 @@ roughnessFactor=mix(roughnessFactor,thin_>.5?.78:.62,sk_);`).replace('#include <
  const hair=mats.hair;up('lash',{color:new T.Color(.6,.45,.38),roughness:.8,transparent:true,opacity:.62,alphaTest:.06,depthWrite:false,side:T.DoubleSide});const bm_=up('brow',{color:new T.Color(1.9,1.35,1.0),roughness:.9,transparent:true,opacity:.66,alphaTest:.05,depthWrite:false,side:T.DoubleSide});up('eye',{roughness:.12,color:new T.Color(.74,.70,.66),envMapIntensity:.6});
  body.traverse(q=>{if(q.isMesh&&q.material===bm_){const p=q.geometry.attributes.position;let a=9,b=0;for(let i=0;i<p.count;i++){const x=Math.abs(p.getX(i));a=Math.min(a,x);b=Math.max(b,x)}for(let i=0;i<p.count;i++){const k=(Math.abs(p.getX(i))-a)/(b-a);p.setY(i,p.getY(i)+.0030*(1-k)-.0034*Math.sin(Math.min(1,k*1.25)*3.1416)*k)}p.needsUpdate=true}}); // a calm brow, not an angry one
  const joint=n=>V(Math.abs(rest[n].x),rest[n].y,rest[n].z);if(cut==='tie'&&K.photo){const f=build(joint('upperleg01_L'),joint('lowerleg01_L'));body.traverse(q=>{if(q.isMesh&&(q.material===skin||q.material===mats.shorts))reshape(q.geometry,f)})}
- body.traverse(q=>{if(q.isMesh&&q.material===skin)sculpt(q.geometry,K.photo?.4:cut==='tie'?.7:1.5,K.photo?10:cut==='tie'?18:34,(x,y,z)=>z<0?.25+.75*Math.min(1,Math.abs(x)/.05):1)});
+ body.traverse(q=>{if(q.isMesh&&q.material===skin)sculpt(q.geometry,K.photo?.4:cut==='tie'?1.2:1.5,K.photo?10:cut==='tie'?27:34,(x,y,z)=>z<0?.25+.75*Math.min(1,Math.abs(x)/.05):1)});
  // hands at rest are never flat: the fingers close a little and curl, the little finger most
  body.traverse(q=>{if(!q.isMesh||q.material!==skin)return;const p=q.geometry.attributes.position,m=q.geometry.attributes.normal,a=V(),b=V();for(const s of['_L','_R']){const w=rest['wrist'+s],n=PALM[s].n.clone().normalize(),d=PALM[s].d.clone().addScaledVector(n,-PALM[s].d.dot(n)).normalize(),x=V().crossVectors(d,n);if(s==='_R')x.negate();
   for(let i=0;i<p.count;i++){a.fromBufferAttribute(p,i).sub(w);if(a.lengthSq()>.06)continue;let t=a.dot(d),h=a.dot(n),e=a.dot(x);const k0=.088;if(t>.26)continue;{const q_=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},tb=q_(.040,.066,t-Math.max(0,.045+e)*.9)*(1-q_(-.054,-.042,e)),th=q_(-.054,-.042,e),f1=q_(.082,.104,t)*th;if(f1>0||tb>0)(q.userData.fing=q.userData.fing||[]).push([i,s,f1,q_(.112,.134,t),tb])}if(t<k0)continue;const u=t-k0,k=11+Math.max(-1,Math.min(1,e/.04))*CURL,f=k*u;e*=1-.16*Math.min(1,u/.07);b.fromBufferAttribute(m,i);const bt=b.dot(d),bh=b.dot(n),be=b.dot(x),c=Math.cos(f),z=Math.sin(f);
