@@ -2,7 +2,7 @@
 // They sit in the same places all the time and change with the moment, the way the buttons of a controller do: the big one stands you up, dives, jumps and, once you fly, grabs.
 export const PHONE=(()=>{try{return /iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent)||matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches}catch(_){return false}})();
 // what each place does right now: [control, words, is this the moment for it]
-export function roles(r,land,edge){const o=r.o;if(land)return land.do!=='walk'?[]:[['jump',land.gate==='lie'?'Paddle out':'Dive in',!!land.gate],['pump','Jog'],['spinR','Look right'],['spinL','Look left']];
+export function roles(r,land,edge){const o=r.o;if(land)return land.do!=='walk'?[]:[['jump',land.gate==='lie'||land.fl>.5?'Hop on':'Dive in',!!land.gate],['pump','Jog'],['spinR','Look right'],['spinL','Look left']];
  if(r.state==='out')return o.ph==='over'?[['jump','Duck dive']]:[['jump',edge?(edge.kind==='wall'?'Climb out':'Walk out'):r.rounds?'Stand up':'Duck dive',edge||r.rounds||o.ph==='go'&&o.kind===1&&!o.pass&&!o.top_&&o.near<1.6],['pump','Paddle'],['behind','Look back'],['snap',r.place_&&r.place_.pool?'New wave':'Skip']];
  if(r.state==='paddle')return[['jump','Stand up',r.f>.40],['pump','Paddle',r.f<.3],['behind','Look back']];
  if(r.state!=='ride'||r.sw)return[];

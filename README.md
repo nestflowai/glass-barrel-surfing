@@ -80,7 +80,7 @@ V, Y or Triangle changes the camera. In the water, N and comma change the song, 
 
 You can walk at Snapper Rocks and The Glass House so far. You carry your board under your arm.
 
-**At Snapper Rocks,** paddle in to the sand and press the button when it says **Walk out**. To surf again, wade back in until it tells you to lie down and paddle.
+**At Snapper Rocks,** paddle in to the sand and press the button when it says **Walk out**. To surf again, wade back in. The board floats beside you, and you press the button when it says **Hop on**. Keep walking and you get on by yourself once it's deep enough.
 
 **At The Glass House,** paddle up to a ladder on the pool wall and press the button when it says **Climb out**. To surf again, dive in from the edge.
 
@@ -105,7 +105,7 @@ Hold it sideways. If the app you opened it in won't let the page turn, the game 
 | In the air | Grab, Spin left, Spin right |
 | Beside a pool ladder | Duck dive turns into Climb out |
 | By the sand at Snapper Rocks | Duck dive turns into Walk out |
-| On land | Dive in or Paddle out, Jog, Look left, Look right |
+| On land | Dive in or Hop on, Jog, Look left, Look right |
 
 Hold Paddle to go easy and tap it fast to go hard. One tap on Jump drives you up the wave and off the lip. Pause is at the top right, and you can change the song from there.
 
