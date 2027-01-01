@@ -16,7 +16,7 @@ These are real photos. Four were taken nearby and not at the wave itself: the Me
 
 | Wave | Where | What it's like |
 | --- | --- | --- |
-| Pipeline | Oahu, Hawaii | Heavy, hollow left, very close to the sand |
+| Pipeline | Oahu, Hawaii | Heavy, hollow left that runs along the beach, very close to the sand |
 | Teahupo'o | Tahiti | The heaviest wave here |
 | Cloudbreak | Fiji | A long, fast left on a reef in the open sea, with no beach at all |
 | Nazaré | Portugal | The biggest waves in the game, with faces up to 55 feet, in front of an old fort |
@@ -36,7 +36,7 @@ These are real photos. Four were taken nearby and not at the wave itself: the Me
 | Cloud 9 | Siargao, Philippines | A short, thick, hollow right in front of the tower at the end of the boardwalk |
 | Riyue Bay | Hainan, China | A long left off a green headland, over boulders and into the bay |
 | The Silver Dragon | Hangzhou, China | A tidal wave that runs up a brown river through the middle of a city. It comes alone, with no set behind it. Surfing the real one is mostly forbidden |
-| Tsurigasaki | Japan | Short, punchy peaks at the beach where surfing was first in the Olympics |
+| Tsurigasaki | Japan | Short, punchy peaks that run along the beach where surfing was first in the Olympics |
 | Snapper Rocks | Gold Coast, Australia | A quick right over sand |
 | Bells Beach | Victoria, Australia | Long, powerful walls under the cliffs, and now and then a barrel |
 | The Glass House | A wave pool we made up, set in Moose Creek, Alaska | Palm trees and warm water under glass, with snow and spruce outside. The same perfect wave every time, from waist high to overhead and a half. You can climb out and walk around |
