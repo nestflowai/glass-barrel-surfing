@@ -134,6 +134,8 @@ After a wave, press **Watch it again** on the score card, or T on a keyboard. Yo
 
 **Skip ahead** puts you as far out as you can be and still catch the next wave, already facing the beach. All you have to do is paddle. If you drift too far out to catch anything, the game tells you, and you paddle back in.
 
+**Let a wave go** if you don't like the look of it. Stop paddling and it rolls under you, and you can take the next one from about the same spot.
+
 **Three tips for your first wave**
 
 1. Start paddling before the wave reaches you, and stand up as it lifts you.
